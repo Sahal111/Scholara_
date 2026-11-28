@@ -1073,6 +1073,7 @@ export default function MasterKelas() {
                   return (
                     <tr
                       key={k.id}
+                      onClick={() => navigate(`/operator/master/kelas/${k.id}`)}
                       className="transition-all duration-300 cursor-pointer"
                       style={{
                         background: isSelected
@@ -1223,6 +1224,24 @@ export default function MasterKelas() {
                         className="px-6 py-4 text-right"
                         onClick={(e) => e.stopPropagation()}
                       >
+                        <button
+                          onClick={() =>
+                            navigate(`/operator/master/kelas/${k.id}`)
+                          }
+                          title="Detail"
+                          className="p-1 mr-2 transition-colors"
+                          style={{ color: "#707975" }}
+                          onMouseEnter={(e) =>
+                            (e.currentTarget.style.color = "#006e2a")
+                          }
+                          onMouseLeave={(e) =>
+                            (e.currentTarget.style.color = "#707975")
+                          }
+                        >
+                          <span className="material-symbols-outlined text-[20px]">
+                            visibility
+                          </span>
+                        </button>
                         <button
                           onClick={() => {
                             setEditData(k);

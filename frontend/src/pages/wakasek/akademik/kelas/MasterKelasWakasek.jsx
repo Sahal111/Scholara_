@@ -1024,6 +1024,7 @@ export default function MasterKelasWakasek() {
                   return (
                     <tr
                       key={k.id}
+                      onClick={() => navigate(`/wakasek/kelas/${k.id}`)}
                       className="transition-all duration-300 cursor-pointer"
                       style={{
                         background: isSelected
@@ -1174,6 +1175,22 @@ export default function MasterKelasWakasek() {
                         className="px-6 py-4 text-right"
                         onClick={(e) => e.stopPropagation()}
                       >
+                        <button
+                          onClick={() => navigate(`/wakasek/kelas/${k.id}`)}
+                          title="Detail"
+                          className="p-1 mr-2 transition-colors"
+                          style={{ color: "#707975" }}
+                          onMouseEnter={(e) =>
+                            (e.currentTarget.style.color = "#7c3aed")
+                          }
+                          onMouseLeave={(e) =>
+                            (e.currentTarget.style.color = "#707975")
+                          }
+                        >
+                          <span className="material-symbols-outlined text-[20px]">
+                            visibility
+                          </span>
+                        </button>
                         <button
                           onClick={() => {
                             setEditData(k);
