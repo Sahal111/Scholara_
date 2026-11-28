@@ -50,6 +50,11 @@ class NaikKelasController extends Controller
 
         $idAsal = $request->kelas_id_asal;
         $idTujuan = $request->kelas_id_tujuan;
+
+        // Kedua kelas WAJIB diambil lewat model ber-scope (HasSchoolScope) supaya
+        // ID kelas milik sekolah lain ditolak (404). Aturan `exists:kelas,id` di
+        // FormRequest tidak tenant-aware, dan RiwayatKelas tidak punya SchoolScope.
+        Kelas::findOrFail($idAsal);
         $kelasTujuan = Kelas::findOrFail($idTujuan);
 
         // Ambil semua siswa aktif di kelas asal
