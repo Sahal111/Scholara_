@@ -33,17 +33,30 @@
 - Level access: `super_admin`, `admin`, `support` (impersonasi via `last_tenant_id`), `billing`, `readonly`.
 
 ### Tenant Roles (Per-Sekolah di tabel `roles`)
-| Slug | Nama | Keterangan |
-|------|------|------------|
-| `super_operator` | Operator Utama | Akses penuh ke semua fitur sekolah |
-| `operator` | Operator / Admin | Manajemen akun, master data, pengumuman, galeri |
-| `guru` | Guru | Dashboard, input absensi, rekap, jadwal, LMS, profil |
-| `ortu` | Orang Tua / Wali | Pantau absensi anak, tagihan, pengumuman, profil |
-| `kepsek` | Kepala Sekolah | Monitoring, data guru & siswa (read-only), kalender, pengumuman |
-| `wali_kelas` | Wali Kelas | Dashboard & manajemen wali kelas |
-| `bendahara` | Bendahara | Keuangan & pembayaran |
-| `siswa` | Siswa | Portal siswa — lihat absensi diri, nilai, LMS, jadwal, tagihan |
-| `admin_ppdb` | Admin PPDB | Modul PPDB — pendaftaran & seleksi |
+
+> Source of truth: `SchoolSeeder.php` → `createRoles()` & `RbacCatalog.php` → `roleAssignments()`
+
+| Slug | Nama | Keterangan | Status UI |
+|------|------|------------|-----------|
+| `operator` | Operator | Manajemen akun, master data guru/siswa/kelas/ortu/mapel, jadwal, pengumuman, galeri | 🏗️ Dibangun |
+| `kepsek` | Kepala Sekolah | Monitoring absensi, data guru & siswa (read-only), kalender akademik, kurikulum review | 🏗️ Dibangun |
+| `wakasek` | Wakil Kepala Sekolah | Kebijakan akademik — kurikulum, program pendidikan, mapel, kelas, jadwal, tahun ajaran | 🏗️ Dibangun |
+| `guru` | Guru | Input absensi, rekap, jadwal mengajar, data siswa, nilai, pengumuman, profil | 🏗️ Dibangun |
+| `wali_kelas` | Wali Kelas | Sama seperti guru + pantau nilai semua siswa di kelasnya, rapor | ⬜ Placeholder |
+| `bendahara` | Bendahara | Tagihan, pembayaran, laporan keuangan, export | ⬜ Placeholder |
+| `ortu` | Orang Tua / Wali | Pantau absensi anak, tagihan, rapor, pengumuman, profil | 🏗️ Dibangun |
+| `siswa` | Siswa | Portal siswa — absensi diri, nilai, jadwal, pengumuman, tagihan, rapor | ⬜ Placeholder |
+| `admin_ppdb` | Admin PPDB | Modul PPDB — lihat & kelola pendaftar, approve/reject, pengaturan PPDB | ⬜ Placeholder |
+| `guru_bk` | Guru Bimbingan Konseling | Konseling siswa, catatan BK, laporan BK | ⬜ Belum dibuat |
+| `pustakawan` | Pustakawan | Manajemen buku, peminjaman, laporan perpustakaan | ⬜ Belum dibuat |
+| `tata_usaha` | Tata Usaha | Surat menyurat, arsip dokumen, laporan siswa & guru | ⬜ Belum dibuat |
+| `admin_keuangan` | Admin Keuangan | Tagihan & pembayaran (scope lebih terbatas dari bendahara) | ⬜ Belum dibuat |
+
+**Keterangan Status UI:**
+- ✅ **Completed** — sudah diverifikasi user (UI + Frontend + Backend + DB + Kesinambungan)
+- 🏗️ **Dibangun** — kode sudah ada tapi belum diverifikasi user
+- ⬜ **Placeholder** — layout & dashboard placeholder sudah ada, fitur belum dikerjakan
+- ⬜ **Belum dibuat** — role ada di RBAC tapi UI belum dikerjakan sama sekali
 
 > **Global User Multi-Tenant**: Autentikasi utama tersimpan di `global_users`. Mapping ke sekolah disimpan di `global_user_schools`.
 > **Master Reference Data**: Tabel `master_religions`, `master_education_levels`, `master_status_kepegawaians`, `master_jenis_cutis`, `master_marital_statuses`, `master_school_types`, `master_blood_types`, `akun_kass`, `kategori_bukus` mendukung default platform (`school_id = NULL`) dan custom override sekolah.
@@ -55,88 +68,41 @@
 > Update section ini setiap kali user bilang "done" / "selesai" / "fix".
 > **AI wajib baca section ini dulu sebelum nulis satu baris pun.**
 > File di sini = SUDAH SELESAI = JANGAN DIMODIFIKASI kecuali user minta eksplisit fix bug.
+>
+> **Kriteria masuk COMPLETED — WAJIB terpenuhi SEMUA:**
+> 1. ✅ **UI** — tampilan dan interaksi di browser berjalan benar
+> 2. ✅ **Frontend** — logic React, state management, API call berfungsi
+> 3. ✅ **Backend** — controller, service, middleware, validasi berjalan
+> 4. ✅ **Database** — skema, relasi, constraint, data tersimpan benar
+> 5. ✅ **Kesinambungan** — fitur ini tidak merusak fitur lain yang sudah completed
+>
+> Tanpa kelima poin di atas terpenuhi dan **dikonfirmasi user secara eksplisit**, fitur tetap di section **SUDAH DIBANGUN**.
 
-### Operator
+### Auth & Login System
 - [x] Autentikasi — login, logout, guard token via Sanctum; `AuthContext.jsx`, `axios.js`, `ProtectedRoute.jsx`
-- [x] Dashboard Operator; `DashboardOperator.jsx`
-- [x] Manajemen Akun — CRUD user, toggle aktif, reset password, hapus; `ManajemenAkun.jsx`
-- [x] Approval Ortu — list pending, approve/reject; `ApprovalOrtu.jsx`
-- [x] Master Data Guru — CRUD guru, upload foto, lihat detail & akun terhubung; `MasterGuru.jsx`, `DetailGuru.jsx`, `TambahEditGuru.jsx`
-- [x] Master Data Siswa — CRUD siswa, upload foto, assign kelas, mutasi, regenerate kode anak; `MasterSiswa.jsx`, `DetailSiswa.jsx`, `TambahEditSiswa.jsx`, `MutasiSiswa.jsx`
-- [x] Master Data Kelas — CRUD kelas, filter tahun ajaran & semester, detail kelas dinamis dari API, riwayat akademik per tahun ajaran, riwayat wali kelas; `MasterKelas.jsx`, `DetailKelas.jsx`, `DetailKelasPeriodeAkademik.jsx`
-- [x] Master Data Orang Tua — CRUD ortu, attach anak, detail keluarga; `MasterOrtu.jsx`, `DetailOrtu.jsx`, `DetailDataOrtu.jsx`, `TambahEditOrtu.jsx`
-- [x] Master Data Mapel — CRUD mapel, toggle aktif, **import/export/template Excel (.xlsx) via pure-PHP ZipArchive** (tanpa PhpSpreadsheet); `MasterMapel.jsx`, `MasterDataMapelController.php`
-- [x] Master Data Jadwal Pelajaran — CRUD jadwal; `MasterJadwal.jsx`, `JadwalPelajaranController.php`
+- [x] Perbaikan notifikasi error login — ambil detail dari `errors` object Laravel, bukan hanya `message` global; `LoginPage.jsx`
+- [x] Perbaikan prioritas role pada `getRoleSlug()` untuk user multi-role (prioritaskan role yang punya dashboard); `User.php`
+- [x] Penambahan redirect ke semua role baru (`wali_kelas`, `bendahara`, `admin_ppdb`) pada `redirectMap`; `LoginPage.jsx`
+- [x] Pendaftaran rute baru untuk semua role di `App.jsx`
+
+### Operator — Tahun Ajaran & Semester
 - [x] Master Data Tahun Ajaran & Semester — CRUD, set aktif, set semester aktif, detail TA & Semester, validasi hapus & DB integrity; `TahunAjaranSemester.jsx`, `DetailTahunAjaran.jsx`, `DetailSemester.jsx`, `TahunAjaranController.php`
-- [x] Naik Kelas — preview & proses naik kelas massal; `NaikKelas.jsx`, `NaikKelasController.php`
-- [x] Pengumuman — CRUD; `PengumumanOperator.jsx`, `PengumumanController.php`
-- [x] Galeri Foto — upload & hapus; `GaleriOperator.jsx`, `GaleriController.php`
 
-### Guru
-- [x] Dashboard Guru; `DashboardGuru.jsx`
-- [x] Input Absensi; `InputAbsensi.jsx`
-- [x] Rekap Absensi; `RekapAbsensiGuru.jsx`
-- [x] Data Siswa; `DataSiswaGuru.jsx`, `DetailSiswaGuru.jsx`
-- [x] Riwayat Absensi Siswa; `RiwayatAbsensiSiswaGuru.jsx`
-- [x] Jadwal Mengajar; `JadwalMengajarGuru.jsx`
-- [x] Pengumuman Guru; `PengumumanGuru.jsx`
-- [x] Profil Guru; `ProfilGuru.jsx`
-
-### Kepsek
-- [x] Dashboard Kepsek; `DashboardKepsek.jsx`
-- [x] Monitoring Absensi; `MonitoringAbsensi.jsx`
-- [x] Data Guru (read-only); `DataGuruKepsek.jsx`, `DetailGuruKepsek.jsx`
-- [x] Data Siswa (read-only); `DataSiswaKepsek.jsx`, `DetailSiswaKepsek.jsx`
-- [x] Pengumuman Kepsek; `PengumumanKepsek.jsx`
-- [x] Kalender Akademik — CRUD event; `KalenderAkademik.jsx`, `KalenderAkademikController.php`
-- [x] Profil Kepsek; `ProfilKepsek.jsx`
-- [x] Kurikulum — antrian review implementasi (setujui / tolak / aktifkan); `KurikulumKepsek.jsx`, `DaftarImplementasiKurikulum.jsx`, `DetailImplementasiKurikulum.jsx`, `KurikulumWorkflowController.php`
-
-### Wakasek
+### Wakasek — Kurikulum & Program Pendidikan
 - [x] Master Kurikulum — daftar kurikulum bawaan Scholara + milik sekolah, filter sumber, detail read-only, CRUD kurikulum sekolah, salin kurikulum bawaan jadi milik sekolah, recycle bin; `MasterKurikulum.jsx`, `ModalKurikulum.jsx`, `KurikulumController.php`
 - [x] Implementasi Kurikulum per Tahun Ajaran — daftarkan (tingkat sesuai jenjang, peringatan bentrok tingkat), ubah/hapus saat Draft, workflow ajukan-review → selesaikan, struktur mapel per tingkat; `KurikulumTahunAjaranSection.jsx`, `ModalUbahImplementasi.jsx`, `StrukturKurikulumSection.jsx`, `KurikulumService.php`, `KurikulumWorkflowService.php`, `KurikulumStrukturService.php`
 - [x] Aturan Program per Kurikulum — jenis program yang boleh dipakai ditentukan per kurikulum (`kurikulum_jenis_programs`; tanpa aturan = bebas), modal Aturan Program (checkbox terkunci untuk jenis yang tidak relevan di jenjang sekolah), salinan kurikulum platform ikut menyalin aturan; `ModalAturanProgram.jsx`, `KurikulumController.php` (`aturanProgram`, `simpanAturanProgram`), `KurikulumService.php`, `School.php` (`jenisProgramJenjang()`)
 - [x] Program Pendidikan mengikuti Kurikulum — dropdown jenis = jenis relevan jenjang ∩ aturan kurikulum berstatus Berlaku (fallback: kurikulum terdaftar belum selesai, lalu legacy `schools.kurikulum`); guard backend `JENIS_TIDAK_TERSEDIA` (`ProgramPendidikanController.php`) & `PROGRAM_TIDAK_KOMPATIBEL` (`MasterDataKelasController.php`); label "Konsentrasi / Paket Keahlian"; cache jenis-tersedia ter-invalidate saat status implementasi / aturan program berubah; `MasterProgramWakasek.jsx`, `programConfig.js`, `useProgramPendidikan.js`
 - [x] Kebersihan status Kurikulum — katalog: Tersedia/Disembunyikan; implementasi: Berlaku; kolom "Tahun Ajaran Ini" (`implementasi_status` + `implementasi_tahun_ajaran`) di Daftar Kurikulum; `MasterKurikulum.jsx`, `implementasiStatus.js`, `KurikulumResource.php`
 
-### Super Admin
+### Kepsek — Kurikulum
+- [x] Kurikulum — antrian review implementasi (setujui / tolak / aktifkan); `KurikulumKepsek.jsx`, `DaftarImplementasiKurikulum.jsx`, `DetailImplementasiKurikulum.jsx`, `KurikulumWorkflowController.php`
+
+### Super Admin — Kurikulum
 - [x] Kurikulum Platform — CRUD kurikulum bawaan (satu default per jenis, aktif/nonaktif, hapus hanya bila belum dipakai, kolom "Dipakai X sekolah", pagination); `KurikulumPlatform.jsx`, `KurikulumPlatformController.php`
 - [x] Pantau Kurikulum per Sekolah (read-only); `KurikulumSekolahList.jsx`, `KurikulumSekolah.jsx`, `DetailImplementasiSuperAdmin.jsx`, `UseSchoolFromRoute.php`
 
-### Ortu
-- [x] Absensi Anak; `AbsensiAnak.jsx`
-- [x] Riwayat Absensi Anak; `RiwayatAbsensiAnak.jsx`
-- [x] Data Anak; `DataAnak.jsx`
-- [x] Tambah Anak; `TambahAnak.jsx`
-- [x] Pengumuman Ortu; `PengumumanOrtu.jsx`
-- [x] Profil Ortu; `ProfilOrtu.jsx`
-
-### Public
-- [x] Landing Page; `LandingPage.jsx`
-- [x] Galeri Publik; `GalleryPage.jsx`
-- [x] Tentang; `AboutPage.jsx`
-- [x] Kontak; `ContactPage.jsx`
-- [x] Login; `LoginPage.jsx`
-- [x] Daftar Ortu; `RegisterOrtuPage.jsx`
-
-### Wali Kelas — Placeholder
-- [x] Layout & Dashboard Placeholder; `WaliKelasLayout.jsx`, `DashboardWaliKelas.jsx`
-
-### Bendahara — Placeholder
-- [x] Layout & Dashboard Placeholder; `BendaharaLayout.jsx`, `DashboardBendahara.jsx`
-
-### Admin PPDB — Placeholder
-- [x] Layout & Dashboard Placeholder; `AdminPpdbLayout.jsx`, `DashboardAdminPpdb.jsx`
-
-### Auth & Login System
-- [x] Perbaikan notifikasi error login — ambil detail dari `errors` object Laravel, bukan hanya `message` global; `LoginPage.jsx`
-- [x] Perbaikan prioritas role pada `getRoleSlug()` untuk user multi-role (prioritaskan role yang punya dashboard); `User.php`
-- [x] Penambahan redirect ke semua role baru (`wali_kelas`, `bendahara`, `admin_ppdb`) pada `redirectMap`; `LoginPage.jsx`
-- [x] Pendaftaran rute baru untuk semua role di `App.jsx`
-
-### Bug Fixes yang Sudah Diselesaikan
-- [x] **Fix route mapel** — `export`, `import`, `template` tidak terdaftar di `api.php` sehingga jatuh ke wildcard `{id}` → 404; diperbaiki dengan menambahkan 3 route statis sebelum `GET /mapel/{id}`; `api.php`
-- [x] **Fix import/export/template mapel dari CSV → Excel** — controller diganti menggunakan pure-PHP ZipArchive + SimpleXML untuk generate `.xlsx` (tanpa PhpSpreadsheet); frontend diupdate untuk accept `.xlsx`/`.xls`; `MasterDataMapelController.php`, `MasterMapel.jsx`
+### Bug Fixes (Terverifikasi — Terkait Fitur Completed)
 - [x] **Fix dropdown program pendidikan salah jenis** — `schools.kurikulum` (string legacy "Kurikulum Merdeka") tidak sinkron dengan kurikulum terdaftar; sekarang sumber kebenarannya `kurikulum_tahun_ajarans` berstatus `active`; `KurikulumService.php`
 - [x] **Migrasi program pendidikan** — enum `program_pendidikans` dilonggarkan dan tabel pivot `kurikulum_program_pendidikans` dihapus (`2026_11_22_000001_relax_program_pendidikans_enums.php`, `2026_11_22_000002_drop_deprecated_kurikulum_program_pendidikans.php`); `ProgramPendidikanTest` 18 lolos
 
@@ -150,6 +116,75 @@
   - `ortu` / `ortu123`
   - `siswa` / `siswa123`
   - `adminppdb` / `adminppdb123`
+
+---
+
+## 🏗️ SUDAH DIBANGUN — BELUM DIVERIFIKASI USER
+
+> Fitur di bawah ini **sudah ditulis kodenya** (frontend + backend) tetapi **belum lulus verifikasi menyeluruh** (UI + Frontend + Backend + DB + Kesinambungan) oleh user.
+> **Boleh di-edit/fix tanpa izin eksplisit.** Pindahkan ke COMPLETED hanya setelah user bilang "done"/"selesai"/"fix" setelah menguji sendiri.
+
+### Operator
+- [ ] Dashboard Operator; `DashboardOperator.jsx`
+- [ ] Manajemen Akun — CRUD user, toggle aktif, reset password, hapus; `ManajemenAkun.jsx`
+- [ ] Approval Ortu — list pending, approve/reject; `ApprovalOrtu.jsx`
+- [ ] Master Data Guru — CRUD guru, upload foto, lihat detail & akun terhubung; `MasterGuru.jsx`, `DetailGuru.jsx`, `TambahEditGuru.jsx`
+- [ ] Master Data Siswa — CRUD siswa, upload foto, assign kelas, mutasi, regenerate kode anak; `MasterSiswa.jsx`, `DetailSiswa.jsx`, `TambahEditSiswa.jsx`, `MutasiSiswa.jsx`
+- [ ] Master Data Kelas — CRUD kelas, filter tahun ajaran & semester, detail kelas dinamis dari API, riwayat akademik per tahun ajaran, riwayat wali kelas; `MasterKelas.jsx`, `DetailKelas.jsx`, `DetailKelasPeriodeAkademik.jsx`
+- [ ] Master Data Orang Tua — CRUD ortu, attach anak, detail keluarga; `MasterOrtu.jsx`, `DetailOrtu.jsx`, `DetailDataOrtu.jsx`, `TambahEditOrtu.jsx`
+- [ ] Master Data Mapel — CRUD mapel, toggle aktif, **import/export/template Excel (.xlsx) via pure-PHP ZipArchive** (tanpa PhpSpreadsheet); `MasterMapel.jsx`, `MasterDataMapelController.php`
+- [ ] Master Data Jadwal Pelajaran — CRUD jadwal; `MasterJadwal.jsx`, `JadwalPelajaranController.php`
+- [ ] Naik Kelas — preview & proses naik kelas massal; `NaikKelas.jsx`, `NaikKelasController.php`
+- [ ] Pengumuman — CRUD; `PengumumanOperator.jsx`, `PengumumanController.php`
+- [ ] Galeri Foto — upload & hapus; `GaleriOperator.jsx`, `GaleriController.php`
+
+### Guru
+- [ ] Dashboard Guru; `DashboardGuru.jsx`
+- [ ] Input Absensi; `InputAbsensi.jsx`
+- [ ] Rekap Absensi; `RekapAbsensiGuru.jsx`
+- [ ] Data Siswa; `DataSiswaGuru.jsx`, `DetailSiswaGuru.jsx`
+- [ ] Riwayat Absensi Siswa; `RiwayatAbsensiSiswaGuru.jsx`
+- [ ] Jadwal Mengajar; `JadwalMengajarGuru.jsx`
+- [ ] Pengumuman Guru; `PengumumanGuru.jsx`
+- [ ] Profil Guru; `ProfilGuru.jsx`
+
+### Kepsek (non-Kurikulum)
+- [ ] Dashboard Kepsek; `DashboardKepsek.jsx`
+- [ ] Monitoring Absensi; `MonitoringAbsensi.jsx`
+- [ ] Data Guru (read-only); `DataGuruKepsek.jsx`, `DetailGuruKepsek.jsx`
+- [ ] Data Siswa (read-only); `DataSiswaKepsek.jsx`, `DetailSiswaKepsek.jsx`
+- [ ] Pengumuman Kepsek; `PengumumanKepsek.jsx`
+- [ ] Kalender Akademik — CRUD event; `KalenderAkademik.jsx`, `KalenderAkademikController.php`
+- [ ] Profil Kepsek; `ProfilKepsek.jsx`
+
+### Ortu
+- [ ] Absensi Anak; `AbsensiAnak.jsx`
+- [ ] Riwayat Absensi Anak; `RiwayatAbsensiAnak.jsx`
+- [ ] Data Anak; `DataAnak.jsx`
+- [ ] Tambah Anak; `TambahAnak.jsx`
+- [ ] Pengumuman Ortu; `PengumumanOrtu.jsx`
+- [ ] Profil Ortu; `ProfilOrtu.jsx`
+
+### Public
+- [ ] Landing Page; `LandingPage.jsx`
+- [ ] Galeri Publik; `GalleryPage.jsx`
+- [ ] Tentang; `AboutPage.jsx`
+- [ ] Kontak; `ContactPage.jsx`
+- [ ] Login; `LoginPage.jsx`
+- [ ] Daftar Ortu; `RegisterOrtuPage.jsx`
+
+### Wali Kelas — Placeholder
+- [ ] Layout & Dashboard Placeholder; `WaliKelasLayout.jsx`, `DashboardWaliKelas.jsx`
+
+### Bendahara — Placeholder
+- [ ] Layout & Dashboard Placeholder; `BendaharaLayout.jsx`, `DashboardBendahara.jsx`
+
+### Admin PPDB — Placeholder
+- [ ] Layout & Dashboard Placeholder; `AdminPpdbLayout.jsx`, `DashboardAdminPpdb.jsx`
+
+### Bug Fixes (Belum Diverifikasi User)
+- [ ] **Fix route mapel** — `export`, `import`, `template` tidak terdaftar di `api.php` sehingga jatuh ke wildcard `{id}` → 404; diperbaiki dengan menambahkan 3 route statis sebelum `GET /mapel/{id}`; `api.php`
+- [ ] **Fix import/export/template mapel dari CSV → Excel** — controller diganti menggunakan pure-PHP ZipArchive + SimpleXML untuk generate `.xlsx` (tanpa PhpSpreadsheet); frontend diupdate untuk accept `.xlsx`/`.xls`; `MasterDataMapelController.php`, `MasterMapel.jsx`
 
 ---
 
