@@ -76,11 +76,22 @@ class GuruAdministrasiController extends Controller
             return $this->error('Semester tidak termasuk dalam tahun ajaran kelas ini.', 'SEMESTER_TIDAK_SESUAI', 422);
         }
 
-        try {
-            app(\App\Services\KurikulumService::class)
-                ->assertMapelDalamStrukturKelas($kelas, (int) $mapel->id, (int) $semester->id);
-        } catch (\DomainException $e) {
-            return $this->error($e->getMessage(), 'MAPEL_TIDAK_DALAM_STRUKTUR', 422);
+        // Sumber kebenaran sama dengan dropdown di UI: struktur kurikulum AKTIF kelas ini.
+        // Longgar bila kelas belum punya struktur aktif (hasil = katalog) atau struktur tingkat ini kosong.
+        $cakupan = app(\App\Services\KurikulumStrukturService::class)->mapelUntukKelas($kelas);
+
+        if ($cakupan['sumber'] === 'struktur' && $cakupan['mapel'] !== []) {
+            $idDiizinkan = array_column($cakupan['mapel'], 'mapel_id');
+
+            if (!in_array((int) $mapel->id, $idDiizinkan, true)) {
+                return $this->error(
+                    "Mata pelajaran \"{$mapel->nama_mapel}\" tidak ada dalam struktur kurikulum kelas " .
+                    "{$kelas->nama_kelas} (tingkat {$kelas->tingkat}). " .
+                    "Tambahkan dulu ke struktur kurikulum tahun ajaran.",
+                    'MAPEL_TIDAK_DALAM_STRUKTUR',
+                    422
+                );
+            }
         }
 
         $exists = PlotGuruMapel::where('guru_id', $guru->id)

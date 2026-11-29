@@ -422,65 +422,66 @@ class KurikulumService
         }
     }
 
-    /**
-     * Pastikan mapel termasuk struktur kurikulum kelas (tingkat + program) pada TA kelas tsb.
-     * Longgar (lolos) bila: kelas belum punya kurikulum, implementasinya belum terdaftar,
-     * atau struktur untuk tingkat itu belum diisi — supaya data lama tidak terblokir.
-     *
-     * @throws \DomainException
-     */
-    public function assertMapelDalamStrukturKelas(\App\Models\Kelas $kelas, int $mapelId, ?int $semesterId = null): void
-    {
-        if (!$kelas->kurikulum_id) {
-            return;
-        }
+    // /**
+    //  * Pastikan mapel termasuk struktur kurikulum kelas (tingkat + program) pada TA kelas tsb.
+    //  * Longgar (lolos) bila: kelas belum punya kurikulum, implementasinya belum terdaftar,
+    //  * atau struktur untuk tingkat itu belum diisi — supaya data lama tidak terblokir.
+    //  *
+    //  * @throws \DomainException
+    //  */
+    // public function assertMapelDalamStrukturKelas(\App\Models\Kelas $kelas, int $mapelId, ?int $semesterId = null): void
+    // {
+    //     if (!$kelas->kurikulum_id) {
+    //         return;
+    //     }
 
-        $implIds = DB::table('kurikulum_tahun_ajarans')
-            ->where('school_id', $kelas->school_id)
-            ->where('kurikulum_id', $kelas->kurikulum_id)
-            ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
-            ->where('is_active', true)
-            ->where(function ($q) use ($semesterId) {
-                $q->whereNull('semester_id');
-                if ($semesterId) {
-                    $q->orWhere('semester_id', $semesterId);
-                }
-            })
-            ->pluck('id');
+    //     $implIds = DB::table('kurikulum_tahun_ajarans')
+    //         ->where('school_id', $kelas->school_id)
+    //         ->where('kurikulum_id', $kelas->kurikulum_id)
+    //         ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
+    //         ->where('is_active', true)
+    //         ->where(function ($q) use ($semesterId) {
+    //             $q->whereNull('semester_id');
+    //             if ($semesterId) {
+    //                 $q->orWhere('semester_id', $semesterId);
+    //             }
+    //         })
+    //         ->pluck('id');
 
-        if ($implIds->isEmpty()) {
-            return;
-        }
+    //     if ($implIds->isEmpty()) {
+    //         return;
+    //     }
 
-        $baseQuery = fn() => DB::table('kurikulum_strukturs')
-            ->whereIn('kurikulum_tahun_ajaran_id', $implIds)
-            ->where('tingkat', $kelas->tingkat);
+    //     $baseQuery = fn() => DB::table('kurikulum_strukturs')
+    //         ->whereIn('kurikulum_tahun_ajaran_id', $implIds)
+    //         ->where('tingkat', $kelas->tingkat);
 
-        if (!$baseQuery()->exists()) {
-            return; // struktur tingkat ini belum diisi
-        }
+    //     if (!$baseQuery()->exists()) {
+    //         return; // struktur tingkat ini belum diisi
+    //     }
 
-        $cocok = $baseQuery()
-            ->where('mapel_id', $mapelId)
-            ->where(function ($q) use ($kelas) {
-                $q->whereNull('program_pendidikan_id');
-                if ($kelas->program_pendidikan_id) {
-                    $q->orWhere('program_pendidikan_id', $kelas->program_pendidikan_id);
-                }
-            })
-            ->exists();
+    //     $cocok = $baseQuery()
+    //         ->where('mapel_id', $mapelId)
+    //         ->where(function ($q) use ($kelas) {
+    //             $q->whereNull('program_pendidikan_id');
+    //             if ($kelas->program_pendidikan_id) {
+    //                 $q->orWhere('program_pendidikan_id', $kelas->program_pendidikan_id);
+    //             }
+    //         })
+    //         ->exists();
 
-        if (!$cocok) {
-            $mapel = \App\Models\MataPelajaran::find($mapelId);
+    //     if (!$cocok) {
+    //         $mapel = \App\Models\MataPelajaran::find($mapelId);
 
-            throw new \DomainException(
-                "Mata pelajaran \"{$mapel?->nama_mapel}\" tidak ada dalam struktur kurikulum kelas " .
-                "{$kelas->nama_kelas} (tingkat {$kelas->tingkat}). " .
-                "Tambahkan dulu ke struktur kurikulum tahun ajaran."
-            );
-        }
-    }
+    //         throw new \DomainException(
+    //             "Mata pelajaran \"{$mapel?->nama_mapel}\" tidak ada dalam struktur kurikulum kelas " .
+    //             "{$kelas->nama_kelas} (tingkat {$kelas->tingkat}). " .
+    //             "Tambahkan dulu ke struktur kurikulum tahun ajaran."
+    //         );
+    //     }
+    // }
 
+    
     // ── Manajemen Pivot Tahun Ajaran ─────────────────────────────────────────
 
     /**

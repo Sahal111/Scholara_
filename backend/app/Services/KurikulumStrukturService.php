@@ -203,6 +203,7 @@ class KurikulumStrukturService
             ->sort(fn($a, $b) => [$a->urutan_rapor ?? PHP_INT_MAX, $a->id]
                 <=> [$b->urutan_rapor ?? PHP_INT_MAX, $b->id])
             ->map(fn($b) => [
+                'mapel_id' => (int) $b->mapel->id,
                 'mapel_ulid' => $b->mapel->ulid,
                 'kode' => $b->mapel->kode,
                 'nama' => $b->mapel->nama_mapel,
@@ -277,10 +278,10 @@ class KurikulumStrukturService
             ->orderBy('nama_mapel')
             ->get()
             ->map(fn($m) => [
+                'mapel_id' => (int) $m->id,
                 'mapel_ulid' => $m->ulid,
                 'kode' => $m->kode,
                 'nama' => $m->nama_mapel,
-                'kelompok' => $m->kelompok,
                 'alokasi_jp_minggu' => $m->jam_per_minggu,
                 'alokasi_jp_tahun' => null,
                 'jenis_komponen' => null,

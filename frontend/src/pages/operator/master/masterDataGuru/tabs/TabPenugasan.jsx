@@ -52,11 +52,16 @@ export default function TabPenugasan({ guru, nuptk }) {
         .then((r) => r.data.data),
     initialData: guru.kompetensi ?? [],
   });
-  const { data: mapelList = [] } = useQuery({
-    queryKey: ["mapel-dropdown"],
+  // Mapel mengikuti kelas yang dipilih (struktur kurikulum aktif; fallback katalog)
+  const { data: mapelKelas, isFetching: loadingMapelKelas } = useQuery({
+    queryKey: ["mapel-untuk-kelas", formPenugasan.kelas_id],
+    enabled: !!formPenugasan.kelas_id,
     queryFn: () =>
-      api.get("/operator/master-data/mapel/dropdown").then((r) => r.data.data),
+      api
+        .get(`/operator/master-data/kelas/${formPenugasan.kelas_id}/mapel`)
+        .then((r) => r.data.data),
   });
+  const mapelList = mapelKelas?.mapel ?? [];
   const { data: kelasList = [] } = useQuery({
     queryKey: ["kelas-dropdown"],
     queryFn: () =>
@@ -439,28 +444,6 @@ export default function TabPenugasan({ guru, nuptk }) {
             <div className="px-6 py-5 space-y-4 overflow-y-auto flex-1">
               <div>
                 <label className="block text-sm font-medium text-text-primary mb-1.5">
-                  Mata Pelajaran <span className="text-danger">*</span>
-                </label>
-                <select
-                  value={formPenugasan.mapel_id}
-                  onChange={(e) =>
-                    setFormPenugasan((f) => ({
-                      ...f,
-                      mapel_id: e.target.value,
-                    }))
-                  }
-                  className={inputClass}
-                >
-                  <option value="">-- Pilih Mata Pelajaran --</option>
-                  {mapelList.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.nama_mapel} {m.kelompok ? `(${m.kelompok})` : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-text-primary mb-1.5">
                   Kelas <span className="text-danger">*</span>
                 </label>
                 <select
@@ -469,6 +452,7 @@ export default function TabPenugasan({ guru, nuptk }) {
                     setFormPenugasan((f) => ({
                       ...f,
                       kelas_id: e.target.value,
+                      mapel_id: "", // mapel bergantung pada kelas
                     }))
                   }
                   className={inputClass}
@@ -480,6 +464,41 @@ export default function TabPenugasan({ guru, nuptk }) {
                     </option>
                   ))}
                 </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-text-primary mb-1.5">
+                  Mata Pelajaran <span className="text-danger">*</span>
+                </label>
+                <select
+                  value={formPenugasan.mapel_id}
+                  disabled={!formPenugasan.kelas_id || loadingMapelKelas}
+                  onChange={(e) =>
+                    setFormPenugasan((f) => ({
+                      ...f,
+                      mapel_id: e.target.value,
+                    }))
+                  }
+                  className={inputClass}
+                >
+                  <option value="">
+                    {!formPenugasan.kelas_id
+                      ? "-- Pilih kelas dulu --"
+                      : loadingMapelKelas
+                        ? "Memuat mata pelajaran..."
+                        : "-- Pilih Mata Pelajaran --"}
+                  </option>
+                  {mapelList.map((m) => (
+                    <option key={m.mapel_id} value={m.mapel_id}>
+                      {m.nama} {m.kelompok ? `(${m.kelompok})` : ""}
+                    </option>
+                  ))}
+                </select>
+                {mapelKelas?.sumber === "katalog" && (
+                  <p className="text-xs text-text-secondary mt-1.5">
+                    Kelas ini belum punya struktur kurikulum aktif, jadi semua
+                    mapel aktif ditampilkan.
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-text-primary mb-1.5">
