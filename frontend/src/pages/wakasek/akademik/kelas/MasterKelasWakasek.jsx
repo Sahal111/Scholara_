@@ -581,7 +581,7 @@ export default function MasterKelasWakasek() {
           </div>
         </div>
 
-        {/* Stat 2 — Tingkat MI */}
+        {/* Stat 2 — Jumlah Tingkat */}
         <div
           className="border rounded-[1.5rem] p-5 shadow-sm hover:-translate-y-1 hover:shadow-md transition-all duration-300 group relative overflow-hidden"
           style={{
@@ -608,7 +608,7 @@ export default function MasterKelasWakasek() {
                 color: "#3f4945",
               }}
             >
-              Tingkat MI
+              Jumlah Tingkat
             </p>
             <div className="flex items-baseline gap-2">
               <h3
@@ -620,11 +620,11 @@ export default function MasterKelasWakasek() {
                   color: "#1e1b4b",
                 }}
               >
-                6
+                {TINGKAT.length}
               </h3>
             </div>
             <p className="text-xs mt-1" style={{ color: "#3f4945" }}>
-              Kelas 1 - 6
+              Kelas {TINGKAT[0]} - {TINGKAT[TINGKAT.length - 1]}
             </p>
           </div>
         </div>

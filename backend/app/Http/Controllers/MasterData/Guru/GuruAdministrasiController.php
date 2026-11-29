@@ -67,10 +67,26 @@ class GuruAdministrasiController extends Controller
     {
         $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
 
+        // Ketiganya lewat model ber-scope → 404 bila milik sekolah lain
+        $kelas = \App\Models\Kelas::findOrFail($request->kelas_id);
+        $mapel = \App\Models\MataPelajaran::findOrFail($request->mapel_id);
+        $semester = \App\Models\Semester::findOrFail($request->semester_id);
+
+        if ((int) $semester->tahun_ajaran_id !== (int) $kelas->tahun_ajaran_id) {
+            return $this->error('Semester tidak termasuk dalam tahun ajaran kelas ini.', 'SEMESTER_TIDAK_SESUAI', 422);
+        }
+
+        try {
+            app(\App\Services\KurikulumService::class)
+                ->assertMapelDalamStrukturKelas($kelas, (int) $mapel->id, (int) $semester->id);
+        } catch (\DomainException $e) {
+            return $this->error($e->getMessage(), 'MAPEL_TIDAK_DALAM_STRUKTUR', 422);
+        }
+
         $exists = PlotGuruMapel::where('guru_id', $guru->id)
-            ->where('mapel_id', $request->mapel_id)
-            ->where('kelas_id', $request->kelas_id)
-            ->where('semester_id', $request->semester_id)
+            ->where('mapel_id', $mapel->id)
+            ->where('kelas_id', $kelas->id)
+            ->where('semester_id', $semester->id)
             ->exists();
 
         if ($exists) {
@@ -79,10 +95,10 @@ class GuruAdministrasiController extends Controller
 
         $plot = PlotGuruMapel::create([
             'guru_id' => $guru->id,
-            'mapel_id' => $request->mapel_id,
-            'kelas_id' => $request->kelas_id,
-            'tahun_ajaran_id' => $request->tahun_ajaran_id,
-            'semester_id' => $request->semester_id,
+            'mapel_id' => $mapel->id,
+            'kelas_id' => $kelas->id,
+            'tahun_ajaran_id' => $kelas->tahun_ajaran_id, // dari kelas, bukan dari request
+            'semester_id' => $semester->id,
             'beban_jam' => $request->beban_jam ?? 0,
             'is_active' => true,
         ]);
