@@ -75,7 +75,7 @@ export default function OperatorTopBar({ onMenuClick }) {
           </span>
           <input
             className="w-full pl-10 pr-14 py-2 text-xs bg-slate-50/90 hover:bg-slate-100/60 border border-slate-200/70 rounded-full focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 placeholder-slate-400 font-medium transition-all text-slate-800 outline-none"
-            placeholder="Cari NISN, siswa, guru, rombel..."
+            placeholder="Cari NISN, siswa, guru, kelas..."
             type="text"
           />
           <span className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">

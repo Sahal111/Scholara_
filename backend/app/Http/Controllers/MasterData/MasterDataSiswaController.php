@@ -5,9 +5,11 @@ namespace App\Http\Controllers\MasterData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Siswa\StoreSiswaRequest;
 use App\Http\Requests\Siswa\UpdateSiswaRequest;
+use App\Models\Kelas;
 use App\Models\OrangTua;
 use App\Models\Siswa;
 use App\Models\RiwayatKelas;
+use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -551,6 +553,10 @@ class MasterDataSiswaController extends Controller
         ]);
 
         $siswa = Siswa::where('nisn', $nisn)->firstOrFail();
+
+        // Guard tenant: kelas & tahun ajaran harus milik sekolah ini (model ber-scope → 404 jika bukan)
+        Kelas::findOrFail($request->kelas_id);
+        TahunAjaran::findOrFail($request->tahun_ajaran_id);
 
         // Cek apakah sudah ada di kelas yang sama
         $sudahAda = RiwayatKelas::where('siswa_id', $siswa->id)

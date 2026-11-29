@@ -32,7 +32,7 @@ const CHECKLIST_ITEMS = [
   {
     key: "wali_kelas",
     label: "Wali Kelas Terisi",
-    desc: "Setiap rombel telah memiliki wali kelas",
+    desc: "Setiap kelas telah memiliki wali kelas",
     icon: "supervisor_account",
   },
   {

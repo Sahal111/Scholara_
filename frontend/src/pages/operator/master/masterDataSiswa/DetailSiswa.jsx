@@ -286,7 +286,7 @@ export default function DetailSiswa() {
               <div className="space-y-3 text-[15px] mt-2">
                 <SummaryItem
                   icon="school"
-                  label="Kelas / Rombel"
+                  label="Kelas"
                   value={
                     kelasAktif
                       ? `${kelasAktif.tingkat ?? ""} / ${kelasAktif.nama_kelas ?? "-"}`.replace(
@@ -711,7 +711,7 @@ function TabAkademik({ siswa, kelasAktif }) {
           value={siswa.tanggal_masuk ?? "-"}
         />
         <BiodataField
-          label="Kelas / Rombel"
+          label="Kelas"
           value={
             kelasAktif
               ? `${kelasAktif.tingkat ?? ""} / ${kelasAktif.nama_kelas ?? "-"}`.replace(

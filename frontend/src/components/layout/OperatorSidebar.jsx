@@ -79,7 +79,7 @@ const MENU_SECTIONS = [
     ),
     items: [
       { to: "/operator/master/tahun-ajaran", label: "Tahun Ajaran" },
-      { to: "/operator/master/kelas", label: "Kelas & Rombel" },
+      { to: "/operator/master/kelas", label: "Kelas" },
       { to: "/operator/master/mapel", end: true, label: "Mata Pelajaran" },
     ],
   },

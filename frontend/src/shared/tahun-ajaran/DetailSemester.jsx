@@ -244,7 +244,7 @@ export default function DetailSemester({
           <div className="absolute -top-40 right-0 w-[600px] h-[600px] rounded-full bg-[#006e2a] opacity-[0.05] filter blur-[120px]" />
           <div className="absolute -bottom-40 -left-40 w-[800px] h-[800px] rounded-full bg-[#ffdeac] opacity-[0.05] filter blur-[120px]" />
         </div>
-        
+
         {(ta.catatan_review || riwayatSemester.length > 0) && (
           <section className="relative z-10 space-y-3">
             {ta.catatan_review && (
@@ -1089,7 +1089,7 @@ export default function DetailSemester({
               </span>
             </h2>
             <p className="text-[#3f4945]/70 text-sm font-medium">
-              Ringkasan pembagian rombongan belajar dan kapasitas kelas.
+              Ringkasan pembagian kelas dan kapasitasnya.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -368,7 +368,7 @@ export default function DashboardWakasek() {
               </div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-500">
                 <Icon name="groups" className="text-[14px] text-purple-500" />
-                64 Rombel Aktif
+                64 Kelas Aktif
               </div>
             </div>
           </div>
@@ -899,7 +899,7 @@ export default function DashboardWakasek() {
                   Presensi Siswa
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Monitoring kehadiran harian seluruh rombel
+                  Monitoring kehadiran harian seluruh kelas
                 </p>
               </div>
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100/80 flex items-center justify-center shadow-sm shrink-0">
@@ -982,7 +982,7 @@ export default function DashboardWakasek() {
               <div className="flex items-center justify-between text-[10px] text-slate-400 font-medium">
                 <span>Toleransi Alfa: &lt; 2.0%</span>
                 <span className="font-semibold text-slate-600">
-                  Total: 1.248 Siswa (64 Rombel)
+                  Total: 1.248 Siswa (64 Kelas)
                 </span>
               </div>
             </div>

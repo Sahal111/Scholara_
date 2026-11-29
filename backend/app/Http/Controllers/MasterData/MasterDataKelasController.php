@@ -84,11 +84,31 @@ class MasterDataKelasController extends Controller
         }
 
         $taId = $request->tahun_ajaran_id ?? $tahunAjaranAktif->id;
+        $semesterId = $request->semester_id
+            ?? \App\Models\Semester::where('tahun_ajaran_id', $taId)->where('is_active', true)->value('id');
+
+        // Kurikulum kelas harus sudah didaftarkan untuk TA ini DAN mencakup tingkat kelasnya.
+        if ($kurikulumId) {
+            $schoolId = app()->bound('current_school_id')
+                ? app('current_school_id')
+                : $request->user()->school_id;
+
+            try {
+                $this->kurikulumService->assertKurikulumTerdaftarDiTahunAjaran(
+                    $kurikulumId,
+                    (int) $taId,
+                    (int) $schoolId,
+                    $semesterId ? (int) $semesterId : null,
+                    (int) $request->tingkat
+                );
+            } catch (\DomainException $e) {
+                return $this->error($e->getMessage(), 'KURIKULUM_BELUM_TERDAFTAR', 422);
+            }
+        }
 
         $kelas = Kelas::create([
             'tahun_ajaran_id' => $taId,
-            'semester_id' => $request->semester_id
-                ?? \App\Models\Semester::where('tahun_ajaran_id', $taId)->where('is_active', true)->value('id'),
+            'semester_id' => $semesterId,
             'nama_kelas' => $request->nama_kelas,
             'tingkat' => $request->tingkat,
             'program_pendidikan_id' => $request->program_pendidikan_id,
@@ -135,6 +155,38 @@ class MasterDataKelasController extends Controller
                 $this->kurikulumService->assertProgramKompatibel($kurikulumId, (int) $programId);
             } catch (\DomainException $e) {
                 return $this->error($e->getMessage(), 'PROGRAM_TIDAK_KOMPATIBEL', 422);
+            }
+        }
+
+        // Cek pendaftaran kurikulum hanya jika kurikulum / TA / tingkat BERUBAH,
+        // supaya kelas lama yang belum terdaftar tetap bisa diedit nama/wali/kapasitasnya.
+        $taId = $request->tahun_ajaran_id ?? $kelas->tahun_ajaran_id;
+        $semesterId = $request->semester_id ?? $kelas->semester_id;
+
+        // Kelas lama dengan kurikulum_id NULL hanya divalidasi bila pengguna memilih kurikulum secara eksplisit.
+        $kurikulumBerubah = $kelas->kurikulum_id === null
+            ? $pilihan !== null
+            : (int) $kurikulumId !== (int) $kelas->kurikulum_id;
+
+        $konteksBerubah = $kurikulumBerubah
+            || (int) $taId !== (int) $kelas->tahun_ajaran_id
+            || (int) $request->tingkat !== (int) $kelas->tingkat;
+            
+        if ($kurikulumId && $konteksBerubah) {
+            $schoolId = app()->bound('current_school_id')
+                ? app('current_school_id')
+                : $request->user()->school_id;
+
+            try {
+                $this->kurikulumService->assertKurikulumTerdaftarDiTahunAjaran(
+                    (int) $kurikulumId,
+                    (int) $taId,
+                    (int) $schoolId,
+                    $semesterId ? (int) $semesterId : null,
+                    (int) $request->tingkat
+                );
+            } catch (\DomainException $e) {
+                return $this->error($e->getMessage(), 'KURIKULUM_BELUM_TERDAFTAR', 422);
             }
         }
 

@@ -357,7 +357,7 @@ export default function MasterSiswa() {
             >
               Data Siswa{" "}
               <span className="font-serif italic" style={{ color: MED_GREEN }}>
-                &amp; Rombongan Belajar
+                &amp; Kelas
               </span>
             </h1>
             <p className="text-sm text-text-secondary mt-1.5 max-w-xl opacity-80">

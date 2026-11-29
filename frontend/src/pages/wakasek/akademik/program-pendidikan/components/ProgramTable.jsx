@@ -519,7 +519,7 @@ export default function ProgramTable({
                 Kode
               </th>
               <th className="px-6 py-4 font-bold text-[10px] uppercase tracking-[0.15em] text-[#3f4945] text-center">
-                Rombel
+                Kelas
               </th>
               <th className="px-6 py-4 font-bold text-[10px] uppercase tracking-[0.15em] text-[#3f4945] text-center">
                 Siswa

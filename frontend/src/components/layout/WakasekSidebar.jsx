@@ -51,7 +51,7 @@ const MENU_SECTIONS = [
       </svg>
     ),
     items: [
-      { to: "/wakasek/kelas", label: "Kelas & Rombel" },
+      { to: "/wakasek/kelas", label: "Kelas" },
       {
         to: "/wakasek/penempatan-siswa",
         label: "Penempatan Siswa",

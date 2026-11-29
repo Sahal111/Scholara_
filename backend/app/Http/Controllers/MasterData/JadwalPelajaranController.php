@@ -5,6 +5,7 @@ namespace App\Http\Controllers\MasterData;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalPelajaran; // tabel: jadwals
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class JadwalPelajaranController extends Controller
 {
@@ -32,11 +33,11 @@ class JadwalPelajaranController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'plot_id' => 'required|integer|exists:plot_guru_mapels,id',
-            'kelas_id' => 'required|integer|exists:kelas,id',
-            'guru_id' => 'required|integer|exists:gurus,id',
-            'mapel_id' => 'required|integer|exists:mapels,id',
-            'semester_id' => 'required|integer|exists:semesters,id',
+            'plot_id' => ['required', 'integer', $this->milikSekolah('plot_guru_mapels')],
+            'kelas_id' => ['required', 'integer', $this->milikSekolah('kelas')],
+            'guru_id' => ['required', 'integer', $this->milikSekolah('gurus')],
+            'mapel_id' => ['required', 'integer', $this->milikSekolah('mapels')],
+            'semester_id' => ['required', 'integer', $this->milikSekolah('semesters')],
             'hari' => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu',
             'jam_ke' => 'nullable|integer',
             'jam_mulai' => 'required|date_format:H:i',
@@ -62,11 +63,11 @@ class JadwalPelajaranController extends Controller
         $jadwal = JadwalPelajaran::findOrFail($id);
 
         $request->validate([
-            'plot_id' => 'required|integer|exists:plot_guru_mapels,id',
-            'kelas_id' => 'required|integer|exists:kelas,id',
-            'guru_id' => 'required|integer|exists:gurus,id',
-            'mapel_id' => 'required|integer|exists:mapels,id',
-            'semester_id' => 'required|integer|exists:semesters,id',
+            'plot_id' => ['required', 'integer', $this->milikSekolah('plot_guru_mapels')],
+            'kelas_id' => ['required', 'integer', $this->milikSekolah('kelas')],
+            'guru_id' => ['required', 'integer', $this->milikSekolah('gurus')],
+            'mapel_id' => ['required', 'integer', $this->milikSekolah('mapels')],
+            'semester_id' => ['required', 'integer', $this->milikSekolah('semesters')],
             'hari' => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu',
             'jam_ke' => 'nullable|integer',
             'jam_mulai' => 'required|date_format:H:i',
@@ -143,5 +144,12 @@ class JadwalPelajaranController extends Controller
         }
 
         return false;
+    }
+    private function milikSekolah(string $tabel): \Illuminate\Validation\Rules\Exists
+    {
+        $schoolId = app()->bound('current_school_id') ? app('current_school_id') : null;
+        $schoolId ??= auth('sanctum')->user()?->school_id;
+
+        return Rule::exists($tabel, 'id')->where('school_id', $schoolId);
     }
 }

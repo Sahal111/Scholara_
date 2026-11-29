@@ -2425,7 +2425,7 @@ export default function DetailTahunAjaran({
             </div>
             <div>
               <h3 className="font-headline-card text-xl sm:text-2xl font-extrabold text-[#00342b]">
-                Daftar Rombongan Belajar
+                Daftar Kelas
               </h3>
               <p className="text-xs text-[#3f4945]/70">
                 Daftar kelas aktif pada tahun ajaran ini
@@ -2689,7 +2689,7 @@ export default function DetailTahunAjaran({
                       <p className="text-xs text-[#3f4945] leading-relaxed">
                         Penambahan{" "}
                         <span className="font-bold text-[#006e2a]">
-                          Struktur Kelas &amp; Rombel
+                          Struktur Kelas
                         </span>{" "}
                         ke tahun ajaran.
                       </p>

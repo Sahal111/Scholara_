@@ -14,14 +14,14 @@ const MODAL_CTX = {
     icon: "category",
     namePh: "cth: Teknologi Informasi dan Komunikasi",
     kodePh: "cth: TIK",
-    kodeHint: "Digunakan sebagai prefix nama rombel.",
+    kodeHint: "Digunakan sebagai prefix nama kelas.",
     desc: "Kelompok tertinggi — menaungi beberapa Program Keahlian.",
   },
   program_keahlian: {
     icon: "school",
     namePh: "cth: Teknik Komputer dan Informatika",
     kodePh: "cth: TKI",
-    kodeHint: "Digunakan sebagai label dalam pemilihan rombel.",
+    kodeHint: "Digunakan sebagai label dalam pemilihan kelas.",
     desc: "Berada di bawah Bidang Keahlian. Menaungi beberapa Konsentrasi.",
   },
   konsentrasi_keahlian: {
@@ -29,14 +29,14 @@ const MODAL_CTX = {
     namePh: "cth: Rekayasa Perangkat Lunak",
     kodePh: "cth: RPL",
     kodeHint: "Dipakai sebagai label kelas, contoh: X RPL 1.",
-    desc: "Level terdalam — langsung dikaitkan ke rombel dan mata pelajaran.",
+    desc: "Level terdalam — langsung dikaitkan ke kelas dan mata pelajaran.",
   },
   peminatan: {
     icon: "psychology",
     namePh: "cth: MIPA / IPS / Bahasa dan Budaya",
     kodePh: "cth: IPA",
-    kodeHint: "Dipakai sebagai label rombel, contoh: XI IPA 2.",
-    desc: "Peminatan per rombel — berlaku untuk K13 SMA/MA.",
+    kodeHint: "Dipakai sebagai label kelas, contoh: XI IPA 2.",
+    desc: "Peminatan per kelas — berlaku untuk K13 SMA/MA.",
   },
   mata_pelajaran_pilihan: {
     icon: "menu_book",
@@ -56,7 +56,7 @@ const MODAL_CTX = {
     icon: "star",
     namePh: "Nama program pendidikan",
     kodePh: "cth: PRG",
-    kodeHint: "Opsional. Digunakan sebagai label rombel.",
+    kodeHint: "Opsional. Digunakan sebagai label kelas.",
     desc: "Program fleksibel untuk jenjang atau kebutuhan khusus sekolah.",
   },
 };

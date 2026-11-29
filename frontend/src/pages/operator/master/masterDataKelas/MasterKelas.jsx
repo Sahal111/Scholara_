@@ -5,6 +5,7 @@ import { useKurikulumPilihan } from "@/hooks/api/useKurikulumPilihan";
 import toast from "react-hot-toast";
 import { useState, useEffect } from "react";
 import { useAuth } from "../../../../contexts/AuthContext";
+import { tingkatSekolah } from "@/shared/kurikulum/tingkatSekolah";
 import { useNavigate } from "react-router-dom";
 
 // ─── Template exact colors ───────────────────────────────────────────────────
@@ -35,9 +36,11 @@ function initials(name) {
 // ── Modal Tambah / Edit ───────────────────────────────────────────────────────
 function ModalKelas({ open, onClose, editData, queryClient }) {
   const isEdit = !!editData;
+  const { school } = useAuth();
+  const TINGKAT = tingkatSekolah(school?.jenjang);
   const empty = {
     nama_kelas: "",
-    tingkat: "1",
+    tingkat: String(TINGKAT[0]),
     kurikulum: "Merdeka", // cadangan jalur lama, hanya dipakai saat edit kelas lama tanpa relasi kurikulum
     kurikulum_ulid: "",
     ruangan: "",
@@ -54,7 +57,7 @@ function ModalKelas({ open, onClose, editData, queryClient }) {
         editData
           ? {
               nama_kelas: editData.nama_kelas ?? "",
-              tingkat: editData.tingkat ?? "1",
+              tingkat: editData.tingkat ?? String(TINGKAT[0]),
               kurikulum: editData.kurikulum ?? "Merdeka",
               kurikulum_ulid: editData.kurikulum_ref?.ulid ?? "",
               ruangan: editData.ruangan ?? "",
@@ -160,7 +163,7 @@ function ModalKelas({ open, onClose, editData, queryClient }) {
                 onChange={(e) => set("tingkat", e.target.value)}
                 className={inputCls}
               >
-                {[1, 2, 3, 4, 5, 6].map((t) => (
+                {TINGKAT.map((t) => (
                   <option key={t} value={t}>
                     Kelas {t}
                   </option>
@@ -296,6 +299,8 @@ function SkeletonRow() {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function MasterKelas() {
   const { hasPermission } = useAuth();
+  const { school } = useAuth();
+  const TINGKAT = tingkatSekolah(school?.jenjang);
   const canManage = hasPermission("master_data.kelas.manage");
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -455,7 +460,7 @@ export default function MasterKelas() {
                 fontSize: "1em",
               }}
             >
-              &amp; Rombongan Belajar
+              per Tahun Ajaran
             </span>
           </h1>
 
@@ -889,7 +894,7 @@ export default function MasterKelas() {
                 className={selectCls}
               >
                 <option value="">Tingkat: Semua</option>
-                {[1, 2, 3, 4, 5, 6].map((t) => (
+                {TINGKAT.map((t) => (
                   <option key={t} value={t}>
                     Tingkat {t}
                   </option>

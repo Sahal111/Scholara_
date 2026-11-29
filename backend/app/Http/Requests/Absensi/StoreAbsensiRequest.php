@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Absensi;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreAbsensiRequest extends FormRequest
 {
@@ -10,12 +11,15 @@ class StoreAbsensiRequest extends FormRequest
 
     public function rules(): array
     {
+        $schoolId = app()->bound('current_school_id') ? app('current_school_id') : null;
+        $schoolId ??= $this->user()?->school_id;
+
         return [
-            'kelas_id'             => 'required|integer|exists:kelas,id',
-            'jadwal_id'            => 'nullable|integer|exists:jadwals,id',
-            'tanggal'              => 'required|date|before_or_equal:today',
-            'absensi'              => 'required|array|min:1',
-            'absensi.*.siswa_id'   => 'required|integer|exists:siswas,id',
+            'kelas_id' => ['required', 'integer', Rule::exists('kelas', 'id')->where('school_id', $schoolId)],
+            'jadwal_id' => ['nullable', 'integer', Rule::exists('jadwals', 'id')->where('school_id', $schoolId)],
+            'tanggal' => 'required|date|before_or_equal:today',
+            'absensi' => 'required|array|min:1',
+            'absensi.*.siswa_id' => ['required', 'integer', Rule::exists('siswas', 'id')->where('school_id', $schoolId)->whereNull('deleted_at')],
             'absensi.*.status'     => 'required|in:Hadir,Sakit,Izin,Alpa',
             'absensi.*.keterangan' => 'nullable|string|max:255',
         ];
