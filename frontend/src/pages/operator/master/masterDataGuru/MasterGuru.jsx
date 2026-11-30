@@ -122,7 +122,14 @@ export default function MasterGuru() {
             page,
           },
         })
-        .then((r) => r.data.data),
+        .then((r) => {
+          // Backend: { data: [...], meta: { total, last_page, ... } }.
+          // Diratakan ke { data, total, last_page, ... } yang dipakai halaman ini.
+          const body = r.data;
+          return Array.isArray(body.data)
+            ? { data: body.data, ...(body.meta ?? {}) }
+            : body.data;
+        }),
     keepPreviousData: true,
   });
 

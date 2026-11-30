@@ -216,16 +216,16 @@ export default function TabDokumen({ nuptk, guru }) {
     },
     onError: (e) => toast.error(e.response?.data?.message ?? "Gagal reject."),
   });
-
   const { data: dokumenResponse, isLoading } = useQuery({
     queryKey: ["guru-dokumen", nuptk],
     queryFn: () =>
       api
         .get(`/operator/master-data/guru/${nuptk}/dokumen`)
-        .then((r) => r.data),
+        .then((r) => r.data.data),
   });
 
-  const dokumens = dokumenResponse?.data ?? [];
+  // Backend: { data: { dokumens: [...], statistik: {...}, checklist: [...] } }
+  const dokumens = dokumenResponse?.dokumens ?? [];
   const statistik = dokumenResponse?.statistik ?? {
     total: 0,
     disetujui: 0,
@@ -234,7 +234,6 @@ export default function TabDokumen({ nuptk, guru }) {
     persen: 0,
   };
   const checklist = dokumenResponse?.checklist ?? [];
-
   const deleteDokumen = useMutation({
     mutationFn: (id) =>
       api.delete(`/operator/master-data/guru/${nuptk}/dokumen/${id}`),
