@@ -90,7 +90,9 @@ class Guru extends Model
         'nik' => EncryptedString::class,
         'no_kk' => EncryptedString::class,
         'nip' => EncryptedString::class,
-        'nuptk' => EncryptedString::class,
+        // `nuptk` SENGAJA tidak dienkripsi: dipakai sebagai kunci pencarian/rute
+        // (where('nuptk', ...)) dan enkripsi ber-IV acak membuat pencarian mustahil.
+        // NUPTK adalah nomor GTK yang tercantum di data publik Kemdikbud.
         'national_ids' => EncryptedJson::class,   // JSON berisi NIK, NIP, NUPTK, No.KK
         'address_details' => 'array',
         'status_aktif' => 'boolean',

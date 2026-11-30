@@ -198,9 +198,10 @@ export default function MasterMapel() {
         onEdit={openEdit}
         onDelete={setDeleteTarget}
         onToggle={(id) => toggleActive.mutate(id)}
-        onTambah={openTambah}
-        onImport={() => setImportOpen(true)}
+        onTambah={canManage ? openTambah : null}
+        onImport={canManage ? () => setImportOpen(true) : null}
         onPageChange={setPage}
+        canManage={canManage}
       />
 
       {/* ── Modals ── */}

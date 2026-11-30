@@ -309,7 +309,8 @@ export default function MasterKelas() {
   const [tingkat, setTingkat] = useState("");
   const [semester, setSemester] = useState("");
   const [tahunAjaranFilter, setTahunAjaranFilter] = useState("");
-  const [page, setPage] = useState(1);
+    const [page, setPage] = useState(1);
+    const [perPage, setPerPage] = useState(10);
   const [modalOpen, setModalOpen] = useState(false);
   const [editData, setEditData] = useState(null);
   const [selected, setSelected] = useState(new Set());
@@ -322,6 +323,7 @@ export default function MasterKelas() {
       semester,
       tahunAjaranFilter,
       page,
+      perPage,
     ],
     queryFn: () =>
       api
@@ -332,7 +334,7 @@ export default function MasterKelas() {
             semester,
             tahun_ajaran_id: tahunAjaranFilter || undefined,
             page,
-            per_page: 10,
+            per_page: perPage,
           },
         })
         .then((r) => {
@@ -613,18 +615,6 @@ export default function MasterKelas() {
               >
                 {isLoading ? "—" : total}
               </h3>
-              <span
-                className="text-sm font-medium flex items-center"
-                style={{ color: "#006e2a" }}
-              >
-                <span
-                  className="material-symbols-outlined"
-                  style={{ fontSize: "14px" }}
-                >
-                  trending_up
-                </span>{" "}
-                +2
-              </span>
             </div>
           </div>
         </div>
@@ -998,7 +988,7 @@ export default function MasterKelas() {
                   />
                 </th>
                 <th className="px-6 py-4 font-bold tracking-wider" scope="col">
-                  Kode
+                  No
                 </th>
                 <th className="px-6 py-4 font-bold tracking-wider" scope="col">
                   Nama Kelas
@@ -1069,7 +1059,7 @@ export default function MasterKelas() {
                   </td>
                 </tr>
               ) : (
-                kelasList.map((k) => {
+                kelasList.map((k, idx) => {
                   const s = k.total_siswa ?? 0;
                   const kap = k.kapasitas ?? 0;
                   const waliName = k.wali?.nama ?? k.nama_wali;
@@ -1115,13 +1105,12 @@ export default function MasterKelas() {
                           style={{ accentColor: "#006e2a" }}
                         />
                       </td>
-
-                      {/* Kode — font-mono, color secondary=#006e2a */}
+                      {/* No urut (bukan ID database) */}
                       <td
                         className="px-6 py-4 font-mono font-bold"
                         style={{ color: "#006e2a" }}
                       >
-                        {k.id}
+                        {(page - 1) * perPage + idx + 1}
                       </td>
 
                       {/* Nama Kelas */}
@@ -1307,11 +1296,11 @@ export default function MasterKelas() {
             <p className="text-sm font-medium" style={{ color: "#3f4945" }}>
               Menampilkan{" "}
               <span className="font-bold" style={{ color: "#00342b" }}>
-                {total === 0 ? 0 : (page - 1) * 10 + 1}
+                {total === 0 ? 0 : (page - 1) * perPage + 1}
               </span>{" "}
               sampai{" "}
               <span className="font-bold" style={{ color: "#00342b" }}>
-                {Math.min(page * 10, total)}
+                {Math.min(page * perPage, total)}
               </span>{" "}
               dari{" "}
               <span className="font-bold" style={{ color: "#00342b" }}>
@@ -1332,15 +1321,20 @@ export default function MasterKelas() {
               </span>
               <div className="relative">
                 <select
+                  value={perPage}
+                  onChange={(e) => {
+                    setPerPage(Number(e.target.value));
+                    setPage(1);
+                  }}
                   className="appearance-none bg-white rounded-lg py-1 pl-3 pr-8 text-xs font-bold cursor-pointer transition-all outline-none border"
                   style={{
-                    color: "#00342b",
+                    color: "#1e1b4b",
                     borderColor: "rgba(191,201,196,0.3)",
                   }}
                 >
-                  <option>10</option>
-                  <option>20</option>
-                  <option>50</option>
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                  <option value={50}>50</option>
                 </select>
                 <span
                   className="material-symbols-outlined absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none text-[16px]"

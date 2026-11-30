@@ -337,6 +337,36 @@ class ProductionReadinessTest extends TestCase
     }
 
     /** @test */
+    public function guru_nuptk_is_stored_plain_and_searchable(): void
+    {
+        if (!Schema::hasTable('gurus')) {
+            $this->markTestSkipped('Tabel gurus tidak ada');
+        }
+
+        $this->setTenant($this->schoolA->id);
+
+        $guru = Guru::create([
+            'school_id' => $this->schoolA->id,
+            'nama' => 'Guru Nuptk Test',
+            'nuptk' => '9876543210123456',
+            'jenis_kelamin' => 'L',
+            'status_kepegawaian' => 'PNS',
+        ]);
+
+        // Tersimpan polos di DB (dipakai sebagai kunci pencarian/rute)
+        $this->assertEquals(
+            '9876543210123456',
+            DB::table('gurus')->where('id', $guru->id)->value('nuptk')
+        );
+
+        // Pencarian lewat Eloquent harus menemukannya
+        $this->assertEquals(
+            $guru->id,
+            Guru::where('nuptk', '9876543210123456')->value('id')
+        );
+    }
+    
+    /** @test */
     public function encrypted_string_cast_produces_valid_crypt_payload(): void
     {
         $cast = new EncryptedString();

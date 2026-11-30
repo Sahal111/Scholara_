@@ -70,7 +70,7 @@ class TahunAjaranService
 
         // Hanya select id,nama untuk wali — nuptk adalah encrypted column dan
         // partial select bisa menyebabkan decrypt failure. nuptk tidak dipakai di output.
-        $kelasList = Kelas::with(['wali:id,nama', 'semester:id,nama', 'kurikulum:id,nama'])
+        $kelasList = Kelas::with(['wali:id,nama', 'semester:id,nama', 'kurikulumRef:id,nama'])
             ->where('tahun_ajaran_id', $id)
             ->orderBy('tingkat')
             ->orderBy('nama_kelas')
@@ -81,7 +81,7 @@ class TahunAjaranService
                     'nama_kelas' => $k->nama_kelas,
                     'tingkat' => $k->tingkat,
                     'semester' => $k->semester?->nama ?? '-',
-                    'kurikulum' => $k->kurikulum?->nama ?? $k->getRawOriginal('kurikulum'),
+                    'kurikulum' => $k->kurikulumRef?->nama ?? $k->getRawOriginal('kurikulum'),
                     'kapasitas' => $k->kapasitas,
                     'ruangan' => $k->ruangan,
                     'is_active' => $k->is_active,
@@ -216,13 +216,13 @@ class TahunAjaranService
             ->groupBy('kelompok')
             ->pluck('jumlah', 'kelompok');
 
-        // kelompok: A/B = wajib, C = muatan lokal (konvensi umum)
-        $totalMapelWajib = (int) ($mapelKelompokCounts->filter(
-            fn($v, $k) => in_array(strtoupper($k), ['A', 'B', 'WAJIB'])
-        )->sum());
-        $totalMapelLokal = (int) ($mapelKelompokCounts->filter(
-            fn($v, $k) => in_array(strtoupper($k), ['C', 'LOKAL', 'MUATAN LOKAL'])
-        )->sum());
+        // Klasifikasi kelompok bebas lewat satu aturan toleran (lihat MapelService)
+        $totalMapelWajib = (int) $mapelKelompokCounts
+            ->filter(fn($v, $k) => \App\Services\Mapel\MapelService::golonganKelompok($k) === 'wajib')
+            ->sum();
+        $totalMapelLokal = (int) $mapelKelompokCounts
+            ->filter(fn($v, $k) => \App\Services\Mapel\MapelService::golonganKelompok($k) === 'lokal')
+            ->sum();
 
         $totalWaliKelas = $kelasList->filter(fn($k) => $k['nama_wali'] !== '-')->count();
         $totalRuangan = $kelasList->filter(fn($k) => !empty($k['ruangan']))->pluck('ruangan')->unique()->count();

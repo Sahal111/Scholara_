@@ -26,7 +26,7 @@ class MasterDataKelasController extends Controller
     {
         $tahunAjaranAktif = \App\Models\TahunAjaran::where('is_active', true)->value('id');
         $filterTaId = $request->tahun_ajaran_id ?? $tahunAjaranAktif;
-        $perPage = (int) ($request->per_page ?? 10);
+        $perPage = min(max((int) ($request->per_page ?? 10), 1), 100);
 
         $kelas = Kelas::with(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode'])
             ->when($filterTaId, fn($q) => $q->where('tahun_ajaran_id', $filterTaId))

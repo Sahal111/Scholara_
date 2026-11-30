@@ -44,7 +44,7 @@ class EncryptSensitiveData extends Command
             'label' => 'Siswa',
         ],
         'gurus' => [
-            'columns' => ['nik', 'nip', 'no_kk', 'nuptk'],
+            'columns' => ['nik', 'nip', 'no_kk'],
             'flag' => 'is_sensitive_encrypted',
             'label' => 'Guru',
         ],

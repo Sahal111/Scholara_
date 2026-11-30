@@ -216,6 +216,10 @@ class MapelService
             return $value;
         }
 
+        // "B-Wajib" / "B -Wajib" → "B - Wajib" (hanya pola 1 huruf + tanda hubung,
+        // supaya nama seperti "Co-curricular" tidak ikut terubah)
+        $value = preg_replace('/^([A-Za-z])\s*-\s*(\S.*)$/u', '$1 - $2', $value) ?? $value;
+
         $existing = DB::table('mapels')
             ->where('school_id', $schoolId ?? app('current_school_id'))
             ->whereNull('deleted_at')
@@ -223,6 +227,26 @@ class MapelService
             ->value('kelompok');
 
         return $existing ?? $value;
+    }
+
+    /**
+     * Golongkan kelompok bebas menjadi 'wajib' | 'lokal' | 'lainnya'.
+     * Toleran: "A - Wajib", "B-Wajib", "wajib", "C - Muatan Lokal", "Mulok", dst.
+     */
+    public static function golonganKelompok(?string $kelompok): string
+    {
+        $k = mb_strtolower(trim((string) $kelompok));
+        if ($k === '') {
+            return 'lainnya';
+        }
+        if (str_contains($k, 'lokal') || str_contains($k, 'mulok') || preg_match('/^c\b/u', $k)) {
+            return 'lokal';
+        }
+        if (str_contains($k, 'wajib') || preg_match('/^[ab]\b/u', $k)) {
+            return 'wajib';
+        }
+
+        return 'lainnya';
     }
     
     /**

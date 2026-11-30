@@ -194,9 +194,10 @@ export default function MasterMapelWakasek() {
         onEdit={openEdit}
         onDelete={setDeleteTarget}
         onToggle={(id) => toggleActive.mutate(id)}
-        onTambah={openTambah}
+        onTambah={canManage ? openTambah : null}
         onImport={canManage ? () => setImportOpen(true) : null}
         onPageChange={setPage}
+        canManage={canManage}
       />
 
       {/* ── Modals — reuse langsung ── */}

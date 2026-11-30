@@ -34,6 +34,23 @@ export const KELOMPOK_BADGE_CLASSES = {
   Lainnya: "bg-gray-100 text-gray-700 border border-gray-200",
 };
 
+// Warna badge toleran terhadap penulisan bebas ("B-Wajib", "wajib", "Mulok", dst.)
+export function getKelompokBadgeClass(kelompok) {
+  const exact = KELOMPOK_BADGE_CLASSES[kelompok];
+  if (exact) return exact;
+
+  const k = String(kelompok ?? "").trim().toLowerCase();
+  if (k.includes("lokal") || k.includes("mulok") || /^c\b/.test(k)) {
+    return KELOMPOK_BADGE_CLASSES["C - Muatan Lokal"];
+  }
+  if (k.includes("wajib") || /^[ab]\b/.test(k)) {
+    return /^b\b/.test(k)
+      ? KELOMPOK_BADGE_CLASSES["B - Wajib"]
+      : KELOMPOK_BADGE_CLASSES["A - Wajib"];
+  }
+  return KELOMPOK_BADGE_CLASSES.Lainnya;
+}
+
 export function getTingkatByJenjang(jenjang) {
   if (jenjang === "dasar") return ["1", "2", "3", "4", "5", "6"];
   if (jenjang === "menengah_pertama") return ["7", "8", "9"];

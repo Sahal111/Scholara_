@@ -27,9 +27,11 @@ export default function OperatorTopBar({ onMenuClick }) {
         .toUpperCase()
     : "OP";
 
+  const semesterAktif = taData?.semesters?.find((s) => s.is_active);
+
   const taLabel = taData
-    ? `TA ${taData.nama_tahun_ajaran} · ${taData.semester_aktif?.nama_semester ?? "Ganjil"}`
-    : "TA 2024/2025 · Ganjil";
+    ? `TA ${taData.tahun}${semesterAktif ? ` · ${semesterAktif.nama}` : ""}`
+    : "Belum ada TA aktif";
 
   return (
     <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-200/70 px-4 lg:px-8 py-3.5 flex items-center justify-between gap-4 shadow-sm transition-all duration-200">

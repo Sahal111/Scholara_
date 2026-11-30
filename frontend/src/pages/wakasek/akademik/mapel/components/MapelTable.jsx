@@ -1,5 +1,5 @@
 import { Pencil, Trash2, ToggleLeft, ToggleRight } from "lucide-react";
-import { KELOMPOK_BADGE_CLASSES } from "../../../../../constants/mapel";
+import { getKelompokBadgeClass } from "../../../../../constants/mapel";
 import { renderTingkat, renderKurikulum } from "./MapelHelpers";
 
 /* ── TableSkeleton ─────────────────────────────────────────── */
@@ -23,23 +23,37 @@ function TableSkeleton() {
 }
 
 /* ── EmptyState ────────────────────────────────────────────── */
-function EmptyState({ hasActiveFilters, onTambah, onImport }) {
+function EmptyState({ hasActiveFilters, onTambah, onImport, canManage }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 text-center px-8">
       <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mb-5">
-        <svg className="w-9 h-9 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        <svg
+          className="w-9 h-9 text-emerald-600"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"
+          />
         </svg>
       </div>
       <p className="text-lg font-bold text-gray-900 mb-2">
-        {hasActiveFilters ? "Tidak ada hasil ditemukan" : "Belum ada mata pelajaran"}
+        {hasActiveFilters
+          ? "Tidak ada hasil ditemukan"
+          : "Belum ada mata pelajaran"}
       </p>
       <p className="text-sm text-gray-500 mb-8 max-w-sm">
         {hasActiveFilters
           ? "Coba ubah kata kunci atau filter pencarian"
-          : "Mulai tambahkan mata pelajaran baru atau import dari Excel"}
+          : canManage
+            ? "Mulai tambahkan mata pelajaran baru atau import dari Excel"
+            : "Data mata pelajaran dikelola oleh bagian kurikulum."}
       </p>
-      {!hasActiveFilters && (
+      {!hasActiveFilters && canManage && (
         <div className="flex gap-3 flex-wrap justify-center">
           <button
             onClick={onImport}
@@ -69,7 +83,11 @@ function Pagination({ page, lastPage, meta, onPageChange }) {
   } else {
     pages.push(1);
     if (page > 3) pages.push("...");
-    for (let i = Math.max(2, page - 1); i <= Math.min(lastPage - 1, page + 1); i++)
+    for (
+      let i = Math.max(2, page - 1);
+      i <= Math.min(lastPage - 1, page + 1);
+      i++
+    )
       pages.push(i);
     if (page < lastPage - 2) pages.push("...");
     pages.push(lastPage);
@@ -79,11 +97,11 @@ function Pagination({ page, lastPage, meta, onPageChange }) {
     <div className="px-6 py-4 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 bg-gray-50/50">
       <p className="text-sm text-gray-600">
         Menampilkan{" "}
-        <span className="text-gray-900 font-semibold">{meta?.from ?? 1}</span>
-        {" "}sampai{" "}
-        <span className="text-gray-900 font-semibold">{meta?.to ?? 0}</span>
-        {" "}dari{" "}
-        <span className="text-gray-900 font-semibold">{totalData}</span> entri
+        <span className="text-gray-900 font-semibold">{meta?.from ?? 1}</span>{" "}
+        sampai{" "}
+        <span className="text-gray-900 font-semibold">{meta?.to ?? 0}</span>{" "}
+        dari <span className="text-gray-900 font-semibold">{totalData}</span>{" "}
+        entri
       </p>
       <div className="flex items-center gap-1.5">
         <button
@@ -95,7 +113,9 @@ function Pagination({ page, lastPage, meta, onPageChange }) {
         </button>
         {pages.map((p, i) =>
           p === "..." ? (
-            <span key={`dots-${i}`} className="px-1 text-gray-400 text-sm">…</span>
+            <span key={`dots-${i}`} className="px-1 text-gray-400 text-sm">
+              …
+            </span>
           ) : (
             <button
               key={p}
@@ -108,7 +128,7 @@ function Pagination({ page, lastPage, meta, onPageChange }) {
             >
               {p}
             </button>
-          )
+          ),
         )}
         <button
           onClick={() => onPageChange(Math.min(lastPage, page + 1))}
@@ -136,6 +156,7 @@ export default function MapelTable({
   onTambah,
   onImport,
   onPageChange,
+  canManage = false, // aman secara default: aksi tersembunyi kecuali halaman mengizinkan
 }) {
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
@@ -147,6 +168,7 @@ export default function MapelTable({
             hasActiveFilters={hasActiveFilters}
             onTambah={onTambah}
             onImport={onImport}
+            canManage={canManage}
           />
         ) : (
           <table className="w-full text-left border-collapse">
@@ -159,7 +181,7 @@ export default function MapelTable({
                 <th className="py-4 px-5">Jenjang / Tingkat</th>
                 <th className="py-4 px-5 text-center">Jam/Minggu</th>
                 <th className="py-4 px-5">Status</th>
-                <th className="py-4 px-5 text-right">Aksi</th>
+                {canManage && <th className="py-4 px-5 text-right">Aksi</th>}
               </tr>
             </thead>
             <tbody className="text-sm text-gray-900 divide-y divide-gray-100">
@@ -180,10 +202,9 @@ export default function MapelTable({
 
                   <td className="py-4 px-5">
                     <span
-                      className={`px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap ${
-                        KELOMPOK_BADGE_CLASSES[m.kelompok] ??
-                        "bg-gray-100 text-gray-700 border border-gray-200"
-                      }`}
+                      className={`px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap ${getKelompokBadgeClass(
+                        m.kelompok,
+                      )}`}
                     >
                       {m.kelompok}
                     </span>
@@ -218,39 +239,41 @@ export default function MapelTable({
                     )}
                   </td>
 
-                  <td className="py-4 px-5 text-right">
-                    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <button
-                        onClick={() => onToggle(m.id)}
-                        title={m.is_active ? "Non-aktifkan" : "Aktifkan"}
-                        className={`p-1.5 rounded-lg transition-colors ${
-                          m.is_active
-                            ? "text-gray-500 hover:text-amber-700 hover:bg-amber-50"
-                            : "text-gray-500 hover:text-emerald-700 hover:bg-emerald-50"
-                        }`}
-                      >
-                        {m.is_active ? (
-                          <ToggleRight size={18} />
-                        ) : (
-                          <ToggleLeft size={18} />
-                        )}
-                      </button>
-                      <button
-                        onClick={() => onEdit(m)}
-                        title="Edit"
-                        className="p-1.5 text-gray-500 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      <button
-                        onClick={() => onDelete(m)}
-                        title="Hapus"
-                        className="p-1.5 text-gray-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </td>
+                  {canManage && (
+                    <td className="py-4 px-5 text-right">
+                      <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <button
+                          onClick={() => onToggle(m.id)}
+                          title={m.is_active ? "Non-aktifkan" : "Aktifkan"}
+                          className={`p-1.5 rounded-lg transition-colors ${
+                            m.is_active
+                              ? "text-gray-500 hover:text-amber-700 hover:bg-amber-50"
+                              : "text-gray-500 hover:text-emerald-700 hover:bg-emerald-50"
+                          }`}
+                        >
+                          {m.is_active ? (
+                            <ToggleRight size={18} />
+                          ) : (
+                            <ToggleLeft size={18} />
+                          )}
+                        </button>
+                        <button
+                          onClick={() => onEdit(m)}
+                          title="Edit"
+                          className="p-1.5 text-gray-500 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          onClick={() => onDelete(m)}
+                          title="Hapus"
+                          className="p-1.5 text-gray-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

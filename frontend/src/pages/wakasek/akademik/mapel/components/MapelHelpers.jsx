@@ -1,9 +1,10 @@
 import { BookOpen, Search, X } from "lucide-react";
 import {
   KELOMPOK_BADGE_CLASSES,
-  TINGKAT_OPTIONS,
+  getTingkatByJenjang,
 } from "../../../../../constants/mapel";
 import { useMapelKelompok } from "../../../../../hooks/api/useMapel";
+import { useAuth } from "../../../../../contexts/AuthContext";
 
 /* ── Helper render tingkat ─────────────────────────────────── */
 export function renderTingkat(tingkat) {
@@ -184,71 +185,73 @@ export function MapelToolbar({
   setFilterStatus,
   onReset,
 }) {
-  const { data: kelompokOptions = [] } = useMapelKelompok();
-  return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-4 flex flex-col lg:flex-row gap-4 items-center shadow-sm">
-      <div className="relative flex-1 w-full">
-        <Search
-          size={18}
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
-        />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari mata pelajaran, kode, atau kategori..."
-          className="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 pl-10 pr-4 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all text-sm outline-none"
-        />
+    const { data: kelompokOptions = [] } = useMapelKelompok();
+    const { school } = useAuth();
+    const tingkatOpts = getTingkatByJenjang(school?.jenjang);
+    return (
+      <div className="bg-white border border-gray-200 rounded-2xl p-4 flex flex-col lg:flex-row gap-4 items-center shadow-sm">
+        <div className="relative flex-1 w-full">
+          <Search
+            size={18}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari mata pelajaran, kode, atau kategori..."
+            className="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 pl-10 pr-4 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all text-sm outline-none"
+          />
+        </div>
+
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-3 w-full lg:w-auto">
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="bg-gray-50 border border-gray-200 rounded-xl py-3 px-3 text-gray-900 text-xs font-semibold focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all outline-none cursor-pointer min-w-[130px]"
+          >
+            <option value="">Status: Semua</option>
+            <option value="1">Aktif</option>
+            <option value="0">Nonaktif</option>
+          </select>
+
+          <select
+            value={filterKelompok}
+            onChange={(e) => setFilterKelompok(e.target.value)}
+            className="bg-gray-50 border border-gray-200 rounded-xl py-3 px-3 text-gray-900 text-xs font-semibold focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all outline-none cursor-pointer min-w-[160px]"
+          >
+            <option value="">Kelompok: Semua</option>
+            {kelompokOptions.map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={filterTingkat}
+            onChange={(e) => setFilterTingkat(e.target.value)}
+            className="bg-gray-50 border border-gray-200 rounded-xl py-3 px-3 text-gray-900 text-xs font-semibold focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all outline-none cursor-pointer min-w-[140px]"
+          >
+            <option value="">Tingkat: Semua</option>
+            {tingkatOpts.map((t) => (
+              <option key={t} value={t}>
+                Tingkat {t}
+              </option>
+            ))}
+          </select>
+
+          <div className="h-8 w-px bg-gray-200 hidden lg:block" />
+
+          <button
+            onClick={onReset}
+            title="Reset Filter"
+            className="flex items-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-gray-600 hover:bg-red-50 hover:text-red-600 hover:border-red-300 transition-all text-xs font-semibold bg-white whitespace-nowrap"
+          >
+            <X size={14} />
+            Reset
+          </button>
+        </div>
       </div>
-
-      <div className="flex flex-wrap lg:flex-nowrap items-center gap-3 w-full lg:w-auto">
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className="bg-gray-50 border border-gray-200 rounded-xl py-3 px-3 text-gray-900 text-xs font-semibold focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all outline-none cursor-pointer min-w-[130px]"
-        >
-          <option value="">Status: Semua</option>
-          <option value="1">Aktif</option>
-          <option value="0">Nonaktif</option>
-        </select>
-
-        <select
-          value={filterKelompok}
-          onChange={(e) => setFilterKelompok(e.target.value)}
-          className="bg-gray-50 border border-gray-200 rounded-xl py-3 px-3 text-gray-900 text-xs font-semibold focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all outline-none cursor-pointer min-w-[160px]"
-        >
-          <option value="">Kelompok: Semua</option>
-          {kelompokOptions.map((k) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={filterTingkat}
-          onChange={(e) => setFilterTingkat(e.target.value)}
-          className="bg-gray-50 border border-gray-200 rounded-xl py-3 px-3 text-gray-900 text-xs font-semibold focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all outline-none cursor-pointer min-w-[140px]"
-        >
-          <option value="">Tingkat: Semua</option>
-          {TINGKAT_OPTIONS.map((t) => (
-            <option key={t} value={t}>
-              Tingkat {t}
-            </option>
-          ))}
-        </select>
-
-        <div className="h-8 w-px bg-gray-200 hidden lg:block" />
-
-        <button
-          onClick={onReset}
-          title="Reset Filter"
-          className="flex items-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-gray-600 hover:bg-red-50 hover:text-red-600 hover:border-red-300 transition-all text-xs font-semibold bg-white whitespace-nowrap"
-        >
-          <X size={14} />
-          Reset
-        </button>
-      </div>
-    </div>
-  );
+    );
 }
