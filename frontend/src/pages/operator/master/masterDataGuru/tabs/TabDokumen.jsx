@@ -176,6 +176,276 @@ function ModalAuditLog({ dokumen, nuptk, onClose }) {
   );
 }
 
+/* ── Modal Upload Dokumen ── */
+const KATEGORI_DOKUMEN = [
+  { value: "identitas", label: "Identitas" },
+  { value: "kepegawaian", label: "Kepegawaian" },
+  { value: "pendidikan", label: "Pendidikan" },
+  { value: "sertifikasi", label: "Sertifikasi" },
+  { value: "administrasi", label: "Administrasi" },
+  { value: "penghargaan", label: "Penghargaan" },
+  { value: "lainnya", label: "Lainnya" },
+];
+
+const INPUT_CLS =
+  "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary";
+
+function Field({ label, error, children }) {
+  return (
+    <div>
+      <label className="block text-xs font-semibold text-gray-600 mb-1">
+        {label}
+      </label>
+      {children}
+      {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+    </div>
+  );
+}
+
+function ModalUploadDokumen({ nuptk, checklist, onClose, onSuccess }) {
+  const [form, setForm] = useState({
+    kategori: "",
+    jenis_dokumen: "",
+    nama_dokumen: "",
+    nomor_dokumen: "",
+    tanggal_dokumen: "",
+    tanggal_berlaku: "",
+    tanggal_kadaluarsa: "",
+    penerbit: "",
+    keterangan: "",
+  });
+  const [file, setFile] = useState(null);
+  const [errors, setErrors] = useState({});
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  // Jenis dokumen mengikuti checklist backend untuk kategori yang dipilih
+  const jenisOptions = checklist.filter((c) => c.kategori === form.kategori);
+  const jenisLabel = jenisOptions.find(
+    (c) => c.jenis === form.jenis_dokumen,
+  )?.label;
+
+  const upload = useMutation({
+    mutationFn: () => {
+      const fd = new FormData();
+      Object.entries(form).forEach(([k, v]) => {
+        if (v !== "") fd.append(k, v);
+      });
+      // Nama default: label jenis dokumen (bukan kode teknisnya)
+      if (!form.nama_dokumen && jenisLabel) fd.set("nama_dokumen", jenisLabel);
+      fd.append("file", file);
+      return api.post(`/operator/master-data/guru/${nuptk}/dokumen`, fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+    },
+    onSuccess: () => {
+      toast.success("Dokumen berhasil diupload.");
+      onSuccess();
+    },
+    onError: (e) => {
+      setErrors(e.response?.data?.errors ?? {});
+      toast.error(e.response?.data?.message ?? "Gagal upload dokumen.");
+    },
+  });
+
+  const submit = (e) => {
+    e.preventDefault();
+    const err = {};
+    if (!form.kategori) err.kategori = ["Kategori dokumen wajib dipilih."];
+    if (!file) err.file = ["File dokumen wajib diupload."];
+    setErrors(err);
+    if (Object.keys(err).length === 0) upload.mutate();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+      <form
+        onSubmit={submit}
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-gray-100 max-h-[90vh] flex flex-col"
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
+          <h3 className="font-bold text-gray-900 text-sm">Upload Dokumen</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-700"
+          >
+            <span className="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <div className="p-5 space-y-3 overflow-y-auto">
+          <Field label="Kategori *" error={errors.kategori?.[0]}>
+            <select
+              className={INPUT_CLS}
+              value={form.kategori}
+              onChange={(e) => {
+                set("kategori", e.target.value);
+                set("jenis_dokumen", "");
+              }}
+            >
+              <option value="">Pilih kategori</option>
+              {KATEGORI_DOKUMEN.map((k) => (
+                <option key={k.value} value={k.value}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          {jenisOptions.length > 0 && (
+            <Field label="Jenis Dokumen" error={errors.jenis_dokumen?.[0]}>
+              <select
+                className={INPUT_CLS}
+                value={form.jenis_dokumen}
+                onChange={(e) => set("jenis_dokumen", e.target.value)}
+              >
+                <option value="">Lainnya / tidak ada di daftar</option>
+                {jenisOptions.map((j) => (
+                  <option key={j.jenis} value={j.jenis}>
+                    {j.label}
+                    {j.uploaded ? " (sudah ada)" : ""}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+
+          <Field label="Nama Dokumen" error={errors.nama_dokumen?.[0]}>
+            <input
+              className={INPUT_CLS}
+              value={form.nama_dokumen}
+              onChange={(e) => set("nama_dokumen", e.target.value)}
+              placeholder={jenisLabel ?? "Contoh: Ijazah S1 Pendidikan"}
+            />
+          </Field>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Nomor Dokumen" error={errors.nomor_dokumen?.[0]}>
+              <input
+                className={INPUT_CLS}
+                value={form.nomor_dokumen}
+                onChange={(e) => set("nomor_dokumen", e.target.value)}
+              />
+            </Field>
+            <Field label="Penerbit" error={errors.penerbit?.[0]}>
+              <input
+                className={INPUT_CLS}
+                value={form.penerbit}
+                onChange={(e) => set("penerbit", e.target.value)}
+              />
+            </Field>
+            <Field label="Tanggal Dokumen" error={errors.tanggal_dokumen?.[0]}>
+              <input
+                type="date"
+                className={INPUT_CLS}
+                value={form.tanggal_dokumen}
+                onChange={(e) => set("tanggal_dokumen", e.target.value)}
+              />
+            </Field>
+            <Field label="Berlaku Sejak" error={errors.tanggal_berlaku?.[0]}>
+              <input
+                type="date"
+                className={INPUT_CLS}
+                value={form.tanggal_berlaku}
+                onChange={(e) => set("tanggal_berlaku", e.target.value)}
+              />
+            </Field>
+            <Field
+              label="Kadaluarsa"
+              error={errors.tanggal_kadaluarsa?.[0]}
+            >
+              <input
+                type="date"
+                className={INPUT_CLS}
+                value={form.tanggal_kadaluarsa}
+                onChange={(e) => set("tanggal_kadaluarsa", e.target.value)}
+              />
+            </Field>
+          </div>
+
+          <Field label="Keterangan" error={errors.keterangan?.[0]}>
+            <textarea
+              rows={2}
+              className={INPUT_CLS}
+              value={form.keterangan}
+              onChange={(e) => set("keterangan", e.target.value)}
+            />
+          </Field>
+
+          <Field label="File * (PDF/JPG/PNG, maks 10MB)" error={errors.file?.[0]}>
+            <input
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className="block w-full text-sm text-gray-600 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary file:font-medium"
+            />
+          </Field>
+        </div>
+
+        <div className="flex justify-end gap-2 px-5 py-4 border-t border-gray-100 flex-shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl text-sm text-gray-600 hover:bg-gray-100"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            disabled={upload.isPending}
+            className="px-4 py-2 rounded-xl text-sm font-medium bg-primary text-white hover:bg-primary/90 disabled:opacity-50"
+          >
+            {upload.isPending ? "Mengupload..." : "Upload"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/* ── Modal Tolak Dokumen ── */
+function ModalRejectDokumen({ dokumen, loading, onClose, onSubmit }) {
+  const [alasan, setAlasan] = useState("");
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-gray-100">
+        <div className="px-5 py-4 border-b border-gray-100">
+          <h3 className="font-bold text-gray-900 text-sm">Tolak Dokumen</h3>
+          <p className="text-xs text-gray-400 mt-0.5">{dokumen.nama_dokumen}</p>
+        </div>
+        <div className="p-5">
+          <Field label="Alasan penolakan *">
+            <textarea
+              rows={3}
+              maxLength={500}
+              className={INPUT_CLS}
+              value={alasan}
+              onChange={(e) => setAlasan(e.target.value)}
+              placeholder="Contoh: Foto buram, mohon upload ulang."
+            />
+          </Field>
+        </div>
+        <div className="flex justify-end gap-2 px-5 py-4 border-t border-gray-100">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl text-sm text-gray-600 hover:bg-gray-100"
+          >
+            Batal
+          </button>
+          <button
+            disabled={!alasan.trim() || loading}
+            onClick={() => onSubmit(alasan.trim())}
+            className="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+          >
+            {loading ? "Menyimpan..." : "Tolak"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * TabDokumen — Tab 5: Manajemen Dokumen Guru
  */
@@ -407,6 +677,29 @@ export default function TabDokumen({ nuptk, guru }) {
         )}
       </div>
 
+      {modalUpload && (
+        <ModalUploadDokumen
+          nuptk={nuptk}
+          checklist={checklist}
+          onClose={() => setModalUpload(false)}
+          onSuccess={() => {
+            queryClient.invalidateQueries({
+              queryKey: ["guru-dokumen", nuptk],
+            });
+            setModalUpload(false);
+          }}
+        />
+      )}
+      {modalReject && (
+        <ModalRejectDokumen
+          dokumen={modalReject}
+          loading={rejectDokumen.isPending}
+          onClose={() => setModalReject(null)}
+          onSubmit={(alasan) =>
+            rejectDokumen.mutate({ id: modalReject.id, alasan })
+          }
+        />
+      )}
       {modalVersions && (
         <ModalVersions
           dokumen={modalVersions}

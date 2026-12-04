@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\HasSchoolScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GuruKontakDarurat extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, HasSchoolScope;
     protected $table = 'guru_kontak_darurat';
 
     protected $fillable = [

@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Traits\HasSchoolScope;
 use Illuminate\Database\Eloquent\Model;
 
 class GuruDokumenVersion extends Model
 {
+    use HasSchoolScope;
     protected $table = 'guru_dokumen_versions';
 
     protected $fillable = [
