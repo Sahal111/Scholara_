@@ -34,6 +34,45 @@ class GuruResource extends JsonResource
             'is_verified' => (bool) $this->is_verified,
             'national_ids' => $this->national_ids ?? [],
             'address_details' => $this->address_details ?? [],
+
+            // Identitas tambahan
+            'nip_lama' => $this->nip_lama,
+            'no_karpeg' => $this->no_karpeg,
+            'no_karis_karsu' => $this->no_karis_karsu,
+            'no_kk' => $this->no_kk,
+            'golongan_darah' => $this->golongan_darah,
+            'kewarganegaraan' => $this->kewarganegaraan,
+            'status_hidup' => $this->status_hidup,
+            'nama_ibu_kandung' => $this->nama_ibu_kandung,
+
+            // Alamat (kolom flat, dibaca form Edit)
+            'alamat_jalan' => $this->alamat_jalan,
+            'rt' => $this->rt,
+            'rw' => $this->rw,
+            'dusun' => $this->dusun,
+            'desa_kelurahan' => $this->desa_kelurahan,
+            'kecamatan' => $this->kecamatan,
+            'kota_kabupaten' => $this->kota_kabupaten,
+            'provinsi' => $this->provinsi,
+            'kode_pos' => $this->kode_pos,
+
+            // Kepegawaian tambahan
+            'status_keaktifan' => $this->status_keaktifan,
+            'tanggal_bergabung' => $this->tanggal_bergabung?->format('Y-m-d'),
+            'tmt_pns' => $this->tmt_pns?->format('Y-m-d'),
+            'tmt_gty' => $this->tmt_gty?->format('Y-m-d'),
+            'no_sk_pengangkatan' => $this->no_sk_pengangkatan,
+            'tgl_sk_pengangkatan' => $this->tgl_sk_pengangkatan?->format('Y-m-d'),
+            'instansi_pengangkat' => $this->instansi_pengangkat,
+            'masa_kerja_tahun' => $this->masa_kerja_tahun,
+            'foto' => $this->foto,
+
+            // Relasi (hanya muncul jika di-load, jadi daftar guru tetap ringan)
+            'keluarga' => $this->whenLoaded('keluarga'),
+            'anaks' => $this->whenLoaded('anaks'),
+            'kontak_darurat' => $this->whenLoaded('kontakDarurat'),
+            'rekenings' => $this->whenLoaded('rekenings'),
+            'jabatan_aktif' => $this->whenLoaded('jabatanAktif'),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
             'user' => new UserResource($this->whenLoaded('user')),

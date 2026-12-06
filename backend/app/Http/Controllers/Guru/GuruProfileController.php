@@ -66,7 +66,16 @@ class GuruProfileController extends Controller
      */
     public function show(string $nuptk): JsonResponse
     {
-        $guru = Guru::with(['user', 'dokumens', 'pendidikans', 'keluarga'])
+        $guru = Guru::with([
+            'user',
+            'dokumens',
+            'pendidikans',
+            'keluarga',
+            'anaks',
+            'kontakDarurat',
+            'rekenings',
+            'jabatanAktif',
+        ])
             ->where('nuptk', $nuptk)
             ->first();
 

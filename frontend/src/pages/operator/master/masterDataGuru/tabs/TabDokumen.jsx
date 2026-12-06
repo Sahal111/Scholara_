@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { BASE_URL, useFileDownload, fmtDate } from "./helpers";
 
 /* ── Modal Riwayat Versi Dokumen ── */
-function ModalVersions({ dokumen, nuptk, baseUrl, onClose }) {
+function ModalVersions({ dokumen, nuptk, onOpen, onClose }) {
   const { data: versions = [], isLoading } = useQuery({
     queryKey: ["guru-dokumen-versions", dokumen.id],
     queryFn: () =>
@@ -68,17 +68,15 @@ function ModalVersions({ dokumen, nuptk, baseUrl, onClose }) {
                       )}
                     </p>
                   </div>
-                  <a
-                    href={`${baseUrl}/storage/${v.file_path}`}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    onClick={() => onOpen(v)}
                     className="p-1.5 rounded-lg text-primary hover:bg-primary/10 transition-colors"
                     title="Buka file versi ini"
                   >
                     <span className="material-symbols-outlined text-[15px]">
                       open_in_new
                     </span>
-                  </a>
+                  </button>
                 </div>
               ))}
             </div>
@@ -350,10 +348,7 @@ function ModalUploadDokumen({ nuptk, checklist, onClose, onSuccess }) {
                 onChange={(e) => set("tanggal_berlaku", e.target.value)}
               />
             </Field>
-            <Field
-              label="Kadaluarsa"
-              error={errors.tanggal_kadaluarsa?.[0]}
-            >
+            <Field label="Kadaluarsa" error={errors.tanggal_kadaluarsa?.[0]}>
               <input
                 type="date"
                 className={INPUT_CLS}
@@ -372,7 +367,10 @@ function ModalUploadDokumen({ nuptk, checklist, onClose, onSuccess }) {
             />
           </Field>
 
-          <Field label="File * (PDF/JPG/PNG, maks 10MB)" error={errors.file?.[0]}>
+          <Field
+            label="File * (PDF/JPG/PNG, maks 10MB)"
+            error={errors.file?.[0]}
+          >
             <input
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
@@ -446,6 +444,15 @@ function ModalRejectDokumen({ dokumen, loading, onClose, onSubmit }) {
   );
 }
 
+const STATUS_DOKUMEN = {
+  menunggu_review: { label: "Menunggu", cls: "bg-yellow-100 text-yellow-700" },
+  disetujui: { label: "Disetujui", cls: "bg-green-100 text-green-700" },
+  ditolak: { label: "Ditolak", cls: "bg-red-100 text-red-700" },
+  perlu_revisi: { label: "Perlu Revisi", cls: "bg-orange-100 text-orange-700" },
+  kadaluarsa: { label: "Kadaluarsa", cls: "bg-gray-200 text-gray-700" },
+  belum_upload: { label: "Belum Upload", cls: "bg-gray-100 text-gray-600" },
+};
+
 /**
  * TabDokumen — Tab 5: Manajemen Dokumen Guru
  */
@@ -454,6 +461,25 @@ export default function TabDokumen({ nuptk, guru }) {
   const canCreate = hasPermission("master_data.guru.create");
   const canUpdate = hasPermission("master_data.guru.update");
   const canDelete = hasPermission("master_data.guru.delete");
+  const canApprove = hasPermission("dms.approve");
+
+  // File privat: diambil lewat API (bawa token), lalu dibuka di tab baru
+  const bukaFile = async (suffix) => {
+    const w = window.open("", "_blank"); // dibuka dulu agar tidak diblok popup blocker
+    try {
+      const res = await api.get(
+        `/operator/master-data/guru/${nuptk}/dokumen/${suffix}`,
+        { params: { inline: 1 }, responseType: "blob" },
+      );
+      const url = URL.createObjectURL(res.data);
+      if (w) w.location.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      w?.close();
+      toast.error("Gagal membuka dokumen.");
+    }
+  };
+
   const queryClient = useQueryClient();
   const [modalUpload, setModalUpload] = useState(false);
   const [modalEdit, setModalEdit] = useState(null);
@@ -598,18 +624,18 @@ export default function TabDokumen({ nuptk, guru }) {
                   </div>
                   <span
                     className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                      d.status === "approved"
-                        ? "bg-green-100 text-green-700"
-                        : d.status === "rejected"
-                          ? "bg-red-100 text-red-700"
-                          : "bg-yellow-100 text-yellow-700"
+                      (
+                        STATUS_DOKUMEN[d.status] ??
+                        STATUS_DOKUMEN.menunggu_review
+                      ).cls
                     }`}
                   >
-                    {d.status === "approved"
-                      ? "Disetujui"
-                      : d.status === "rejected"
-                        ? "Ditolak"
-                        : "Menunggu"}
+                    {
+                      (
+                        STATUS_DOKUMEN[d.status] ??
+                        STATUS_DOKUMEN.menunggu_review
+                      ).label
+                    }
                   </span>
                 </div>
                 {d.file_path && (
@@ -619,17 +645,15 @@ export default function TabDokumen({ nuptk, guru }) {
                 )}
                 <div className="flex items-center gap-2 pt-2 border-t border-border-light">
                   {d.file_path && (
-                    <a
-                      href={`${BASE_URL}/storage/${d.file_path}`}
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      onClick={() => bukaFile(`${d.id}/download`)}
                       className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
                     >
                       <span className="material-symbols-outlined text-[14px]">
                         visibility
                       </span>{" "}
                       Lihat
-                    </a>
+                    </button>
                   )}
                   <button
                     onClick={() => setModalVersions(d)}
@@ -643,7 +667,7 @@ export default function TabDokumen({ nuptk, guru }) {
                   >
                     Log
                   </button>
-                  {d.status === "pending" && (
+                  {canApprove && d.status === "menunggu_review" && (
                     <>
                       <button
                         onClick={() => approveDokumen.mutate(d.id)}
@@ -704,7 +728,9 @@ export default function TabDokumen({ nuptk, guru }) {
         <ModalVersions
           dokumen={modalVersions}
           nuptk={nuptk}
-          baseUrl={BASE_URL}
+          onOpen={(v) =>
+            bukaFile(`${modalVersions.id}/versions/${v.id}/download`)
+          }
           onClose={() => setModalVersions(null)}
         />
       )}

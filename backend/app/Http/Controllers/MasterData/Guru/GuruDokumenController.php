@@ -114,7 +114,7 @@ class GuruDokumenController extends Controller
         $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
         $dokumen = $guru->dokumens()->findOrFail($id);
 
-        Storage::disk('public')->delete($dokumen->file_path);
+        Storage::disk('local')->delete($dokumen->file_path);
         $dokumen->delete();
 
         return $this->success(message: 'Dokumen dihapus.');
@@ -158,21 +158,46 @@ class GuruDokumenController extends Controller
     // SECTION: DOWNLOAD
     // ────────────────────────────────────────
 
-    public function downloadDokumen($nuptk, $id)
+    public function downloadDokumen(Request $request, $nuptk, $id)
     {
         $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
         $dokumen = $guru->dokumens()->findOrFail($id);
 
-        $path = storage_path('app/public/' . $dokumen->file_path);
+        return $this->kirimFile($request, $dokumen->file_path, $dokumen->nama_dokumen);
+    }
 
-        if (!file_exists($path)) {
+    public function downloadVersi(Request $request, $nuptk, $id, $versionId)
+    {
+        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $dokumen = $guru->dokumens()->findOrFail($id);
+        $versi = $dokumen->versions()->findOrFail($versionId);
+
+        return $this->kirimFile(
+            $request,
+            $versi->file_path,
+            $dokumen->nama_dokumen . ' v' . $versi->versi
+        );
+    }
+
+    /** Kirim file dari disk privat. ?inline=1 → ditampilkan di browser, bukan diunduh. */
+    private function kirimFile(Request $request, ?string $path, string $nama)
+    {
+        $disk = Storage::disk('local');
+
+        if (!$path || !$disk->exists($path)) {
             return $this->notFound('File tidak ditemukan.');
         }
 
-        return response()->download(
-            $path,
-            $dokumen->nama_dokumen . '.' . pathinfo($path, PATHINFO_EXTENSION)
-        );
+        $ext = pathinfo($path, PATHINFO_EXTENSION);
+        $safe = preg_replace('/[\/\\\\:*?"<>|]/', '_', $nama) . '.' . $ext;
+
+        if ($request->boolean('inline')) {
+            return response()->file($disk->path($path), [
+                'Content-Disposition' => 'inline; filename="' . $safe . '"',
+            ]);
+        }
+
+        return $disk->download($path, $safe);
     }
 
     public function downloadFile(Request $request, $nuptk)

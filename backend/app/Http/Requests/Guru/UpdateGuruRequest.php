@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Guru;
 
+use App\Models\Guru;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +15,10 @@ class UpdateGuruRequest extends FormRequest
 
     public function rules(): array
     {
-        $guruId = $this->route('guru')?->id ?? $this->route('id') ?? $this->input('id');
+        $guruId = $this->route('guru')?->id
+            ?? $this->route('id')
+            ?? Guru::where('nuptk', $this->route('nuptk'))->value('id')
+            ?? $this->input('id');
         $schoolId = (app()->bound('current_school_id') ? app('current_school_id') : null) ?? $this->input('school_id');
 
         return [
@@ -51,6 +55,35 @@ class UpdateGuruRequest extends FormRequest
             'status_kepegawaian' => ['nullable', 'string', 'max:50'],
             'jenis_ptk' => ['nullable', 'string', 'max:50'],
             'alamat_jalan' => ['nullable', 'string'],
+            'rt' => ['nullable', 'string', 'max:10'],
+            'rw' => ['nullable', 'string', 'max:10'],
+            'dusun' => ['nullable', 'string', 'max:100'],
+            'desa_kelurahan' => ['nullable', 'string', 'max:100'],
+            'kecamatan' => ['nullable', 'string', 'max:100'],
+            'kota_kabupaten' => ['nullable', 'string', 'max:100'],
+            'provinsi' => ['nullable', 'string', 'max:100'],
+            'kode_pos' => ['nullable', 'string', 'max:10'],
+
+            'nip_lama' => ['nullable', 'string', 'max:30'],
+            'no_karpeg' => ['nullable', 'string', 'max:30'],
+            'no_karis_karsu' => ['nullable', 'string', 'max:30'],
+            'no_kk' => ['nullable', 'string', 'max:16'],
+            'golongan_darah' => ['nullable', 'string', 'max:3'],
+            'kewarganegaraan' => ['nullable', 'string', 'max:50'],
+            'status_hidup' => ['nullable', 'string', 'max:30'],
+            'nama_ibu_kandung' => ['nullable', 'string', 'max:150'],
+            'no_wa' => ['nullable', 'string', 'max:20'],
+            'gelar_depan' => ['nullable', 'string', 'max:50'],
+            'gelar_belakang' => ['nullable', 'string', 'max:50'],
+
+            'status_keaktifan' => ['nullable', 'string', 'max:30'],
+            'tanggal_bergabung' => ['nullable', 'date'],
+            'tmt_pns' => ['nullable', 'date'],
+            'tmt_gty' => ['nullable', 'date'],
+            'no_sk_pengangkatan' => ['nullable', 'string', 'max:100'],
+            'tgl_sk_pengangkatan' => ['nullable', 'date'],
+            'instansi_pengangkat' => ['nullable', 'string', 'max:150'],
+            'masa_kerja_tahun' => ['nullable', 'integer', 'min:0', 'max:60'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
     }

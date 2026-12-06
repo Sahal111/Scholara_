@@ -116,15 +116,18 @@ export default function DetailGuru() {
         alasan: alasanKoreksi,
       }),
     onSuccess: (res) => {
-      const newNuptk = res.data.data.nuptk_baru;
+      const newNuptk = res.data?.data?.nuptk ?? nuptkBaru;
       toast.success("NUPTK berhasil dikoreksi.");
       setShowKoreksiNuptk(false);
       setNuptkBaru("");
       setAlasanKoreksi("");
-      queryClient.invalidateQueries(["guru-detail", nuptk]);
+      queryClient.removeQueries({ queryKey: ["guru-detail", nuptk] });
+      queryClient.removeQueries({ queryKey: ["guru-akun", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["master-guru"] });
       navigate(`/operator/master/guru/${newNuptk}`, { replace: true });
     },
-    onError: (err) => toast.error(err.response?.data?.message ?? "Gagal mengoreksi NUPTK."),
+    onError: (err) =>
+      toast.error(err.response?.data?.message ?? "Gagal mengoreksi NUPTK."),
   });
 
   if (isLoading) {

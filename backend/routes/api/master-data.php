@@ -177,6 +177,7 @@ Route::middleware(['auth:sanctum', 'role:operator,kepsek,wakasek,super_admin'])
 
         Route::middleware('permission:dms.download')->group(function () {
             Route::get('/guru/{nuptk}/dokumen/{id}/download', [MasterGuruDokumenController::class, 'downloadDokumen']);
+            Route::get('/guru/{nuptk}/dokumen/{id}/versions/{versionId}/download', [MasterGuruDokumenController::class, 'downloadVersi']);
             Route::get('/guru/{nuptk}/file-download', [MasterGuruDokumenController::class, 'downloadFile']);
         });
 

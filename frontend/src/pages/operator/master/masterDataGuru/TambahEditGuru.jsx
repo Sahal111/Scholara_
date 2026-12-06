@@ -952,154 +952,172 @@ const Step3 = ({ form, set, errors }) => (
 /* ══════════════════════════════════════════════════════════
    STEP 4 — Keluarga
    ══════════════════════════════════════════════════════════ */
-const Step4 = ({ form, set, setAnak, addAnak, removeAnak }) => (
-  <div className="p-8">
-    <SectionTitle icon="family_restroom">Data Keluarga</SectionTitle>
+const Step4 = ({ form, set, setAnak, addAnak, removeAnak, setJumlahAnak }) => {
+  const sudahMenikah =
+    !!form.status_perkawinan && form.status_perkawinan !== "Belum Menikah";
+  return (
+    <div className="p-8">
+      <SectionTitle icon="family_restroom">Data Keluarga</SectionTitle>
 
-    {/* Perkawinan */}
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div>
-        <Label>Status Pernikahan</Label>
-        <SelectField
-          value={form.status_perkawinan}
-          onChange={(e) => set("status_perkawinan", e.target.value)}
-        >
-          <option value="">-- Pilih --</option>
-          {statusNikahOpts.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </SelectField>
-      </div>
-      <div>
-        <Label>Jumlah Anak</Label>
-        <input
-          type="number"
-          min={0}
-          value={form.jumlah_anak}
-          onChange={(e) => set("jumlah_anak", e.target.value)}
-          className={inputCls}
-          placeholder="0"
-        />
-      </div>
-    </div>
-
-    {/* Data Pasangan — tampil jika sudah menikah */}
-    {form.status_perkawinan === "Menikah" && (
-      <>
-        <Divider />
-        <SubSectionLabel>Data Pasangan</SubSectionLabel>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div className="md:col-span-2">
-            <Label>Nama Pasangan</Label>
-            <input
-              type="text"
-              maxLength={150}
-              value={form.nama_pasangan}
-              onChange={(e) => set("nama_pasangan", e.target.value)}
-              className={inputCls}
-              placeholder="Nama lengkap pasangan"
-            />
-          </div>
-          <div>
-            <Label>NIK Pasangan</Label>
-            <input
-              type="text"
-              maxLength={16}
-              value={form.nik_pasangan}
-              onChange={(e) => set("nik_pasangan", e.target.value)}
-              className={inputCls}
-              placeholder="16 digit NIK"
-            />
-          </div>
-          <div>
-            <Label>Pekerjaan Pasangan</Label>
-            <input
-              type="text"
-              maxLength={100}
-              value={form.pekerjaan_pasangan}
-              onChange={(e) => set("pekerjaan_pasangan", e.target.value)}
-              className={inputCls}
-              placeholder="PNS, Wiraswasta, IRT, dll."
-            />
-          </div>
-        </div>
-      </>
-    )}
-
-    {/* Data Anak */}
-    <Divider />
-    <div className="flex items-center justify-between mb-4">
-      <SubSectionLabel>Data Anak</SubSectionLabel>
-      <button
-        type="button"
-        onClick={addAnak}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-primary/10 text-primary font-label-md text-[13px] font-bold hover:bg-primary/20 transition-colors"
-      >
-        <span className="material-symbols-outlined text-[16px]">add</span>
-        Tambah Anak
-      </button>
-    </div>
-    {form.anaks.length === 0 && (
-      <p className="text-text-secondary font-body-md text-[14px] text-center py-6 border border-dashed border-border-light rounded-[12px]">
-        Belum ada data anak. Klik "Tambah Anak" jika perlu.
-      </p>
-    )}
-    <div className="space-y-4">
-      {form.anaks.map((anak, i) => (
-        <div
-          key={i}
-          className="border border-border-light rounded-[14px] p-5 bg-surface-container-lowest relative"
-        >
-          <button
-            type="button"
-            onClick={() => removeAnak(i)}
-            className="absolute top-4 right-4 text-text-secondary hover:text-danger transition-colors"
+      {/* Perkawinan */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div>
+          <Label>Status Pernikahan</Label>
+          <SelectField
+            value={form.status_perkawinan}
+            onChange={(e) => {
+              const v = e.target.value;
+              set("status_perkawinan", v);
+              if (!v || v === "Belum Menikah") {
+                set("jumlah_anak", 0);
+                set("anaks", []);
+              }
+            }}
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
-          </button>
-          <p className="font-label-md text-label-md font-bold text-on-surface mb-4">
-            Anak ke-{i + 1}
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <option value="">-- Pilih --</option>
+            {statusNikahOpts.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        {sudahMenikah && (
+          <div>
+            <Label>Jumlah Anak</Label>
+            <input
+              type="number"
+              min={0}
+              max={20}
+              value={form.jumlah_anak}
+              onChange={(e) => setJumlahAnak(e.target.value)}
+              className={inputCls}
+              placeholder="0"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Data Pasangan — tampil jika sudah menikah */}
+      {form.status_perkawinan === "Menikah" && (
+        <>
+          <Divider />
+          <SubSectionLabel>Data Pasangan</SubSectionLabel>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="md:col-span-2">
-              <Label required>Nama Anak</Label>
+              <Label>Nama Pasangan</Label>
               <input
                 type="text"
                 maxLength={150}
-                value={anak.nama}
-                onChange={(e) => setAnak(i, "nama", e.target.value)}
+                value={form.nama_pasangan}
+                onChange={(e) => set("nama_pasangan", e.target.value)}
                 className={inputCls}
-                placeholder="Nama lengkap anak"
+                placeholder="Nama lengkap pasangan"
               />
             </div>
             <div>
-              <Label>Jenis Kelamin</Label>
-              <SelectField
-                value={anak.jenis_kelamin ?? ""}
-                onChange={(e) => setAnak(i, "jenis_kelamin", e.target.value)}
-              >
-                <option value="">-- Pilih --</option>
-                <option value="L">Laki-laki</option>
-                <option value="P">Perempuan</option>
-              </SelectField>
+              <Label>NIK Pasangan</Label>
+              <input
+                type="text"
+                maxLength={16}
+                value={form.nik_pasangan}
+                onChange={(e) => set("nik_pasangan", e.target.value)}
+                className={inputCls}
+                placeholder="16 digit NIK"
+              />
             </div>
             <div>
-              <Label>Tanggal Lahir</Label>
+              <Label>Pekerjaan Pasangan</Label>
               <input
-                type="date"
-                value={anak.tanggal_lahir ?? ""}
-                onChange={(e) => setAnak(i, "tanggal_lahir", e.target.value)}
-                className={`${inputCls} cursor-pointer`}
+                type="text"
+                maxLength={100}
+                value={form.pekerjaan_pasangan}
+                onChange={(e) => set("pekerjaan_pasangan", e.target.value)}
+                className={inputCls}
+                placeholder="PNS, Wiraswasta, IRT, dll."
               />
             </div>
           </div>
-        </div>
-      ))}
+        </>
+      )}
+
+      {/* Data Anak */}
+      <Divider />
+      <div className="flex items-center justify-between mb-4">
+        <SubSectionLabel>Data Anak</SubSectionLabel>
+        {sudahMenikah && (
+        <button
+          type="button"
+          onClick={addAnak}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-primary/10 text-primary font-label-md text-[13px] font-bold hover:bg-primary/20 transition-colors"
+        >
+          <span className="material-symbols-outlined text-[16px]">add</span>
+          Tambah Anak
+        </button>
+        )}
+      </div>
+      {form.anaks.length === 0 && (
+        <p className="text-text-secondary font-body-md text-[14px] text-center py-6 border border-dashed border-border-light rounded-[12px]">
+          Belum ada data anak. Klik "Tambah Anak" jika perlu.
+        </p>
+      )}
+      <div className="space-y-4">
+        {form.anaks.map((anak, i) => (
+          <div
+            key={i}
+            className="border border-border-light rounded-[14px] p-5 bg-surface-container-lowest relative"
+          >
+            <button
+              type="button"
+              onClick={() => removeAnak(i)}
+              className="absolute top-4 right-4 text-text-secondary hover:text-danger transition-colors"
+            >
+              <span className="material-symbols-outlined text-[20px]">
+                close
+              </span>
+            </button>
+            <p className="font-label-md text-label-md font-bold text-on-surface mb-4">
+              Anak ke-{i + 1}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="md:col-span-2">
+                <Label required>Nama Anak</Label>
+                <input
+                  type="text"
+                  maxLength={150}
+                  value={anak.nama}
+                  onChange={(e) => setAnak(i, "nama", e.target.value)}
+                  className={inputCls}
+                  placeholder="Nama lengkap anak"
+                />
+              </div>
+              <div>
+                <Label>Jenis Kelamin</Label>
+                <SelectField
+                  value={anak.jenis_kelamin ?? ""}
+                  onChange={(e) => setAnak(i, "jenis_kelamin", e.target.value)}
+                >
+                  <option value="">-- Pilih --</option>
+                  <option value="L">Laki-laki</option>
+                  <option value="P">Perempuan</option>
+                </SelectField>
+              </div>
+              <div>
+                <Label>Tanggal Lahir</Label>
+                <input
+                  type="date"
+                  value={anak.tanggal_lahir ?? ""}
+                  onChange={(e) => setAnak(i, "tanggal_lahir", e.target.value)}
+                  className={`${inputCls} cursor-pointer`}
+                />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* ══════════════════════════════════════════════════════════
    STEP 5 — Administrasi
@@ -1421,24 +1439,39 @@ export default function TambahEditGuru() {
       a[i] = { ...a[i], [k]: v };
       return { ...f, anaks: a };
     });
+  const anakBaru = (urutan) => ({
+    nama: "",
+    jenis_kelamin: "",
+    tanggal_lahir: "",
+    urutan,
+  });
+
   const addAnak = () =>
-    setForm((f) => ({
-      ...f,
-      anaks: [
-        ...(f.anaks ?? []),
-        {
-          nama: "",
-          jenis_kelamin: "",
-          tanggal_lahir: "",
-          urutan: (f.anaks?.length ?? 0) + 1,
-        },
-      ],
-    }));
+    setForm((f) => {
+      const a = [...(f.anaks ?? []), anakBaru((f.anaks?.length ?? 0) + 1)];
+      return { ...f, anaks: a, jumlah_anak: a.length };
+    });
+
   const removeAnak = (i) =>
     setForm((f) => {
       const a = [...(f.anaks ?? [])];
       a.splice(i, 1);
-      return { ...f, anaks: a };
+      return {
+        ...f,
+        anaks: a.map((x, idx) => ({ ...x, urutan: idx + 1 })),
+        jumlah_anak: a.length,
+      };
+    });
+
+  // Dipanggil saat kolom "Jumlah Anak" diubah manual
+  const setJumlahAnak = (raw) =>
+    setForm((f) => {
+      const n = Math.max(0, Math.min(20, parseInt(raw, 10) || 0));
+      let a = [...(f.anaks ?? [])];
+      while (a.length < n) a.push(anakBaru(a.length + 1));
+      // Kurangi hanya baris kosong dari belakang, jangan buang data yang sudah diisi
+      while (a.length > n && !a[a.length - 1].nama) a.pop();
+      return { ...f, anaks: a, jumlah_anak: a.length };
     });
 
   const setKontak = (i, k, v) =>
@@ -1713,8 +1746,12 @@ export default function TambahEditGuru() {
       toast.success(
         `Data guru berhasil ${isEdit ? "diperbarui" : "ditambahkan"}.`,
       );
-      queryClient.invalidateQueries(["master-guru"]);
-      navigate("/operator/master/guru");
+      queryClient.invalidateQueries({ queryKey: ["master-guru"] });
+      // Buang cache NUPTK lama supaya tidak ada halaman yang memuat ulang dengan NUPTK basi
+      queryClient.removeQueries({ queryKey: ["guru-form"] });
+      queryClient.removeQueries({ queryKey: ["guru-detail"] });
+      queryClient.removeQueries({ queryKey: ["guru-akun"] });
+      navigate("/operator/master/guru", { replace: true });
     },
     onError: (err) => {
       const serverErrors = err.response?.data?.errors;
@@ -1844,6 +1881,7 @@ export default function TambahEditGuru() {
             setAnak={setAnak}
             addAnak={addAnak}
             removeAnak={removeAnak}
+            setJumlahAnak={setJumlahAnak}
           />
         )}
         {currentStep === 5 && (
