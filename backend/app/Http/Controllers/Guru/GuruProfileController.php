@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Guru;
 
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Guru\StoreGuruRequest;
 use App\Http\Requests\Guru\UpdateGuruRequest;
@@ -30,6 +32,10 @@ class GuruProfileController extends Controller
             });
         }
 
+        if ($request->filled('status_keaktifan')) {
+            $query->where('status_keaktifan', $request->status_keaktifan);
+        }
+
         if ($request->filled('status_aktif')) {
             $query->where('status_aktif', filter_var($request->status_aktif, FILTER_VALIDATE_BOOLEAN));
         }
@@ -50,13 +56,19 @@ class GuruProfileController extends Controller
     public function store(StoreGuruRequest $request): JsonResponse
     {
         $data = $request->validated();
+        [$data, $relasi] = $this->pisahRelasi($data);
+
+        // Guru + keluarga + anak + kontak darurat + rekening: satu transaksi.
+        // Kalau satu bagian gagal, semuanya dibatalkan (tidak ada guru yatim).
+        $guru = DB::transaction(function () use ($data, $relasi) {
+            $guru = Guru::create($data);
+            $this->simpanRelasi($guru, $relasi);
+            return $guru;
+        });
 
         if ($request->hasFile('foto')) {
-            $path = $request->file('foto')->store('foto-guru', 'public');
-            $data['foto'] = $path;
+            $guru->update(['foto' => $request->file('foto')->store('foto-guru', 'public')]);
         }
-
-        $guru = Guru::create($data);
 
         return $this->created(new GuruResource($guru), 'Data guru berhasil ditambahkan.');
     }
@@ -98,15 +110,108 @@ class GuruProfileController extends Controller
         }
 
         $data = $request->validated();
+        [$data, $relasi] = $this->pisahRelasi($data);
+
+        DB::transaction(function () use ($guru, $data, $relasi) {
+            $guru->update($data);
+            $this->simpanRelasi($guru, $relasi);
+        });
 
         if ($request->hasFile('foto')) {
-            $path = $request->file('foto')->store('foto-guru', 'public');
-            $data['foto'] = $path;
+            $guru->update(['foto' => $request->file('foto')->store('foto-guru', 'public')]);
         }
 
-        $guru->update($data);
-
         return $this->success(new GuruResource($guru), 'Data guru berhasil diperbarui.');
+    }
+
+    private const BAGIAN_RELASI = ['keluarga', 'anaks', 'kontak_darurat', 'administrasi'];
+
+    /** Pisahkan kolom guru dari bagian relasi pada data tervalidasi. */
+    private function pisahRelasi(array $validated): array
+    {
+        return [
+            Arr::except($validated, self::BAGIAN_RELASI),
+            Arr::only($validated, self::BAGIAN_RELASI),
+        ];
+    }
+
+    /**
+     * Simpan bagian relasi. Bagian yang TIDAK dikirim dibiarkan apa adanya.
+     * Dipanggil di dalam DB::transaction oleh store() dan update().
+     */
+    private function simpanRelasi(Guru $guru, array $relasi): void
+    {
+        if (array_key_exists('keluarga', $relasi)) {
+            $k = $relasi['keluarga'] ?? [];
+            $guru->keluarga()->updateOrCreate(
+                ['guru_id' => $guru->id],
+                [
+                    'status_perkawinan' => $k['status_perkawinan'] ?? null,
+                    'nama_pasangan' => $k['nama_pasangan'] ?? null,
+                    'nik_pasangan' => $k['nik_pasangan'] ?? null,
+                    'pekerjaan_pasangan' => $k['pekerjaan_pasangan'] ?? null,
+                    'jumlah_anak' => $k['jumlah_anak'] ?? 0,
+                ]
+            );
+        }
+
+        if (array_key_exists('anaks', $relasi)) {
+            $guru->anaks()->delete();
+            foreach (array_values($relasi['anaks'] ?? []) as $i => $a) {
+                $guru->anaks()->create([
+                    'nama' => $a['nama'],
+                    'jenis_kelamin' => $a['jenis_kelamin'] ?? null,
+                    'tanggal_lahir' => $a['tanggal_lahir'] ?? null,
+                    'urutan' => $a['urutan'] ?? ($i + 1),
+                    'keterangan' => $a['keterangan'] ?? null,
+                ]);
+            }
+        }
+
+        // Kontak darurat = set penuh: yang punya id diperbarui, tanpa id dibuat,
+        // yang tidak ada lagi di daftar dihapus.
+        if (array_key_exists('kontak_darurat', $relasi)) {
+            $simpanId = [];
+            foreach ($relasi['kontak_darurat'] ?? [] as $k) {
+                $attrs = [
+                    'nama' => $k['nama'],
+                    'hubungan' => $k['hubungan'],
+                    'no_hp' => $k['no_hp'],
+                    'alamat' => $k['alamat'] ?? null,
+                    'is_primary' => (bool) ($k['is_primary'] ?? false),
+                ];
+
+                $row = !empty($k['id']) ? $guru->kontakDarurat()->find($k['id']) : null;
+                if ($row) {
+                    $row->update($attrs);
+                } else {
+                    $row = $guru->kontakDarurat()->create($attrs);
+                }
+                $simpanId[] = $row->id;
+            }
+            $guru->kontakDarurat()->whereNotIn('id', $simpanId)->delete();
+        }
+
+        if (!empty($relasi['administrasi'])) {
+            $ada = array_filter($relasi['administrasi'], fn($v) => $v !== null && $v !== '');
+            if ($ada) {
+                $guru->rekenings()->updateOrCreate(
+                    ['guru_id' => $guru->id, 'is_primary' => 1],
+                    Arr::only($relasi['administrasi'], [
+                        'nama_bank',
+                        'no_rekening',
+                        'atas_nama',
+                        'cabang',
+                        'npwp',
+                        'no_bpjs_kesehatan',
+                        'no_bpjs_ketenagakerjaan',
+                        'gaji_pokok',
+                        'tunjangan_fungsional',
+                        'tunjangan_profesi',
+                    ])
+                );
+            }
+        }
     }
 
     /**

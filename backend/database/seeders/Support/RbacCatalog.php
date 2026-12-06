@@ -221,6 +221,8 @@ final class RbacCatalog
                     'master_data.semester.activate',
                     // Kepsek-only
                     'master_data.guru.verify',
+                    // Approve dokumen guru — domain Kepsek & Wakasek
+                    'dms.approve',
                 ])
             )),
 

@@ -33,7 +33,6 @@ export default function TabRiwayat({ nuptk, guru }) {
       api
         .get(`/operator/master-data/guru/${nuptk}/diklat`)
         .then((r) => r.data.data),
-    initialData: guru.diklats ?? [],
   });
 
   const saveDiklat = useMutation({

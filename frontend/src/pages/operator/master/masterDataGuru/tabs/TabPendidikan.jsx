@@ -33,7 +33,6 @@ export default function TabPendidikan({ nuptk, guru }) {
       api
         .get(`/operator/master-data/guru/${nuptk}/pendidikan`)
         .then((r) => r.data.data),
-    initialData: guru.pendidikans ?? [],
   });
   const { data: sertifikasis = [] } = useQuery({
     queryKey: ["guru-sertifikasi", nuptk],
@@ -41,7 +40,6 @@ export default function TabPendidikan({ nuptk, guru }) {
       api
         .get(`/operator/master-data/guru/${nuptk}/sertifikasi`)
         .then((r) => r.data.data),
-    initialData: guru.sertifikasis ?? [],
   });
   const { data: inpassings = [] } = useQuery({
     queryKey: ["guru-inpassing", nuptk],

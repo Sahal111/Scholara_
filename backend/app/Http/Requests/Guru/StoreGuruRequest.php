@@ -7,6 +7,8 @@ use Illuminate\Validation\Rule;
 
 class StoreGuruRequest extends FormRequest
 {
+    use \App\Http\Requests\Guru\Concerns\ValidatesGuruRelasi;
+
     public function authorize(): bool
     {
         return true;
@@ -25,7 +27,7 @@ class StoreGuruRequest extends FormRequest
                 Rule::unique('gurus', 'nik')->where(fn ($q) => $q->where('school_id', $schoolId)),
             ],
             'nuptk' => [
-                'nullable',
+                'required',
                 'string',
                 'max:20',
                 Rule::unique('gurus', 'nuptk')->where(fn ($q) => $q->where('school_id', $schoolId)),
@@ -80,7 +82,7 @@ class StoreGuruRequest extends FormRequest
             'instansi_pengangkat' => ['nullable', 'string', 'max:150'],
             'masa_kerja_tahun' => ['nullable', 'integer', 'min:0', 'max:60'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
-        ];
+        ] + $this->relasiRules();
     }
 
     public function messages(): array
@@ -95,6 +97,9 @@ class StoreGuruRequest extends FormRequest
             'email.unique' => 'Email ini sudah terdaftar di sekolah ini.',
             'foto.image' => 'Berkas foto harus berupa gambar.',
             'foto.max' => 'Ukuran foto maksimal 2MB.',
+            'nuptk.required' => 'NUPTK wajib diisi.',
+            'masa_kerja_tahun.max' => 'Masa kerja maksimal 60 tahun.',
+            'masa_kerja_tahun.integer' => 'Masa kerja harus berupa angka bulat.',
         ];
     }
 }

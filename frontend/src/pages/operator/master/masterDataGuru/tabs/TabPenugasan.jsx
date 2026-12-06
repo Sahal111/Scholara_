@@ -42,7 +42,6 @@ export default function TabPenugasan({ guru, nuptk }) {
       api
         .get(`/operator/master-data/guru/${nuptk}/penugasan`)
         .then((r) => r.data.data),
-    initialData: guru.plot_guru_mapels ?? [],
   });
   const { data: kompetensiList = [], isLoading: loadingKomp } = useQuery({
     queryKey: ["guru-kompetensi", nuptk],
@@ -50,7 +49,6 @@ export default function TabPenugasan({ guru, nuptk }) {
       api
         .get(`/operator/master-data/guru/${nuptk}/kompetensi`)
         .then((r) => r.data.data),
-    initialData: guru.kompetensi ?? [],
   });
   // Mapel mengikuti kelas yang dipilih (struktur kurikulum aktif; fallback katalog)
   const { data: mapelKelas, isFetching: loadingMapelKelas } = useQuery({

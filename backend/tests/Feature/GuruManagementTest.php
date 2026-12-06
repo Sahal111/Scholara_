@@ -118,6 +118,74 @@ class GuruManagementTest extends TestCase
         ]);
     }
 
+    public function test_create_guru_with_invalid_kontak_saves_nothing(): void
+    {
+        $payload = $this->validGuruPayload('NUPTK_ATOMIK');
+        $payload['keluarga'] = ['status_perkawinan' => 'Menikah', 'jumlah_anak' => 0];
+        $payload['kontak_darurat'] = [
+            ['nama' => 'Siti', 'hubungan' => 'Istri', 'no_hp' => '0812345'],
+            ['nama' => '', 'hubungan' => 'Ibu', 'no_hp' => ''], // tidak valid
+        ];
+
+        $this->actingAs($this->operator)
+            ->withHeaders($this->withTenantHeader($this->school->id))
+            ->postJson('/api/operator/master-data/guru', $payload)
+            ->assertStatus(422);
+
+        $this->setTenant($this->school->id);
+        $this->assertDatabaseMissing('gurus', ['nuptk' => 'NUPTK_ATOMIK']);
+    }
+
+    public function test_create_guru_saves_keluarga_anak_kontak_together(): void
+    {
+        $payload = $this->validGuruPayload('NUPTK_LENGKAP');
+        $payload['keluarga'] = ['status_perkawinan' => 'Menikah', 'jumlah_anak' => 1];
+        $payload['anaks'] = [['nama' => 'Anak Satu', 'jenis_kelamin' => 'L']];
+        $payload['kontak_darurat'] = [['nama' => 'Siti', 'hubungan' => 'Istri', 'no_hp' => '0812345']];
+
+        $this->actingAs($this->operator)
+            ->withHeaders($this->withTenantHeader($this->school->id))
+            ->postJson('/api/operator/master-data/guru', $payload)
+            ->assertStatus(201);
+
+        $this->setTenant($this->school->id);
+        $guru = Guru::where('nuptk', 'NUPTK_LENGKAP')->firstOrFail();
+        $this->assertSame(1, $guru->anaks()->count());
+        $this->assertSame(1, $guru->kontakDarurat()->count());
+        $this->assertSame('Menikah', $guru->keluarga->status_perkawinan);
+    }
+
+    public function test_update_guru_deletes_kontak_removed_from_list(): void
+    {
+        $guru = $this->createGuru('NUPTK_KONTAK');
+
+        $this->actingAs($this->operator)
+            ->withHeaders($this->withTenantHeader($this->school->id))
+            ->putJson("/api/operator/master-data/guru/{$guru->nuptk}", [
+                'nama' => $guru->nama,
+                'kontak_darurat' => [
+                    ['nama' => 'A', 'hubungan' => 'Ibu', 'no_hp' => '0811'],
+                    ['nama' => 'B', 'hubungan' => 'Ayah', 'no_hp' => '0822'],
+                ],
+            ])->assertStatus(200);
+
+        $this->setTenant($this->school->id);
+        $idA = $guru->kontakDarurat()->where('nama', 'A')->value('id');
+
+        // Kirim ulang hanya A: B harus terhapus
+        $this->actingAs($this->operator)
+            ->withHeaders($this->withTenantHeader($this->school->id))
+            ->putJson("/api/operator/master-data/guru/{$guru->nuptk}", [
+                'nama' => $guru->nama,
+                'kontak_darurat' => [
+                    ['id' => $idA, 'nama' => 'A', 'hubungan' => 'Ibu', 'no_hp' => '0811'],
+                ],
+            ])->assertStatus(200);
+
+        $this->setTenant($this->school->id);
+        $this->assertSame(1, $guru->kontakDarurat()->count());
+    }
+
     public function test_create_guru_requires_nuptk(): void
     {
         $payload = $this->validGuruPayload('NUPTK_BARU');

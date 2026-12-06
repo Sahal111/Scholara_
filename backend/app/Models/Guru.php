@@ -116,6 +116,13 @@ class Guru extends Model
             }
         });
 
+        // status_keaktifan = sumber kebenaran; status_aktif selalu diturunkan darinya.
+        static::saving(function (Guru $guru) {
+            if ($guru->isDirty('status_keaktifan') && !$guru->isDirty('status_aktif')) {
+                $guru->status_aktif = ($guru->status_keaktifan === 'Aktif');
+            }
+        });
+
         static::updating(function (Guru $guru) {
             if (auth()->check()) {
                 $guru->updated_by = auth()->id();

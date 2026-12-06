@@ -616,22 +616,28 @@ const Step1 = ({
           type="text"
           maxLength={20}
           value={form.no_hp}
-          onChange={(e) => set("no_hp", e.target.value)}
+          onChange={(e) => {
+            const v = e.target.value;
+            // WA mengikuti HP selama WA kosong / masih sama dengan HP
+            if (!form.no_wa || form.no_wa === form.no_hp) set("no_wa", v);
+            set("no_hp", v);
+          }}
           className={`${inputCls} ${errors.no_hp ? "border-danger" : ""}`}
           placeholder="08xx-xxxx-xxxx"
         />
         <FieldError msg={errors.no_hp} />
       </div>
       <div>
-        <Label>Nomor WhatsApp</Label>
+        <Label required>Nomor WhatsApp</Label>
         <input
           type="text"
           maxLength={20}
           value={form.no_wa}
           onChange={(e) => set("no_wa", e.target.value)}
-          className={inputCls}
-          placeholder="Kosongkan jika sama dengan HP"
+          className={`${inputCls} ${errors.no_wa ? "border-danger" : ""}`}
+          placeholder="Otomatis sama dengan No. HP, bisa diubah"
         />
+        <FieldError msg={errors.no_wa} />
       </div>
       <div>
         <Label>Email</Label>
@@ -1046,14 +1052,14 @@ const Step4 = ({ form, set, setAnak, addAnak, removeAnak, setJumlahAnak }) => {
       <div className="flex items-center justify-between mb-4">
         <SubSectionLabel>Data Anak</SubSectionLabel>
         {sudahMenikah && (
-        <button
-          type="button"
-          onClick={addAnak}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-primary/10 text-primary font-label-md text-[13px] font-bold hover:bg-primary/20 transition-colors"
-        >
-          <span className="material-symbols-outlined text-[16px]">add</span>
-          Tambah Anak
-        </button>
+          <button
+            type="button"
+            onClick={addAnak}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-primary/10 text-primary font-label-md text-[13px] font-bold hover:bg-primary/20 transition-colors"
+          >
+            <span className="material-symbols-outlined text-[16px]">add</span>
+            Tambah Anak
+          </button>
         )}
       </div>
       {form.anaks.length === 0 && (
@@ -1376,7 +1382,8 @@ const validateStep = (step, form) => {
     if (!form.tanggal_lahir) e.tanggal_lahir = "Tanggal lahir wajib diisi.";
     // if (!form.nama_ibu_kandung?.trim())
     //   e.nama_ibu_kandung = "Nama ibu kandung wajib diisi.";
-    if (!form.no_hp?.trim()) e.no_hp = "Nomor HP wajib diisi.";
+        if (!form.no_hp?.trim()) e.no_hp = "Nomor HP wajib diisi.";
+        if (!form.no_wa?.trim()) e.no_wa = "Nomor WhatsApp wajib diisi.";
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
       e.email = "Format email tidak valid.";
   }
@@ -1620,132 +1627,75 @@ export default function TambahEditGuru() {
         ...rest
       } = data;
 
-      // 1. Simpan data utama guru
-      const res = isEdit
-        ? await api.put(`/operator/master-data/guru/${nuptk}`, rest)
-        : await api.post("/operator/master-data/guru", rest);
-
-      const targetNuptk = res.data?.data?.nuptk ?? data.nuptk;
-
-      // 2. Upload foto jika ada
-      if (_foto) {
-        const fd = new FormData();
-        fd.append("foto", _foto);
-        await api.post(`/operator/master-data/guru/${targetNuptk}/foto`, fd, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
-      }
-
-      // 3. Simpan keluarga + anak
-      await api.put(`/operator/master-data/guru/${targetNuptk}/keluarga`, {
-        status_perkawinan,
-        nama_pasangan,
-        nik_pasangan,
-        pekerjaan_pasangan,
-        jumlah_anak,
-        anaks,
-      });
-
-      // 4. Simpan administrasi
-      if (
+      // Satu request: data guru + keluarga + anak + kontak darurat + administrasi.
+      // Backend menyimpannya dalam satu transaksi (semua berhasil / semua batal).
+      const adaAdministrasi =
         nama_bank ||
         no_rekening ||
         npwp ||
         no_bpjs_kesehatan ||
-        no_bpjs_ketenagakerjaan
-      ) {
-        await api.put(
-          `/operator/master-data/guru/${targetNuptk}/administrasi`,
-          {
-            nama_bank,
-            no_rekening,
-            atas_nama,
-            cabang,
-            npwp,
-            no_bpjs_kesehatan,
-            no_bpjs_ketenagakerjaan,
-            gaji_pokok,
-            tunjangan_fungsional,
-            tunjangan_profesi,
-            is_primary: 1,
-          },
-        );
-      }
+        no_bpjs_ketenagakerjaan;
 
-      // 5. Sync kontak darurat — simpan satu-satu jika ada yang baru
-      for (const k of kontak_darurat ?? []) {
-        if (k.id) {
-          // update yang sudah ada
-          await api.put(
-            `/operator/master-data/guru/${targetNuptk}/kontak-darurat/${k.id}`,
-            k,
-          );
-        } else {
-          // tambah yang baru
-          await api.post(
-            `/operator/master-data/guru/${targetNuptk}/kontak-darurat`,
-            k,
-          );
+      const payload = {
+        ...rest,
+        keluarga: {
+          status_perkawinan,
+          nama_pasangan,
+          nik_pasangan,
+          pekerjaan_pasangan,
+          jumlah_anak,
+        },
+        anaks: anaks ?? [],
+        kontak_darurat: kontak_darurat ?? [],
+        ...(adaAdministrasi
+          ? {
+              administrasi: {
+                nama_bank,
+                no_rekening,
+                atas_nama,
+                cabang,
+                npwp,
+                no_bpjs_kesehatan,
+                no_bpjs_ketenagakerjaan,
+                gaji_pokok,
+                tunjangan_fungsional,
+                tunjangan_profesi,
+              },
+            }
+          : {}),
+      };
+
+      const res = isEdit
+        ? await api.put(`/operator/master-data/guru/${nuptk}`, payload)
+        : await api.post("/operator/master-data/guru", payload);
+
+      const targetNuptk = res.data?.data?.nuptk ?? data.nuptk;
+
+      // Foto dikirim terpisah: kegagalan foto tidak boleh membatalkan data guru.
+      let fotoGagal = false;
+      if (_foto) {
+        try {
+          const fd = new FormData();
+          fd.append("foto", _foto);
+          await api.post(`/operator/master-data/guru/${targetNuptk}/foto`, fd, {
+            headers: { "Content-Type": "multipart/form-data" },
+          });
+        } catch {
+          fotoGagal = true;
         }
       }
 
-      // // 6. Sync jabatan aktif dari data kepegawaian Step 2
-      // // Hanya buat/update jika ada data bermakna (minimal status_kepegawaian)
-      // if (rest.status_kepegawaian || golongan || pangkat) {
-      //   try {
-      //     // Ambil daftar jabatan yang ada
-      //     const jabatanRes = await api.get(
-      //       `/operator/master-data/guru/${targetNuptk}/jabatan`,
-      //     );
-      //     const jabatanList = jabatanRes.data?.data ?? [];
-      //     const jabatanAktif = jabatanList.find((j) => j.is_current);
-
-      //     const jabatanPayload = {
-      //       jenis_jabatan: jabatanAktif?.jenis_jabatan || "Fungsional",
-      //       jabatan: jabatanAktif?.jabatan || rest.jenis_ptk || "Guru",
-      //       unit_kerja:
-      //         jabatanAktif?.unit_kerja || rest.instansi_pengangkat || "",
-      //       golongan: golongan || jabatanAktif?.golongan || "",
-      //       pangkat: pangkat || jabatanAktif?.pangkat || "",
-      //       status_kepegawaian: rest.status_kepegawaian || "",
-      //       no_sk: jabatanAktif?.no_sk || rest.no_sk_pengangkatan || "",
-      //       tanggal_sk:
-      //         jabatanAktif?.tanggal_sk || rest.tgl_sk_pengangkatan || "",
-      //       tmt_jabatan:
-      //         jabatanAktif?.tmt_jabatan ||
-      //         rest.tmt_pns ||
-      //         rest.tmt_gty ||
-      //         rest.tanggal_bergabung ||
-      //         "",
-      //       tanggal_selesai: "",
-      //       uraian_tugas: jabatanAktif?.uraian_tugas || "",
-      //       is_current: 1,
-      //     };
-
-      //     if (jabatanAktif) {
-      //       // Update jabatan aktif yang sudah ada
-      //       await api.put(
-      //         `/operator/master-data/guru/${targetNuptk}/jabatan/${jabatanAktif.id}`,
-      //         jabatanPayload,
-      //       );
-      //     } else {
-      //       // Buat jabatan aktif baru
-      //       await api.post(
-      //         `/operator/master-data/guru/${targetNuptk}/jabatan`,
-      //         jabatanPayload,
-      //       );
-      //     }
-      //   } catch (_) {
-      //     // Jangan gagalkan seluruh proses jika sync jabatan error
-      //   }
-      // }
-
-      return res;
+      return { res, fotoGagal };
     },
-    onSuccess: () => {
+    onSuccess: ({ fotoGagal }) => {
       toast.success(
         `Data guru berhasil ${isEdit ? "diperbarui" : "ditambahkan"}.`,
       );
+      if (fotoGagal) {
+        toast.error(
+          "Data guru tersimpan, tetapi foto gagal diunggah. Unggah ulang dari halaman Edit.",
+        );
+      }
       queryClient.invalidateQueries({ queryKey: ["master-guru"] });
       // Buang cache NUPTK lama supaya tidak ada halaman yang memuat ulang dengan NUPTK basi
       queryClient.removeQueries({ queryKey: ["guru-form"] });

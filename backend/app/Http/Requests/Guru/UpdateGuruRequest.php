@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 
 class UpdateGuruRequest extends FormRequest
 {
+    use \App\Http\Requests\Guru\Concerns\ValidatesGuruRelasi;
+
     public function authorize(): bool
     {
         return true;
@@ -30,7 +32,8 @@ class UpdateGuruRequest extends FormRequest
                 Rule::unique('gurus', 'nik')->where(fn ($q) => $q->where('school_id', $schoolId))->ignore($guruId),
             ],
             'nuptk' => [
-                'nullable',
+                'sometimes',
+                'required',
                 'string',
                 'max:20',
                 Rule::unique('gurus', 'nuptk')->where(fn ($q) => $q->where('school_id', $schoolId))->ignore($guruId),
@@ -85,6 +88,6 @@ class UpdateGuruRequest extends FormRequest
             'instansi_pengangkat' => ['nullable', 'string', 'max:150'],
             'masa_kerja_tahun' => ['nullable', 'integer', 'min:0', 'max:60'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
-        ];
+        ] + $this->relasiRules();
     }
 }

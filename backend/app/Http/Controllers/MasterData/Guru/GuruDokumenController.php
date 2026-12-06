@@ -202,25 +202,58 @@ class GuruDokumenController extends Controller
 
     public function downloadFile(Request $request, $nuptk)
     {
-        Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
 
-        $filePath = $request->query('path');
-        $namaFile = $request->query('nama', 'dokumen');
+        $filePath = (string) $request->query('path', '');
+        $namaFile = (string) $request->query('nama', 'dokumen');
 
-        if (!$filePath) {
+        if ($filePath === '') {
             return $this->error('Path tidak ditemukan.', 'NOT_FOUND', 400);
         }
 
-        $fullPath = storage_path('app/public/' . $filePath);
+        // Hanya file yang tercatat di data guru INI yang boleh diunduh.
+        if (!$this->fileMilikGuru($guru, $filePath)) {
+            return $this->error('File tidak diizinkan.', 'FORBIDDEN', 403);
+        }
 
-        if (!file_exists($fullPath)) {
+        $disk = $this->resolveDisk($filePath);
+        if (!$disk) {
             return $this->notFound('File tidak ditemukan.');
         }
 
-        $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
-        $safeName = preg_replace('/[\/\\\:*?"<>|]/', '_', $namaFile);
+        $ext = pathinfo($filePath, PATHINFO_EXTENSION);
+        $safeName = preg_replace('/[\/\\\\:*?"<>|]+/', '_', $namaFile);
 
-        return response()->download($fullPath, $safeName . '.' . $ext);
+        return $disk->download($filePath, $safeName . ($ext ? '.' . $ext : ''));
+    }
+
+    /**
+     * Path harus persis salah satu file yang tercatat di data guru ini.
+     * Mencegah path traversal (../) dan pengambilan file guru/sekolah lain.
+     */
+    private function fileMilikGuru(Guru $guru, string $path): bool
+    {
+        if (str_contains($path, '..') || str_contains($path, "\0")) {
+            return false;
+        }
+
+        return $guru->pendidikans()->where('file_ijazah', $path)->exists()
+            || $guru->sertifikasis()->where('file_sertifikat', $path)->exists()
+            || $guru->inpassings()->where('file_sk', $path)->exists()
+            || $guru->diklats()->where('file_sertifikat', $path)->exists()
+            || $guru->dokumens()->where('file_path', $path)->exists();
+    }
+
+    /** Cari file di disk privat dulu, lalu public (file hasil import lama). */
+    private function resolveDisk(string $path)
+    {
+        foreach (['local', 'public'] as $name) {
+            $disk = Storage::disk($name);
+            if ($disk->exists($path)) {
+                return $disk;
+            }
+        }
+        return null;
     }
 
     public function bulkDownload(Request $request, $nuptk)
@@ -239,7 +272,8 @@ class GuruDokumenController extends Controller
         }
 
         $zip = new ZipArchive();
-        $filename = "Dokumen_{$guru->nama}_{$nuptk}_" . now()->format('Ymd') . '.zip';
+        $namaAman = preg_replace('/[^A-Za-z0-9_-]+/', '_', (string) $guru->nama);
+        $filename = "Dokumen_{$namaAman}_{$nuptk}_" . now()->format('Ymd') . '.zip';
         $tmpPath = storage_path("app/tmp/{$filename}");
 
         if (!is_dir(storage_path('app/tmp'))) {
@@ -250,16 +284,33 @@ class GuruDokumenController extends Controller
             return $this->error('Gagal membuat ZIP.', 'SERVER_ERROR', 500);
         }
 
+        $dipakai = [];
         foreach ($dokumens as $dok) {
-            $fullPath = storage_path('app/public/' . $dok->file_path);
-            if (file_exists($fullPath)) {
-                $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
-                $entryName = "{$dok->kategori}/{$dok->nama_dokumen}.{$ext}";
-                $zip->addFile($fullPath, $entryName);
+            $disk = $this->resolveDisk($dok->file_path);
+            if (!$disk) {
+                continue;
             }
+
+            $ext = pathinfo($dok->file_path, PATHINFO_EXTENSION);
+            $kategori = preg_replace('/[\/\\\\:*?"<>|]+/', '_', (string) $dok->kategori);
+            $nama = preg_replace('/[\/\\\\:*?"<>|]+/', '_', (string) $dok->nama_dokumen);
+            $entryName = "{$kategori}/{$nama}" . ($ext ? ".{$ext}" : '');
+
+            // Hindari nama entri ganda (dua dokumen bernama sama)
+            if (isset($dipakai[$entryName])) {
+                $entryName = "{$kategori}/{$nama}_{$dok->id}" . ($ext ? ".{$ext}" : '');
+            }
+            $dipakai[$entryName] = true;
+
+            $zip->addFromString($entryName, $disk->get($dok->file_path));
         }
 
         $zip->close();
+
+        if (empty($dipakai)) {
+            @unlink($tmpPath);
+            return $this->notFound('File dokumen tidak ditemukan di penyimpanan.');
+        }
 
         return response()->download($tmpPath, $filename)->deleteFileAfterSend(true);
     }
