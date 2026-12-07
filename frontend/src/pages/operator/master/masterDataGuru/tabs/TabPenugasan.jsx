@@ -60,21 +60,23 @@ export default function TabPenugasan({ guru, nuptk }) {
         .then((r) => r.data.data),
   });
   const mapelList = mapelKelas?.mapel ?? [];
-  const { data: kelasList = [] } = useQuery({
-    queryKey: ["kelas-dropdown"],
+  const { data: opsi } = useQuery({
+    queryKey: ["opsi-penugasan"],
     queryFn: () =>
-      api.get("/operator/master-data/kelas/dropdown").then((r) => r.data.data),
+      api
+        .get("/operator/master-data/guru/opsi-penugasan")
+        .then((r) => r.data.data),
   });
-  const { data: tahunAjaranList = [] } = useQuery({
-    queryKey: ["tahun-ajaran-list"],
-    queryFn: () =>
-      api.get("/operator/master-data/tahun-ajaran").then((r) => r.data.data),
-  });
+  const tahunAjaranList = opsi?.tahun_ajaran ?? [];
 
   const selectedTA = tahunAjaranList.find(
     (t) => String(t.id) === String(formPenugasan.tahun_ajaran_id),
   );
   const semesterOpts = selectedTA?.semesters ?? [];
+  // Kelas hanya yang berada di tahun ajaran terpilih
+  const kelasList = (opsi?.kelas ?? []).filter(
+    (k) => String(k.tahun_ajaran_id) === String(formPenugasan.tahun_ajaran_id),
+  );
 
   // ── Mutations ──
   const addPenugasan = useMutation({
@@ -82,7 +84,7 @@ export default function TabPenugasan({ guru, nuptk }) {
       api.post(`/operator/master-data/guru/${nuptk}/penugasan`, data),
     onSuccess: () => {
       toast.success("Penugasan ditambahkan.");
-      queryClient.invalidateQueries(["guru-penugasan", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-penugasan", nuptk] });
       setShowModalPenugasan(false);
       setFormPenugasan({
         mapel_id: "",
@@ -440,64 +442,7 @@ export default function TabPenugasan({ guru, nuptk }) {
               </button>
             </div>
             <div className="px-6 py-5 space-y-4 overflow-y-auto flex-1">
-              <div>
-                <label className="block text-sm font-medium text-text-primary mb-1.5">
-                  Kelas <span className="text-danger">*</span>
-                </label>
-                <select
-                  value={formPenugasan.kelas_id}
-                  onChange={(e) =>
-                    setFormPenugasan((f) => ({
-                      ...f,
-                      kelas_id: e.target.value,
-                      mapel_id: "", // mapel bergantung pada kelas
-                    }))
-                  }
-                  className={inputClass}
-                >
-                  <option value="">-- Pilih Kelas --</option>
-                  {kelasList.map((k) => (
-                    <option key={k.id} value={k.id}>
-                      {k.nama_kelas}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-text-primary mb-1.5">
-                  Mata Pelajaran <span className="text-danger">*</span>
-                </label>
-                <select
-                  value={formPenugasan.mapel_id}
-                  disabled={!formPenugasan.kelas_id || loadingMapelKelas}
-                  onChange={(e) =>
-                    setFormPenugasan((f) => ({
-                      ...f,
-                      mapel_id: e.target.value,
-                    }))
-                  }
-                  className={inputClass}
-                >
-                  <option value="">
-                    {!formPenugasan.kelas_id
-                      ? "-- Pilih kelas dulu --"
-                      : loadingMapelKelas
-                        ? "Memuat mata pelajaran..."
-                        : "-- Pilih Mata Pelajaran --"}
-                  </option>
-                  {mapelList.map((m) => (
-                    <option key={m.mapel_id} value={m.mapel_id}>
-                      {m.nama} {m.kelompok ? `(${m.kelompok})` : ""}
-                    </option>
-                  ))}
-                </select>
-                {mapelKelas?.sumber === "katalog" && (
-                  <p className="text-xs text-text-secondary mt-1.5">
-                    Kelas ini belum punya struktur kurikulum aktif, jadi semua
-                    mapel aktif ditampilkan.
-                  </p>
-                )}
-              </div>
+              {/* 1. Tahun Ajaran */}
               <div>
                 <label className="block text-sm font-medium text-text-primary mb-1.5">
                   Tahun Ajaran <span className="text-danger">*</span>
@@ -509,6 +454,8 @@ export default function TabPenugasan({ guru, nuptk }) {
                       ...f,
                       tahun_ajaran_id: e.target.value,
                       semester_id: "",
+                      kelas_id: "",
+                      mapel_id: "",
                     }))
                   }
                   className={inputClass}
@@ -522,6 +469,8 @@ export default function TabPenugasan({ guru, nuptk }) {
                   ))}
                 </select>
               </div>
+
+              {/* 2. Semester */}
               <div>
                 <label className="block text-sm font-medium text-text-primary mb-1.5">
                   Semester <span className="text-danger">*</span>
@@ -547,6 +496,78 @@ export default function TabPenugasan({ guru, nuptk }) {
                 {formPenugasan.tahun_ajaran_id && semesterOpts.length === 0 && (
                   <p className="text-xs text-warning mt-1">
                     Tahun ajaran ini belum memiliki semester.
+                  </p>
+                )}
+              </div>
+
+              {/* 3. Kelas (hanya kelas di tahun ajaran terpilih) */}
+              <div>
+                <label className="block text-sm font-medium text-text-primary mb-1.5">
+                  Kelas <span className="text-danger">*</span>
+                </label>
+                <select
+                  value={formPenugasan.kelas_id}
+                  disabled={!formPenugasan.tahun_ajaran_id}
+                  onChange={(e) =>
+                    setFormPenugasan((f) => ({
+                      ...f,
+                      kelas_id: e.target.value,
+                      mapel_id: "", // mapel bergantung pada kelas
+                    }))
+                  }
+                  className={`${inputClass} disabled:opacity-50`}
+                >
+                  <option value="">
+                    {!formPenugasan.tahun_ajaran_id
+                      ? "-- Pilih tahun ajaran dulu --"
+                      : "-- Pilih Kelas --"}
+                  </option>
+                  {kelasList.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.nama_kelas}
+                    </option>
+                  ))}
+                </select>
+                {formPenugasan.tahun_ajaran_id && kelasList.length === 0 && (
+                  <p className="text-xs text-warning mt-1">
+                    Belum ada kelas aktif di tahun ajaran ini.
+                  </p>
+                )}
+              </div>
+
+              {/* 4. Mata Pelajaran (mengikuti kelas) */}
+              <div>
+                <label className="block text-sm font-medium text-text-primary mb-1.5">
+                  Mata Pelajaran <span className="text-danger">*</span>
+                </label>
+                <select
+                  value={formPenugasan.mapel_id}
+                  disabled={!formPenugasan.kelas_id || loadingMapelKelas}
+                  onChange={(e) =>
+                    setFormPenugasan((f) => ({
+                      ...f,
+                      mapel_id: e.target.value,
+                    }))
+                  }
+                  className={`${inputClass} disabled:opacity-50`}
+                >
+                  <option value="">
+                    {!formPenugasan.kelas_id
+                      ? "-- Pilih kelas dulu --"
+                      : loadingMapelKelas
+                        ? "Memuat mata pelajaran..."
+                        : "-- Pilih Mata Pelajaran --"}
+                  </option>
+                  {mapelList.map((m) => (
+                    <option key={m.mapel_id} value={m.mapel_id}>
+                      {m.nama} {m.kelompok ? `(${m.kelompok})` : ""}
+                    </option>
+                  ))}
+                </select>
+                {mapelKelas?.sumber === "katalog" && (
+                  <p className="text-xs text-text-secondary mt-1.5">
+                    Kelas ini belum punya struktur kurikulum aktif, jadi semua
+                    mapel aktif ditampilkan.
                   </p>
                 )}
               </div>

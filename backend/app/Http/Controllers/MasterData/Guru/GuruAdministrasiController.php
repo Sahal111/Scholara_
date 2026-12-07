@@ -63,6 +63,8 @@ class GuruAdministrasiController extends Controller
         return $this->success($data);
     }
 
+    
+    
     public function storePenugasan(StorePenugasanRequest $request, $nuptk): JsonResponse
     {
         $guru = Guru::where('nuptk', $nuptk)->firstOrFail();

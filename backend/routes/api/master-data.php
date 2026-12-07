@@ -57,6 +57,7 @@ Route::middleware(['auth:sanctum', 'role:operator,kepsek,wakasek,super_admin'])
             Route::get('/guru/dropdown', [MasterGuruController::class, 'dropdown']);
             Route::get('/guru/perhatian-detail', [MasterGuruController::class, 'perhatianDetail']);
             Route::get('/guru/tanpa-penugasan', [MasterGuruController::class, 'tanpaPenugasan']);
+            Route::get('/guru/opsi-penugasan', [GuruAdministrasiController::class, 'opsiPenugasan']);
             Route::get('/guru/aktivitas-terkini', [MasterGuruController::class, 'aktivitasTerkini']);
             Route::get('/guru/trash', [MasterGuruController::class, 'trash']);
             Route::get('/guru/{nuptk}', [MasterGuruController::class, 'show']);

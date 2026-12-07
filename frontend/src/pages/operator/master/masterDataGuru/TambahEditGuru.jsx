@@ -611,21 +611,15 @@ const Step1 = ({
     <SubSectionLabel>Kontak</SubSectionLabel>
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       <div>
-        <Label required>Nomor HP</Label>
+        <Label>Nomor HP</Label>
         <input
           type="text"
           maxLength={20}
           value={form.no_hp}
-          onChange={(e) => {
-            const v = e.target.value;
-            // WA mengikuti HP selama WA kosong / masih sama dengan HP
-            if (!form.no_wa || form.no_wa === form.no_hp) set("no_wa", v);
-            set("no_hp", v);
-          }}
-          className={`${inputCls} ${errors.no_hp ? "border-danger" : ""}`}
-          placeholder="08xx-xxxx-xxxx"
+          onChange={(e) => set("no_hp", e.target.value)}
+          className={inputCls}
+          placeholder="Otomatis sama dengan No. WhatsApp, bisa diubah"
         />
-        <FieldError msg={errors.no_hp} />
       </div>
       <div>
         <Label required>Nomor WhatsApp</Label>
@@ -633,9 +627,14 @@ const Step1 = ({
           type="text"
           maxLength={20}
           value={form.no_wa}
-          onChange={(e) => set("no_wa", e.target.value)}
+          onChange={(e) => {
+            const v = e.target.value;
+            // HP mengikuti WA selama HP kosong / masih sama dengan WA
+            if (!form.no_hp || form.no_hp === form.no_wa) set("no_hp", v);
+            set("no_wa", v);
+          }}
           className={`${inputCls} ${errors.no_wa ? "border-danger" : ""}`}
-          placeholder="Otomatis sama dengan No. HP, bisa diubah"
+          placeholder="08xx-xxxx-xxxx"
         />
         <FieldError msg={errors.no_wa} />
       </div>
@@ -1382,8 +1381,7 @@ const validateStep = (step, form) => {
     if (!form.tanggal_lahir) e.tanggal_lahir = "Tanggal lahir wajib diisi.";
     // if (!form.nama_ibu_kandung?.trim())
     //   e.nama_ibu_kandung = "Nama ibu kandung wajib diisi.";
-        if (!form.no_hp?.trim()) e.no_hp = "Nomor HP wajib diisi.";
-        if (!form.no_wa?.trim()) e.no_wa = "Nomor WhatsApp wajib diisi.";
+    if (!form.no_wa?.trim()) e.no_wa = "Nomor WhatsApp wajib diisi.";
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
       e.email = "Format email tidak valid.";
   }
