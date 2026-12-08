@@ -63,7 +63,42 @@ class GuruAdministrasiController extends Controller
         return $this->success($data);
     }
 
-    
+    /**
+     * GET /guru/opsi-penugasan
+     * Opsi form penugasan: TA + semester + kelas (id eksplisit, karena id model disembunyikan).
+     */
+    public function opsiPenugasan(): JsonResponse
+    {
+        $tahunAjaran = \App\Models\TahunAjaran::with('semesters')
+            ->where('is_archived', false)
+            ->orderByDesc('tahun')
+            ->get()
+            ->map(fn($t) => [
+                'id' => $t->getKey(),
+                'tahun' => $t->tahun,
+                'is_active' => (bool) $t->is_active,
+                'semesters' => $t->semesters
+                    ->sortBy('tgl_mulai')
+                    ->values()
+                    ->map(fn($s) => [
+                        'id' => $s->getKey(),
+                        'nama' => $s->nama,
+                        'is_active' => (bool) $s->is_active,
+                    ]),
+            ]);
+
+        $kelas = \App\Models\Kelas::where('is_active', 1)
+            ->orderBy('tingkat')->orderBy('nama_kelas')
+            ->get()
+            ->map(fn($k) => [
+                'id' => $k->getKey(),
+                'nama_kelas' => $k->nama_kelas,
+                'tingkat' => $k->tingkat,
+                'tahun_ajaran_id' => $k->tahun_ajaran_id,
+            ]);
+
+        return $this->success(['tahun_ajaran' => $tahunAjaran, 'kelas' => $kelas]);
+    }
     
     public function storePenugasan(StorePenugasanRequest $request, $nuptk): JsonResponse
     {

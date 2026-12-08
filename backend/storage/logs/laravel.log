@@ -5942,3 +5942,7 @@
 #46 /Users/sahalanwarhadi/project_Sahal/Scholara/backend/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('/Users/sahalanw...')
 #47 {main}
 "} 
+[2026-12-08 21:59:40] local.WARNING: EncryptedString: Gagal dekripsi kolom. {"model":"App\\Models\\Siswa","key":"nisn","id":9} 
+[2026-12-08 21:59:40] local.WARNING: EncryptedString: Gagal dekripsi kolom. {"model":"App\\Models\\Siswa","key":"nisn","id":10} 
+[2026-12-08 22:01:28] local.WARNING: EncryptedString: Gagal dekripsi kolom. {"model":"App\\Models\\Siswa","key":"nisn","id":9} 
+[2026-12-08 22:01:28] local.WARNING: EncryptedString: Gagal dekripsi kolom. {"model":"App\\Models\\Siswa","key":"nisn","id":10} 
