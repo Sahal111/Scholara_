@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import api from "../../../../lib/axios";
+import { useAuth } from "../../../../contexts/AuthContext";
 
 // ── Icon helper ───────────────────────────────────────────────────────────────
 function Icon({ name, className = "", fill = false }) {
@@ -33,6 +34,8 @@ function initials(nama = "") {
 export default function DetailKelas() {
   const { id } = useParams();
   const navigate = useNavigate();
+    const { hasPermission } = useAuth();
+    const canManage = hasPermission("master_data.kelas.manage");
 
   // Fetch info kelas + riwayat akademik + stats
   const { data, isLoading, isError } = useQuery({
@@ -137,10 +140,12 @@ export default function DetailKelas() {
               <Icon name="arrow_back" className="text-sm" />
               Kembali
             </Link>
-            <button className="px-4 py-2 bg-primary text-white rounded-xl font-semibold hover:bg-primary-700 transition-colors flex items-center gap-2 shadow-sm">
-              <Icon name="edit" className="text-sm" />
-              Edit Kelas
-            </button>
+            {canManage && (
+              <button className="px-4 py-2 bg-primary text-white rounded-xl font-semibold hover:bg-primary-700 transition-colors flex items-center gap-2 shadow-sm">
+                <Icon name="edit" className="text-sm" />
+                Edit Kelas
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -477,7 +482,10 @@ export default function DetailKelas() {
             <div className="space-y-3 text-sm">
               <SistemCard label="Nama Kelas" value={kelas.nama_kelas} />
               <SistemCard label="Tingkat" value={`Kelas ${kelas.tingkat}`} />
-              <SistemCard label="Kurikulum" value={kelas.kurikulum_ref?.nama ?? kelas.kurikulum ?? "-"} />
+              <SistemCard
+                label="Kurikulum"
+                value={kelas.kurikulum_ref?.nama ?? kelas.kurikulum ?? "-"}
+              />
               <SistemCard label="Ruangan" value={kelas.ruangan ?? "-"} />
               <SistemCard label="Kapasitas" value={`${kapasitas} Siswa`} />
               <SistemCard

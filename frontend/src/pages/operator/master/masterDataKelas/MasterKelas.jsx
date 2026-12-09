@@ -1038,9 +1038,11 @@ export default function MasterKelas() {
                       >
                         {hasFilter
                           ? "Coba ubah filter pencarian"
-                          : "Mulai dengan menambahkan kelas pertama"}
+                          : canManage
+                            ? "Mulai dengan menambahkan kelas pertama"
+                            : "Kelas dikelola oleh Wakasek Kurikulum."}
                       </p>
-                      {!hasFilter && (
+                      {!hasFilter && canManage && (
                         <button
                           onClick={() => {
                             setEditData(null);
@@ -1236,44 +1238,48 @@ export default function MasterKelas() {
                             visibility
                           </span>
                         </button>
-                        <button
-                          onClick={() => {
-                            setEditData(k);
-                            setModalOpen(true);
-                          }}
-                          title="Edit"
-                          className="p-1 transition-colors"
-                          style={{ color: "#707975" }}
-                          onMouseEnter={(e) =>
-                            (e.currentTarget.style.color = "#00342b")
-                          }
-                          onMouseLeave={(e) =>
-                            (e.currentTarget.style.color = "#707975")
-                          }
-                        >
-                          <span className="material-symbols-outlined text-[20px]">
-                            edit
-                          </span>
-                        </button>
-                        <button
-                          onClick={() => {
-                            if (confirm(`Hapus kelas ${k.nama_kelas}?`))
-                              hapus.mutate(k.id);
-                          }}
-                          title="Hapus"
-                          className="p-1 ml-2 transition-colors"
-                          style={{ color: "#707975" }}
-                          onMouseEnter={(e) =>
-                            (e.currentTarget.style.color = "#ba1a1a")
-                          }
-                          onMouseLeave={(e) =>
-                            (e.currentTarget.style.color = "#707975")
-                          }
-                        >
-                          <span className="material-symbols-outlined text-[20px]">
-                            delete
-                          </span>
-                        </button>
+                        {canManage && (
+                          <>
+                            <button
+                              onClick={() => {
+                                setEditData(k);
+                                setModalOpen(true);
+                              }}
+                              title="Edit"
+                              className="p-1 transition-colors"
+                              style={{ color: "#707975" }}
+                              onMouseEnter={(e) =>
+                                (e.currentTarget.style.color = "#00342b")
+                              }
+                              onMouseLeave={(e) =>
+                                (e.currentTarget.style.color = "#707975")
+                              }
+                            >
+                              <span className="material-symbols-outlined text-[20px]">
+                                edit
+                              </span>
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (confirm(`Hapus kelas ${k.nama_kelas}?`))
+                                  hapus.mutate(k.id);
+                              }}
+                              title="Hapus"
+                              className="p-1 ml-2 transition-colors"
+                              style={{ color: "#707975" }}
+                              onMouseEnter={(e) =>
+                                (e.currentTarget.style.color = "#ba1a1a")
+                              }
+                              onMouseLeave={(e) =>
+                                (e.currentTarget.style.color = "#707975")
+                              }
+                            >
+                              <span className="material-symbols-outlined text-[20px]">
+                                delete
+                              </span>
+                            </button>
+                          </>
+                        )}
                       </td>
                     </tr>
                   );
