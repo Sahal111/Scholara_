@@ -8,6 +8,8 @@ import {
   useDaftarkanKurikulumKeTahunAjaran,
   useKurikulumDropdown,
   useKurikulumUntukTahunAjaran,
+  usePratinjauSalinImplementasi,
+  useSalinImplementasi,
 } from "@/hooks/api/useKurikulum";
 import ImplementasiStatusBadge from "./ImplementasiStatusBadge";
 import { tingkatSekolah } from "../tingkatSekolah";
@@ -214,6 +216,162 @@ export function ModalDaftarkanKurikulum({ isOpen, onClose }) {
 }
 
 /**
+ * Isi modal "Salin dari Tahun Ajaran Lain".
+ * Alur: pilih TA asal → pratinjau (dry_run) → centang → salin sebagai Draft.
+ */
+function FormSalin({ tahunAjaranUlid, onClose }) {
+  const { data: taRes } = useTahunAjaranList({ per_page: 50 });
+  const daftarTA = (taRes?.data ?? []).filter(
+    (t) => t.ulid !== tahunAjaranUlid,
+  );
+
+  const [asalUlid, setAsalUlid] = useState("");
+  const [pratinjau, setPratinjau] = useState(null);
+  const [dipilih, setDipilih] = useState([]);
+
+  const pratinjauMut = usePratinjauSalinImplementasi();
+  const salinMut = useSalinImplementasi();
+
+  const lihat = () =>
+    pratinjauMut.mutate(
+      {
+        tahun_ajaran_asal_ulid: asalUlid,
+        tahun_ajaran_tujuan_ulid: tahunAjaranUlid,
+        dry_run: true,
+      },
+      {
+        onSuccess: (res) => {
+          const d = res.data?.data;
+          setPratinjau(d);
+          setDipilih((d?.disalin ?? []).map((x) => x.implementasi_ulid));
+        },
+      },
+    );
+
+  const salin = () =>
+    salinMut.mutate(
+      {
+        tahun_ajaran_asal_ulid: asalUlid,
+        tahun_ajaran_tujuan_ulid: tahunAjaranUlid,
+        implementasi_ulids: dipilih,
+      },
+      { onSuccess: onClose },
+    );
+
+  const toggle = (ulid) =>
+    setDipilih((prev) =>
+      prev.includes(ulid) ? prev.filter((x) => x !== ulid) : [...prev, ulid],
+    );
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Salin dari tahun ajaran
+        </label>
+        <select
+          value={asalUlid}
+          onChange={(e) => {
+            setAsalUlid(e.target.value);
+            setPratinjau(null);
+          }}
+          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm"
+        >
+          <option value="">-- Pilih tahun ajaran asal --</option>
+          {daftarTA.map((t) => (
+            <option key={t.ulid} value={t.ulid}>
+              {t.tahun}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {!pratinjau && (
+        <button
+          type="button"
+          onClick={lihat}
+          disabled={!asalUlid || pratinjauMut.isPending}
+          className="px-4 py-2 rounded-xl text-sm font-medium bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50"
+        >
+          {pratinjauMut.isPending ? "Memuat..." : "Lihat Pratinjau"}
+        </button>
+      )}
+
+      {pratinjau && (
+        <div className="space-y-3">
+          <p className="text-sm text-gray-600">
+            Dari <b>{pratinjau.tahun_ajaran_asal}</b> ke{" "}
+            <b>{pratinjau.tahun_ajaran_tujuan}</b>. Hasil salinan berstatus
+            Draft dan tetap perlu diajukan &amp; disetujui.
+          </p>
+
+          {pratinjau.disalin.length === 0 ? (
+            <p className="text-sm text-gray-400 italic">
+              Tidak ada kurikulum yang bisa disalin.
+            </p>
+          ) : (
+            <ul className="divide-y divide-gray-100 border border-gray-100 rounded-xl">
+              {pratinjau.disalin.map((x) => (
+                <li key={x.implementasi_ulid} className="flex gap-3 p-3">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={dipilih.includes(x.implementasi_ulid)}
+                    onChange={() => toggle(x.implementasi_ulid)}
+                  />
+                  <div className="text-sm">
+                    <p className="font-medium text-gray-900">{x.kurikulum}</p>
+                    <p className="text-gray-500">
+                      {labelTingkat(x.tingkat_kelas)} · {x.jumlah_struktur} baris
+                      struktur
+                      {x.struktur_dilewati > 0 &&
+                        ` (${x.struktur_dilewati} dilewati: mapel nonaktif)`}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {pratinjau.dilewati.length > 0 && (
+            <div className="text-sm">
+              <p className="font-medium text-amber-700 mb-1">Dilewati</p>
+              <ul className="space-y-1 text-gray-600">
+                {pratinjau.dilewati.map((x) => (
+                  <li key={x.implementasi_ulid}>
+                    {x.kurikulum} — {x.alasan}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 px-4 py-2 rounded-xl text-sm border border-gray-200 text-gray-700 hover:bg-gray-50"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={salin}
+              disabled={dipilih.length === 0 || salinMut.isPending}
+              className="flex-1 px-4 py-2 rounded-xl text-sm font-medium bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50"
+            >
+              {salinMut.isPending
+                ? "Menyalin..."
+                : `Salin ${dipilih.length} Kurikulum`}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * Bagian "Kurikulum" pada halaman detail Tahun Ajaran.
  * Menampilkan implementasi kurikulum beserta status workflow-nya, dan menjadi
  * pintu masuk ke halaman workflow (setujui / aktifkan / dst).
@@ -231,7 +389,8 @@ export default function KurikulumTahunAjaranSection({
   const { hasPermission } = useAuth();
   const canManage = hasPermission("master_data.kurikulum.manage");
 
-  const [modalBuka, setModalBuka] = useState(false);
+    const [modalBuka, setModalBuka] = useState(false);
+    const [modalSalin, setModalSalin] = useState(false);
   const { data: res, isLoading, isError } =
     useKurikulumUntukTahunAjaran(tahunAjaranUlid);
 
@@ -253,13 +412,22 @@ export default function KurikulumTahunAjaranSection({
         </div>
 
         {canManage && (
-          <button
-            type="button"
-            onClick={() => setModalBuka(true)}
-            className="px-4 py-2 rounded-xl text-sm font-medium bg-emerald-700 text-white hover:bg-emerald-800"
-          >
-            + Daftarkan Kurikulum
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setModalSalin(true)}
+              className="px-4 py-2 rounded-xl text-sm font-medium border border-emerald-700 text-emerald-800 hover:bg-emerald-50"
+            >
+              Salin dari TA Lain
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalBuka(true)}
+              className="px-4 py-2 rounded-xl text-sm font-medium bg-emerald-700 text-white hover:bg-emerald-800"
+            >
+              + Daftarkan Kurikulum
+            </button>
+          </div>
         )}
       </div>
 
@@ -319,6 +487,20 @@ export default function KurikulumTahunAjaranSection({
           sudahTerdaftar={sudahTerdaftar}
           onClose={() => setModalBuka(false)}
         />
+      </Modal>
+
+      <Modal
+        isOpen={modalSalin}
+        onClose={() => setModalSalin(false)}
+        title="Salin Kurikulum dari Tahun Ajaran Lain"
+        size="md"
+      >
+        {modalSalin && (
+          <FormSalin
+            tahunAjaranUlid={tahunAjaranUlid}
+            onClose={() => setModalSalin(false)}
+          />
+        )}
       </Modal>
     </section>
   );

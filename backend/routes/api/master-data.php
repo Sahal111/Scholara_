@@ -23,6 +23,7 @@ use App\Http\Controllers\MasterData\MasterDataSiswaController;
 use App\Http\Controllers\MasterData\NaikKelasController;
 use App\Http\Controllers\MasterData\TahunAjaranController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MasterData\KurikulumSalinController;
 
 Route::middleware(['auth:sanctum', 'role:operator,kepsek,wakasek,super_admin'])
     ->prefix('operator/master-data')
@@ -437,6 +438,8 @@ Route::middleware(['auth:sanctum', 'role:operator,kepsek,wakasek,super_admin'])
             // Pivot: kurikulum ↔ tahun ajaran
             Route::post('/kurikulum/tahun-ajaran/daftarkan', [KurikulumController::class, 'daftarkanKeTahunAjaran'])
                 ->name('master-data.kurikulum.tahun-ajaran.daftarkan');
+            Route::post('/kurikulum/tahun-ajaran/salin-implementasi', [KurikulumSalinController::class, 'salin'])
+                ->name('master-data.kurikulum.tahun-ajaran.salin');
             Route::put('/kurikulum/implementasi/{ulid}', [KurikulumController::class, 'ubahImplementasi'])
                 ->whereUlid('ulid')
                 ->name('master-data.kurikulum.implementasi.update');

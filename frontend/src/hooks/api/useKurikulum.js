@@ -317,6 +317,39 @@ export function useDaftarkanKurikulumKeTahunAjaran() {
   });
 }
 
+// Pratinjau salin implementasi dari TA lain (dry_run, tidak menulis apa pun)
+export function usePratinjauSalinImplementasi() {
+  return useMutation({
+    mutationFn: (payload) =>
+      api.post(`${BASE}/tahun-ajaran/salin-implementasi`, payload),
+    onError: (err) =>
+      toast.error(
+        err.response?.data?.message ?? "Gagal memuat pratinjau salinan.",
+      ),
+  });
+}
+
+// Salin implementasi + struktur dari TA lain (hasil: Draft)
+export function useSalinImplementasi() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) =>
+      api.post(`${BASE}/tahun-ajaran/salin-implementasi`, payload),
+    onSuccess: (res, { tahun_ajaran_tujuan_ulid }) => {
+      qc.invalidateQueries({ queryKey: kurikulumKeys.tahunAjarans() });
+      qc.invalidateQueries({ queryKey: [...implementasiKeys.all, "list"] });
+      if (tahun_ajaran_tujuan_ulid) {
+        qc.invalidateQueries({
+          queryKey: kurikulumKeys.tahunAjaran(tahun_ajaran_tujuan_ulid),
+        });
+      }
+      toast.success(res.data?.message || "Kurikulum berhasil disalin.");
+    },
+    onError: (err) =>
+      toast.error(err.response?.data?.message ?? "Gagal menyalin kurikulum."),
+  });
+}
+
 // ── Workflow implementasi kurikulum ──────────────────────────────────────────
 // DRAFT → UNDER_REVIEW → APPROVED → ACTIVE → COMPLETED
 // (tolak: UNDER_REVIEW → DRAFT)
