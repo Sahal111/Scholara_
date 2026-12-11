@@ -113,6 +113,7 @@ class KurikulumPilihanTest extends TestCase
     public function test_kelas_store_dengan_kurikulum_sekolah_sendiri(): void
     {
         [$id, $ulid] = $this->kurikulumSekolah($this->schoolId);
+        $this->daftarkan($id);
 
         $res = $this->postJson(self::KELAS, $this->kelasPayload(['kurikulum_ulid' => $ulid]))
             ->assertStatus(201);
@@ -143,11 +144,14 @@ class KurikulumPilihanTest extends TestCase
 
     public function test_kelas_update_ganti_kurikulum_lewat_ulid(): void
     {
+        [$platformId] = $this->kurikulumPlatform('MERDEKA');
+        $this->daftarkan($platformId);
+
         $res = $this->postJson(self::KELAS, $this->kelasPayload())->assertStatus(201);
         $kelasId = $res->json('data.id');
 
         [$id, $ulid] = $this->kurikulumSekolah($this->schoolId);
-
+        $this->daftarkan($id);
         $this->putJson(self::KELAS . "/{$kelasId}", $this->kelasPayload([
             'nama_kelas' => 'UBAH-1',
             'kurikulum_ulid' => $ulid,
@@ -158,6 +162,23 @@ class KurikulumPilihanTest extends TestCase
 
     // ── Helper ───────────────────────────────────────────────────────────────
 
+    /** Daftarkan kurikulum ke TA uji — syarat membuat/mengubah kelas. */
+    private function daftarkan(int $kurikulumId): void
+    {
+        DB::table('kurikulum_tahun_ajarans')->insertOrIgnore([
+            'ulid' => (string) Str::ulid(),
+            'school_id' => $this->schoolId,
+            'kurikulum_id' => $kurikulumId,
+            'tahun_ajaran_id' => $this->taId,
+            'semester_id' => null,
+            'tingkat_kelas' => json_encode([10]),
+            'is_active' => true,
+            'status' => 'active',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+    
     private function mapelPayload(string $kode, array $o = []): array
     {
         return array_merge([

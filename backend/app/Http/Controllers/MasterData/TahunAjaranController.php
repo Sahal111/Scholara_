@@ -340,6 +340,7 @@ class TahunAjaranController extends Controller
                 ->where('id', '!=', $tahunAjaran->id)
                 ->each(function (TahunAjaran $ta) {
                     $ta->update(['status' => StatusTahunAjaran::COMPLETED]);
+                    $this->selesaikanImplementasiKurikulum($ta);
                     Semester::where('tahun_ajaran_id', $ta->id)
                         ->whereIn('status', [StatusSemester::UPCOMING->value, StatusSemester::ACTIVE->value])
                         ->each(fn(Semester $s) => $s->update(['status' => StatusSemester::CLOSED]));
@@ -385,6 +386,23 @@ class TahunAjaranController extends Controller
         }
     }
 
+    /**
+     * Implementasi kurikulum yang masih ACTIVE ikut SELESAI saat tahun ajarannya
+     * ditutup, supaya tidak ada kurikulum "Berlaku" di tahun ajaran yang sudah tutup.
+     */
+    private function selesaikanImplementasiKurikulum(TahunAjaran $ta): void
+    {
+        DB::table('kurikulum_tahun_ajarans')
+            ->where('school_id', $ta->school_id)
+            ->where('tahun_ajaran_id', $ta->id)
+            ->where('status', \App\Enums\StatusImplementasiKurikulum::ACTIVE->value)
+            ->update([
+                'status' => \App\Enums\StatusImplementasiKurikulum::COMPLETED->value,
+                'completed_at' => now(),
+                'updated_at' => now(),
+            ]);
+    }
+
 
     /**
      * WAKASEK: Selesaikan / tutup buku TA dari ACTIVE → COMPLETED.
@@ -421,6 +439,8 @@ class TahunAjaranController extends Controller
                 'status' => StatusTahunAjaran::COMPLETED,
                 'completed_at' => now(),
             ]);
+
+            $this->selesaikanImplementasiKurikulum($tahunAjaran);
 
             ActivityLog::log(
                 'selesaikan',

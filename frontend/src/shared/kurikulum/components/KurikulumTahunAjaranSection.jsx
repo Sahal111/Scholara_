@@ -397,7 +397,8 @@ export default function KurikulumTahunAjaranSection({
   const rows = res?.data ?? [];
   const sudahTerdaftar = new Set(rows.map((r) => r.ulid));
 
-  return (
+    return (
+    <>
     <section className="mb-16 bg-white/70 backdrop-blur-xl rounded-[2.5rem] p-6 sm:p-10 border border-white/50 shadow-xl">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
@@ -476,32 +477,36 @@ export default function KurikulumTahunAjaranSection({
         </ul>
       )}
 
-      <Modal
-        isOpen={modalBuka}
-        onClose={() => setModalBuka(false)}
-        title="Daftarkan Kurikulum"
-        size="md"
-      >
-        <FormDaftarkan
-          tahunAjaranUlid={tahunAjaranUlid}
-          sudahTerdaftar={sudahTerdaftar}
-          onClose={() => setModalBuka(false)}
-        />
-      </Modal>
+          </section>
 
-      <Modal
-        isOpen={modalSalin}
-        onClose={() => setModalSalin(false)}
-        title="Salin Kurikulum dari Tahun Ajaran Lain"
-        size="md"
-      >
-        {modalSalin && (
-          <FormSalin
-            tahunAjaranUlid={tahunAjaranUlid}
-            onClose={() => setModalSalin(false)}
-          />
-        )}
-      </Modal>
-    </section>
+    {/* Modal di LUAR <section>: backdrop-blur membuat `fixed` mengacu ke section, bukan layar */}
+    <Modal
+      isOpen={modalBuka}
+      onClose={() => setModalBuka(false)}
+      title="Daftarkan Kurikulum"
+      size="md"
+    >
+      <FormDaftarkan
+        tahunAjaranUlid={tahunAjaranUlid}
+        sudahTerdaftar={sudahTerdaftar}
+        onClose={() => setModalBuka(false)}
+      />
+    </Modal>
+
+    <Modal
+      isOpen={modalSalin}
+      onClose={() => setModalSalin(false)}
+      title="Salin Kurikulum dari Tahun Ajaran Lain"
+      size="md"
+    >
+      {modalSalin && (
+        <FormSalin
+          tahunAjaranUlid={tahunAjaranUlid}
+          onClose={() => setModalSalin(false)}
+        />
+      )}
+    </Modal>
+    </>
   );
 }
+
