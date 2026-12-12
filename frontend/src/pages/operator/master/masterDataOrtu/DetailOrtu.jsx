@@ -94,7 +94,7 @@ export default function DetailOrtu() {
     mutationFn: (data) => api.put(`/operator/ortu/${id}`, data),
     onSuccess: () => {
       toast.success("Data orang tua berhasil diperbarui.");
-      queryClient.invalidateQueries(["detail-ortu", id]);
+      queryClient.invalidateQueries({ queryKey: ["detail-ortu", id] });
       setIsEdit(false);
     },
     onError: (error) => {
@@ -106,7 +106,7 @@ export default function DetailOrtu() {
     mutationFn: () => api.patch(`/operator/users/${id}/toggle-active`),
     onSuccess: () => {
       toast.success("Status akun berhasil diubah.");
-      queryClient.invalidateQueries(["detail-ortu", id]);
+      queryClient.invalidateQueries({ queryKey: ["detail-ortu", id] });
     },
     onError: (error) => {
       toast.error(error.response?.data?.message || "Gagal mengubah status");
@@ -129,8 +129,8 @@ export default function DetailOrtu() {
     mutationFn: (data) => api.post(`/operator/ortu/${id}/anak`, data),
     onSuccess: () => {
       toast.success("Anak berhasil ditautkan.");
-      queryClient.invalidateQueries(["detail-ortu", id]);
-      queryClient.invalidateQueries(["master-ortu"]);
+      queryClient.invalidateQueries({ queryKey: ["detail-ortu", id] });
+      queryClient.invalidateQueries({ queryKey: ["master-ortu"] });
       setLinkData({ nisn: "", hubungan: "Ayah" });
     },
     onError: (error) => {

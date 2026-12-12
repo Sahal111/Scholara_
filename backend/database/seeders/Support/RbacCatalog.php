@@ -43,6 +43,8 @@ final class RbacCatalog
             ['slug' => 'master_data.kelas.manage', 'nama' => 'Kelola Kelas', 'modul' => 'master_data'],
             ['slug' => 'master_data.program.view', 'nama' => 'Lihat Program Pendidikan', 'modul' => 'master_data'],
             ['slug' => 'master_data.program.manage', 'nama' => 'Kelola Program Pendidikan', 'modul' => 'master_data'],
+            ['slug' => 'master_data.ruang.view', 'nama' => 'Lihat Ruang', 'modul' => 'master_data'],
+            ['slug' => 'master_data.ruang.manage', 'nama' => 'Kelola Ruang', 'modul' => 'master_data'],
             ['slug' => 'master_data.mapel.view', 'nama' => 'Lihat Mata Pelajaran', 'modul' => 'master_data'],
             ['slug' => 'master_data.mapel.manage', 'nama' => 'Kelola Mata Pelajaran', 'modul' => 'master_data'],
             ['slug' => 'master_data.tahun_ajaran.view', 'nama' => 'Lihat Tahun Ajaran', 'modul' => 'master_data'],
@@ -247,6 +249,7 @@ final class RbacCatalog
                 // Semester — view only
                 'master_data.semester.view',
                 'master_data.program.view',
+                'master_data.ruang.view',
                 'master_data.kurikulum.view',
                 'master_data.kurikulum.approve',
                 'master_data.kurikulum.activate',
@@ -386,6 +389,7 @@ final class RbacCatalog
                 'master_data.semester.activate', // ganti semester aktif (Ganjil↔Genap)
                 'master_data.program.view',
                 'master_data.program.manage',
+                'master_data.ruang.view',
                 'master_data.kurikulum.view',
                 'master_data.kurikulum.manage',
                 'master_data.kurikulum.review',

@@ -102,7 +102,7 @@ export default function TabPenugasan({ guru, nuptk }) {
       api.delete(`/operator/master-data/guru/${nuptk}/penugasan/${id}`),
     onSuccess: () => {
       toast.success("Penugasan dihapus.");
-      queryClient.invalidateQueries(["guru-penugasan", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-penugasan", nuptk] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),
@@ -116,7 +116,7 @@ export default function TabPenugasan({ guru, nuptk }) {
       toast.success(
         editKomp ? "Kompetensi diperbarui." : "Kompetensi ditambahkan.",
       );
-      queryClient.invalidateQueries(["guru-kompetensi", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-kompetensi", nuptk] });
       setShowModalKomp(false);
       setEditKomp(null);
       setFormKomp({
@@ -134,7 +134,7 @@ export default function TabPenugasan({ guru, nuptk }) {
       api.delete(`/operator/master-data/guru/${nuptk}/kompetensi/${id}`),
     onSuccess: () => {
       toast.success("Kompetensi dihapus.");
-      queryClient.invalidateQueries(["guru-kompetensi", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-kompetensi", nuptk] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),

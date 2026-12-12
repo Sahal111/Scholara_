@@ -136,7 +136,7 @@ export default function PengumumanKepsek() {
     mutationFn: (data) => api.post("/kepsek/pengumuman", data),
     onSuccess: () => {
       toast.success("Pengumuman berhasil dibuat");
-      queryClient.invalidateQueries(["kepsek-pengumuman"]);
+      queryClient.invalidateQueries({ queryKey: ["kepsek-pengumuman"] });
       closeModal();
     },
     onError: (err) => {
@@ -149,7 +149,7 @@ export default function PengumumanKepsek() {
     mutationFn: (data) => api.put(`/kepsek/pengumuman/${editItem.id}`, data),
     onSuccess: () => {
       toast.success("Pengumuman berhasil diperbarui");
-      queryClient.invalidateQueries(["kepsek-pengumuman"]);
+      queryClient.invalidateQueries({ queryKey: ["kepsek-pengumuman"] });
       closeModal();
     },
     onError: (err) => {
@@ -163,7 +163,7 @@ export default function PengumumanKepsek() {
     mutationFn: (id) => api.delete(`/kepsek/pengumuman/${id}`),
     onSuccess: () => {
       toast.success("Pengumuman berhasil dihapus");
-      queryClient.invalidateQueries(["kepsek-pengumuman"]);
+      queryClient.invalidateQueries({ queryKey: ["kepsek-pengumuman"] });
       setConfirmDelete(null);
     },
     onError: () => toast.error("Gagal menghapus pengumuman"),

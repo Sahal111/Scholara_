@@ -70,6 +70,33 @@ function StatCard({ icon, label, value, unit }) {
   );
 }
 
+function BelumAdaKurikulumAktif() {
+  return (
+    <div className="bg-white rounded-[2rem] shadow-sm border border-[#c4b5fd]/20 overflow-hidden">
+      <div className="flex flex-col items-center justify-center text-center gap-5 py-24 px-8">
+        <div className="w-20 h-20 rounded-full bg-[#f5f3ff] border border-[#c4b5fd]/30 flex items-center justify-center">
+          <span className="material-symbols-outlined text-5xl text-[#c4b5fd]">
+            menu_book
+          </span>
+        </div>
+        <div>
+          <h3
+            className="text-lg font-bold text-[#1e1b4b] mb-2"
+            style={{ fontFamily: "'Plus Jakarta Sans',sans-serif" }}
+          >
+            Belum Ada Kurikulum Aktif
+          </h3>
+          <p className="text-sm text-[#6d28d9]/60 max-w-sm leading-relaxed">
+            Jenis program mengikuti kurikulum yang berlaku. Daftarkan kurikulum
+            untuk tahun ajaran aktif, ajukan review, lalu tunggu persetujuan dan
+            aktivasi Kepala Sekolah. Setelah itu program bisa dibuat di sini.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ─── JenjangEmptyState ───────────────────────────────────────────────────── */
 function JenjangEmptyState({ school }) {
   return (
@@ -110,6 +137,8 @@ export default function MasterProgramWakasek() {
   const programConfig = school?.jenis
     ? buildProgramConfig(jenisData?.data?.jenis)
     : getProgramConfig(null);
+  const belumAdaKurikulumAktif =
+    jenisData?.data?.alasan === "BELUM_ADA_KURIKULUM_AKTIF";
   const jenisOptions = (programConfig.tabs ?? [])
     .filter((t) => t.value !== "semua")
     .map((t) => ({ value: t.value, label: t.label }));
@@ -333,7 +362,7 @@ export default function MasterProgramWakasek() {
         </div>
 
         {/* CTA area */}
-        {programConfig.hasTabs && (
+        {programConfig.hasTabs && !belumAdaKurikulumAktif && (
           <div className="shrink-0 flex items-center gap-3 w-full md:w-auto">
             {/* Recycle Bin — path ke wakasek */}
             <Link
@@ -398,7 +427,9 @@ export default function MasterProgramWakasek() {
       )}
 
       {/* ── Main Content ── */}
-      {!programConfig.hasTabs ? (
+      {belumAdaKurikulumAktif ? (
+        <BelumAdaKurikulumAktif />
+      ) : !programConfig.hasTabs ? (
         <JenjangEmptyState school={school} />
       ) : (
         <div className="bg-white rounded-[2rem] shadow-sm border border-[#c4b5fd]/20 overflow-hidden">

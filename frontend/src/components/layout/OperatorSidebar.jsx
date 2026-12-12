@@ -57,6 +57,7 @@ const MENU_SECTIONS = [
       { to: "/operator/master/siswa", label: "Data Siswa" },
       { to: "/operator/master/guru", label: "Guru & Tendik" },
       { to: "/operator/master/ortu", label: "Orang Tua / Wali" },
+      { to: "/operator/master/ruang", label: "Ruang" },
     ],
   },
   {

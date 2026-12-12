@@ -85,7 +85,7 @@ function ModalJadwal({ open, onClose, editData, queryClient, filterState }) {
     },
     onSuccess: () => {
       toast.success(`Jadwal berhasil ${isEdit ? "diperbarui" : "ditambahkan"}.`);
-      queryClient.invalidateQueries(["jadwal-pelajaran"]);
+      queryClient.invalidateQueries({ queryKey: ["jadwal-pelajaran"] });
       onClose();
     },
     onError: (err) => {
@@ -248,7 +248,7 @@ export default function MasterJadwal() {
     mutationFn: (id) => api.delete(`/operator/master-data/jadwal-pelajaran/${id}`),
     onSuccess: () => {
       toast.success("Jadwal dihapus.");
-      queryClient.invalidateQueries(["jadwal-pelajaran"]);
+      queryClient.invalidateQueries({ queryKey: ["jadwal-pelajaran"] });
     },
     onError: (err) => toast.error(err.response?.data?.message || "Gagal menghapus."),
   });

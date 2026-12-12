@@ -71,7 +71,7 @@ export default function GaleriOperator() {
     },
     onSuccess: () => {
       toast.success("Foto berhasil diupload ke galeri");
-      queryClient.invalidateQueries(["galeri-list"]);
+      queryClient.invalidateQueries({ queryKey: ["galeri-list"] });
       closeModal();
     },
     onError: (err) => {
@@ -85,7 +85,7 @@ export default function GaleriOperator() {
     mutationFn: (id) => api.delete(`/operator/galeri/${id}`),
     onSuccess: () => {
       toast.success("Foto berhasil dihapus dari galeri");
-      queryClient.invalidateQueries(["galeri-list"]);
+      queryClient.invalidateQueries({ queryKey: ["galeri-list"] });
       setPreviewItem(null);
     },
     onError: () => toast.error("Gagal menghapus foto"),

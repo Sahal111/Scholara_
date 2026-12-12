@@ -190,7 +190,7 @@ export default function MasterOrtu() {
     mutationFn: (d) => api.post("/operator/master-data/orang-tua", d),
     onSuccess: () => {
       toast.success("Data orang tua berhasil ditambahkan.");
-      queryClient.invalidateQueries(["master-ortu"]);
+      queryClient.invalidateQueries({ queryKey: ["master-ortu"] });
       setShowAddModal(false);
       setFormData(emptyForm);
     },
@@ -205,7 +205,7 @@ export default function MasterOrtu() {
     mutationFn: (id) => api.delete(`/operator/master-data/orang-tua/${id}`),
     onSuccess: () => {
       toast.success("Data orang tua berhasil dihapus.");
-      queryClient.invalidateQueries(["master-ortu"]);
+      queryClient.invalidateQueries({ queryKey: ["master-ortu"] });
       setDeleteTarget(null);
     },
     onError: (err) => {

@@ -53,7 +53,7 @@ export default function DetailSiswa() {
     },
     onSuccess: () => {
       toast.success("Foto berhasil diupload.");
-      queryClient.invalidateQueries(["siswa-detail", nisn]);
+      queryClient.invalidateQueries({ queryKey: ["siswa-detail", nisn] });
     },
     onError: () => toast.error("Gagal upload foto."),
   });

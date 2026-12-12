@@ -691,20 +691,27 @@ class KurikulumService
         if (empty($jenjang)) {
             return ['kurikulum' => [], 'jenis' => []];
         }
-
-        $implementasi = DB::table('kurikulum_tahun_ajarans as kta')
+        // Hanya implementasi yang benar-benar AKTIF (sudah disetujui kepsek & diaktifkan)
+        // pada tahun ajaran aktif. Draft/review/disetujui belum menentukan jenis program.
+        $kurikulumIds = DB::table('kurikulum_tahun_ajarans as kta')
             ->join('tahun_ajarans as ta', 'ta.id', '=', 'kta.tahun_ajaran_id')
             ->where('kta.school_id', $school->id)
             ->where('ta.is_active', true)
-            ->get(['kta.kurikulum_id', 'kta.status']);
+            ->where('kta.status', 'active')
+            ->pluck('kta.kurikulum_id')->unique()->values()->all();
 
-        // Utamakan implementasi yang benar-benar AKTIF. Jika belum ada satu pun yang
-        // diaktifkan (masih draft/review), pakai yang terdaftar supaya halaman tidak kosong.
-        $aktif = $implementasi->where('status', 'active');
-        $kurikulumIds = ($aktif->isNotEmpty() ? $aktif : $implementasi->where('status', '!=', 'completed'))
-            ->pluck('kurikulum_id')->unique()->values()->all();
-            
         if (empty($kurikulumIds)) {
+            // Sekolah yang SUDAH memakai alur implementasi (punya baris implementasi
+            // di tahun ajaran mana pun) tapi belum ada yang aktif → jangan tampilkan apa pun.
+            $sudahPakaiAlur = DB::table('kurikulum_tahun_ajarans')
+                ->where('school_id', $school->id)
+                ->exists();
+
+            if ($sudahPakaiAlur) {
+                return ['kurikulum' => [], 'jenis' => [], 'alasan' => 'BELUM_ADA_KURIKULUM_AKTIF'];
+            }
+
+            // Sekolah lama yang belum pernah memakai alur implementasi → kurikulum legacy.
             $legacy = $this->resolveIdDariLegacy($school->kurikulum);
             $kurikulumIds = $legacy ? [$legacy] : [];
         }

@@ -60,6 +60,9 @@ const MutasiSiswa = lazy(
 const MasterKelas = lazy(
   () => import("./pages/operator/master/masterDataKelas/MasterKelas"),
 );
+const MasterRuang = lazy(
+  () => import("./pages/operator/master/ruang/MasterRuang"),
+);
 const DetailKelas = lazy(
   () => import("./pages/operator/master/masterDataKelas/DetailKelas"),
 );
@@ -359,7 +362,7 @@ export default function App() {
             <ProtectedRoute roles={["super_admin"]}>
               <SuperAdminLayout />
             </ProtectedRoute>
-          }    
+          }
         >
           <Route index element={<DashboardSuperAdmin />} />
           <Route path="kurikulum" element={<KurikulumSekolahList />} />
@@ -401,6 +404,7 @@ export default function App() {
           <Route path="master/siswa/tambah" element={<TambahEditSiswa />} />
           <Route path="master/siswa/edit/:nisn" element={<TambahEditSiswa />} />
           <Route path="master/kelas" element={<MasterKelas />} />
+          <Route path="master/ruang" element={<MasterRuang />} />
           <Route path="master/ortu" element={<MasterOrtu />} />
           <Route
             path="master/tahun-ajaran"

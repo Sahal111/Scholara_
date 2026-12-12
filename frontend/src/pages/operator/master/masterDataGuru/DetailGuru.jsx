@@ -57,7 +57,7 @@ export default function DetailGuru() {
     },
     onSuccess: () => {
       toast.success("Foto berhasil diupload.");
-      queryClient.invalidateQueries(["guru-detail", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-detail", nuptk] });
     },
     onError: () => toast.error("Gagal upload foto."),
   });
@@ -66,7 +66,7 @@ export default function DetailGuru() {
     mutationFn: (id) => api.patch(`/operator/users/${id}/toggle-active`),
     onSuccess: () => {
       toast.success("Status akun diperbarui.");
-      queryClient.invalidateQueries(["guru-akun", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-akun", nuptk] });
     },
     onError: (err) => toast.error(err.response?.data?.message ?? "Gagal."),
   });
@@ -85,7 +85,7 @@ export default function DetailGuru() {
     mutationFn: (id) => api.delete(`/operator/users/${id}`),
     onSuccess: () => {
       toast.success("Akun login dihapus.");
-      queryClient.invalidateQueries(["guru-akun", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-akun", nuptk] });
     },
     onError: (err) => toast.error(err.response?.data?.message ?? "Gagal."),
   });
@@ -101,7 +101,7 @@ export default function DetailGuru() {
           ? "Verifikasi dibatalkan."
           : "Data guru berhasil diverifikasi."
       );
-      queryClient.invalidateQueries(["guru-detail", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-detail", nuptk] });
     },
   });
 

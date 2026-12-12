@@ -52,8 +52,8 @@ export default function ProfilGuru() {
     },
     onSuccess: () => {
       toast.success("Profil berhasil diperbarui");
-      queryClient.invalidateQueries(["guru-profil"]);
-      queryClient.invalidateQueries(["auth-user"]); // Refresh auth user data globally
+      queryClient.invalidateQueries({ queryKey: ["guru-profil"] });
+      queryClient.invalidateQueries({ queryKey: ["auth-user"] }); // Refresh auth user data globally
       setIsEditing(false);
       setFormData((prev) => ({
         ...prev,

@@ -1282,7 +1282,7 @@ export default function TambahEditSiswa() {
       toast.success(
         `Data siswa berhasil ${isEdit ? "diperbarui" : "ditambahkan"}.`,
       );
-      queryClient.invalidateQueries(["master-siswa"]);
+      queryClient.invalidateQueries({ queryKey: ["master-siswa"] });
       navigate("/operator/master/siswa");
     },
     onError: (err) => {

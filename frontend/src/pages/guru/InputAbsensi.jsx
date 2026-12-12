@@ -108,8 +108,8 @@ export default function InputAbsensi() {
     mutationFn: (payload) => api.post("/absensi", payload),
     onSuccess: (res) => {
       toast.success(res.data.message || "Absensi berhasil disimpan!");
-      queryClient.invalidateQueries(["guru-absensi-per-jadwal"]);
-      queryClient.invalidateQueries(["guru-jadwal-hari-ini"]);
+      queryClient.invalidateQueries({ queryKey: ["guru-absensi-per-jadwal"] });
+      queryClient.invalidateQueries({ queryKey: ["guru-jadwal-hari-ini"] });
     },
     onError: (err) => {
       toast.error(err.response?.data?.message || "Gagal menyimpan absensi");

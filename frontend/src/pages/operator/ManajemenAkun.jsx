@@ -73,7 +73,7 @@ function ModalTambahAkun({ open, onClose, queryClient }) {
     mutationFn: (data) => api.post(`/operator/${tipe}`, data),
     onSuccess: () => {
       toast.success("Akun berhasil dibuat!");
-      queryClient.invalidateQueries(["users"]);
+      queryClient.invalidateQueries({ queryKey: ["users"] });
       onClose();
       setForm({
         username: "",
@@ -457,7 +457,7 @@ export default function ManajemenAkun() {
     mutationFn: (id) => api.patch(`/operator/users/${id}/toggle-active`),
     onSuccess: () => {
       toast.success("Status akun diperbarui.");
-      queryClient.invalidateQueries(["users"]);
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     },
     onError: (err) => toast.error(err.response?.data?.message ?? "Gagal."),
   });
@@ -466,7 +466,7 @@ export default function ManajemenAkun() {
     mutationFn: (id) => api.delete(`/operator/users/${id}`),
     onSuccess: () => {
       toast.success("Akun berhasil dihapus.");
-      queryClient.invalidateQueries(["users"]);
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message ?? "Gagal menghapus."),

@@ -128,7 +128,7 @@ export default function DetailDataOrtu() {
       api.patch(`/operator/users/${userId}/toggle-active`),
     onSuccess: () => {
       toast.success("Status akun berhasil diubah.");
-      queryClient.invalidateQueries(["detail-data-ortu", id]);
+      queryClient.invalidateQueries({ queryKey: ["detail-data-ortu", id] });
     },
     onError: (error) =>
       toast.error(
@@ -153,8 +153,8 @@ export default function DetailDataOrtu() {
       api.put(`/operator/master-data/orang-tua/${id}`, data),
     onSuccess: () => {
       toast.success("Data orang tua berhasil diperbarui.");
-      queryClient.invalidateQueries(["detail-data-ortu", id]);
-      queryClient.invalidateQueries(["master-ortu"]);
+      queryClient.invalidateQueries({ queryKey: ["detail-data-ortu", id] });
+      queryClient.invalidateQueries({ queryKey: ["master-ortu"] });
       setIsEdit(false);
     },
     onError: (error) =>

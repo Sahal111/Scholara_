@@ -86,7 +86,7 @@ function ModalKelas({ open, onClose, editData, queryClient }) {
       toast.success(
         `Data kelas berhasil ${isEdit ? "diperbarui" : "ditambahkan"}.`,
       );
-      queryClient.invalidateQueries(["master-kelas"]);
+      queryClient.invalidateQueries({ queryKey: ["master-kelas"] });
       onClose();
     },
     onError: (err) => {
@@ -358,7 +358,7 @@ export default function MasterKelas() {
     mutationFn: (id) => api.delete(`/operator/master-data/kelas/${id}`),
     onSuccess: () => {
       toast.success("Data kelas dihapus.");
-      queryClient.invalidateQueries(["master-kelas"]);
+      queryClient.invalidateQueries({ queryKey: ["master-kelas"] });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message ?? "Gagal menghapus."),

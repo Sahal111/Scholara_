@@ -144,7 +144,7 @@ export default function MasterGuru() {
     mutationFn: (nuptk) => api.delete(`/operator/master-data/guru/${nuptk}`),
     onSuccess: () => {
       toast.success("Data guru berhasil dihapus.");
-      queryClient.invalidateQueries(["master-guru"]);
+      queryClient.invalidateQueries({ queryKey: ["master-guru"] });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message ?? "Gagal menghapus."),

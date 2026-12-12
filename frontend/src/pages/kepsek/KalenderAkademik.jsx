@@ -161,7 +161,7 @@ export default function KalenderAkademik({ apiBase = "/kepsek/kalender" }) {
     mutationFn: (data) => api.post(apiBase, data),
     onSuccess: () => {
       toast.success("Kegiatan berhasil ditambahkan");
-      queryClient.invalidateQueries(["kalender", viewYear]);
+      queryClient.invalidateQueries({ queryKey: ["kalender", viewYear] });
       closeModal();
     },
     onError: (err) =>
@@ -172,7 +172,7 @@ export default function KalenderAkademik({ apiBase = "/kepsek/kalender" }) {
     mutationFn: (data) => api.put(`${apiBase}/${editItem.id}`, data),
     onSuccess: () => {
       toast.success("Kegiatan berhasil diperbarui");
-      queryClient.invalidateQueries(["kalender", viewYear]);
+      queryClient.invalidateQueries({ queryKey: ["kalender", viewYear] });
       closeModal();
     },
     onError: (err) =>
@@ -183,7 +183,7 @@ export default function KalenderAkademik({ apiBase = "/kepsek/kalender" }) {
     mutationFn: (id) => api.delete(`${apiBase}/${id}`),
     onSuccess: () => {
       toast.success("Kegiatan berhasil dihapus");
-      queryClient.invalidateQueries(["kalender", viewYear]);
+      queryClient.invalidateQueries({ queryKey: ["kalender", viewYear] });
       setConfirmDelete(null);
     },
     onError: () => toast.error("Gagal menghapus kegiatan"),

@@ -83,8 +83,8 @@ export default function ProfilKepsek() {
       if (updatedUser) {
         updateUser(updatedUser);
       }
-      queryClient.invalidateQueries(["kepsek-profil"]);
-      queryClient.invalidateQueries(["auth-user"]);
+      queryClient.invalidateQueries({ queryKey: ["kepsek-profil"] });
+      queryClient.invalidateQueries({ queryKey: ["auth-user"] });
       setIsEditing(false);
       setFormData(FORM_DEFAULT);
       setPreviewImage(null);

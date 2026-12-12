@@ -28,6 +28,7 @@ class Kelas extends Model
         'wali_kelas_id',
         'kapasitas',
         'ruangan',
+        'ruang_id',
         'is_active',
     ];
 
@@ -48,7 +49,10 @@ class Kelas extends Model
     {
         return $this->belongsTo(ProgramPendidikan::class, 'program_pendidikan_id');
     }
-
+    public function ruang(): BelongsTo
+    {
+        return $this->belongsTo(Ruang::class, 'ruang_id');
+    }
     /**
      * Relasi ke kurikulum yang digunakan kelas ini.
      * Menggunakan FK kurikulum_id (bukan kolom enum lama).

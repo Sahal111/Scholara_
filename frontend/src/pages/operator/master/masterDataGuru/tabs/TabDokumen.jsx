@@ -495,7 +495,7 @@ export default function TabDokumen({ nuptk, guru }) {
       api.patch(`/operator/master-data/guru/${nuptk}/dokumen/${id}/approve`),
     onSuccess: () => {
       toast.success("Dokumen disetujui.");
-      queryClient.invalidateQueries(["guru-dokumen", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-dokumen", nuptk] });
     },
     onError: (e) => toast.error(e.response?.data?.message ?? "Gagal approve."),
   });
@@ -507,7 +507,7 @@ export default function TabDokumen({ nuptk, guru }) {
       }),
     onSuccess: () => {
       toast.success("Dokumen ditolak.");
-      queryClient.invalidateQueries(["guru-dokumen", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-dokumen", nuptk] });
       setModalReject(null);
     },
     onError: (e) => toast.error(e.response?.data?.message ?? "Gagal reject."),
@@ -535,7 +535,7 @@ export default function TabDokumen({ nuptk, guru }) {
       api.delete(`/operator/master-data/guru/${nuptk}/dokumen/${id}`),
     onSuccess: () => {
       toast.success("Dokumen dihapus.");
-      queryClient.invalidateQueries(["guru-dokumen", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-dokumen", nuptk] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),

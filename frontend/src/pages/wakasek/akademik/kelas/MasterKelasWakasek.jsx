@@ -7,6 +7,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../../contexts/AuthContext";
 import { tingkatSekolah } from "@/shared/kurikulum/tingkatSekolah";
+import ModalSalinKelas from "./ModalSalinKelas";
+import { useRuangDropdown } from "@/hooks/api/useRuang";
 
 // ─── Template exact colors ───────────────────────────────────────────────────
 // primary   = #1e1b4b  (deep dark green)
@@ -43,12 +45,13 @@ function ModalKelas({ open, onClose, editData, queryClient }) {
     tingkat: String(TINGKAT[0]),
     kurikulum: "Merdeka", // cadangan jalur lama, hanya dipakai saat edit kelas lama tanpa relasi kurikulum
     kurikulum_ulid: "",
-    ruangan: "",
+    ruang_ulid: "",
     kapasitas: "30",
     is_active: true,
   };
   const [form, setForm] = useState(empty);
   const { options: kurikulumOpts } = useKurikulumPilihan();
+  const { data: ruangOpts = [] } = useRuangDropdown(open);
   const kurikulumBerlakuUlid = kurikulumOpts.find((k) => k.berlaku)?.ulid;
 
   useEffect(() => {
@@ -60,7 +63,8 @@ function ModalKelas({ open, onClose, editData, queryClient }) {
               tingkat: editData.tingkat ?? String(TINGKAT[0]),
               kurikulum: editData.kurikulum ?? "Merdeka",
               kurikulum_ulid: editData.kurikulum_ref?.ulid ?? "",
-              ruangan: editData.ruangan ?? "",
+              ruang_ulid: editData.ruang?.ulid ?? "",
+              ruangan_lama: editData.ruang ? "" : (editData.ruangan ?? ""),
               kapasitas: editData.kapasitas ?? "30",
               is_active: editData.is_active ?? true,
             }
@@ -86,7 +90,7 @@ function ModalKelas({ open, onClose, editData, queryClient }) {
       toast.success(
         `Data kelas berhasil ${isEdit ? "diperbarui" : "ditambahkan"}.`,
       );
-      queryClient.invalidateQueries(["master-kelas"]);
+      queryClient.invalidateQueries({ queryKey: ["master-kelas"] });
       onClose();
     },
     onError: (err) => {
@@ -195,12 +199,29 @@ function ModalKelas({ open, onClose, editData, queryClient }) {
           </div>
           <div>
             <label className={labelCls}>Ruangan</label>
-            <input
-              value={form.ruangan}
-              onChange={(e) => set("ruangan", e.target.value)}
+            <select
+              value={form.ruang_ulid}
+              onChange={(e) => set("ruang_ulid", e.target.value)}
               className={inputCls}
-              placeholder="Contoh: R-101"
-            />
+            >
+              <option value="">
+                {form.ruangan_lama
+                  ? `Belum dipilih (nilai lama: ${form.ruangan_lama})`
+                  : "— Tanpa ruang —"}
+              </option>
+              {ruangOpts.map((r) => (
+                <option key={r.ulid} value={r.ulid}>
+                  {r.nama}
+                  {r.kapasitas ? ` (${r.kapasitas} kursi)` : ""}
+                </option>
+              ))}
+            </select>
+            {ruangOpts.length === 0 && (
+              <p className="text-xs text-[#707975] mt-1">
+                Belum ada ruang. Minta operator menambahkannya di Master Data →
+                Ruang.
+              </p>
+            )}
           </div>
           <div>
             <label className={labelCls}>Kapasitas Siswa</label>
@@ -251,7 +272,7 @@ function ModalKelas({ open, onClose, editData, queryClient }) {
                 ...(form.kurikulum_ulid
                   ? { kurikulum_ulid: form.kurikulum_ulid }
                   : { kurikulum: form.kurikulum }),
-                ruangan: form.ruangan || null,
+                ruang_ulid: form.ruang_ulid || null,
                 kapasitas: form.kapasitas,
                 ...(isEdit && { is_active: form.is_active }),
               })
@@ -300,15 +321,17 @@ function SkeletonRow() {
 export default function MasterKelasWakasek() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { school } = useAuth();
+  const { school, hasPermission } = useAuth();
+  const canManage = hasPermission("master_data.kelas.manage");
   const TINGKAT = tingkatSekolah(school?.jenjang);
 
+  const [modalSalinOpen, setModalSalinOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [tingkat, setTingkat] = useState("");
   const [semester, setSemester] = useState("");
   const [tahunAjaranFilter, setTahunAjaranFilter] = useState("");
-    const [page, setPage] = useState(1);
-    const [perPage, setPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
   const [modalOpen, setModalOpen] = useState(false);
   const [editData, setEditData] = useState(null);
   const [selected, setSelected] = useState(new Set());
@@ -349,14 +372,16 @@ export default function MasterKelasWakasek() {
   const { data: tahunAjaranList } = useQuery({
     queryKey: ["wakasek-tahun-ajaran-dropdown"],
     queryFn: () =>
-      api.get("/operator/master-data/tahun-ajaran").then((r) => r.data.data),
+      api
+        .get("/operator/master-data/kelas/tahun-ajaran")
+        .then((r) => r.data.data),
   });
 
   const hapus = useMutation({
     mutationFn: (id) => api.delete(`/operator/master-data/kelas/${id}`),
     onSuccess: () => {
       toast.success("Data kelas dihapus.");
-      queryClient.invalidateQueries(["master-kelas"]);
+      queryClient.invalidateQueries({ queryKey: ["master-kelas"] });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message ?? "Gagal menghapus."),
@@ -481,6 +506,18 @@ export default function MasterKelasWakasek() {
 
         {/* Right — buttons */}
         <div className="flex flex-wrap items-center gap-4">
+          {canManage && (
+            <button
+              onClick={() => setModalSalinOpen(true)}
+              className="flex items-center gap-2 rounded-full border border-[#7c3aed]/30 bg-white px-6 py-4 text-xs font-black uppercase tracking-[0.15em] text-[#7c3aed] hover:bg-[#f5f3ff] transition-colors"
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                content_copy
+              </span>
+              Salin dari TA Lain
+            </button>
+          )}
+
           {/* Tambah Kelas */}
           <button
             onClick={() => {
@@ -825,6 +862,32 @@ export default function MasterKelasWakasek() {
 
           {/* Filters */}
           <div className="flex flex-wrap lg:flex-nowrap items-center gap-3 w-full lg:w-auto">
+            {/* Tahun Ajaran */}
+            <div className="relative min-w-[180px] flex-1 lg:flex-none">
+              <select
+                value={tahunAjaranFilter}
+                onChange={(e) => {
+                  setTahunAjaranFilter(e.target.value);
+                  setPage(1);
+                }}
+                className={selectCls}
+              >
+                <option value="">Tahun Ajaran: Aktif</option>
+                {(tahunAjaranList ?? []).map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.tahun}
+                    {t.is_active ? " (aktif)" : ""}
+                  </option>
+                ))}
+              </select>
+              <span
+                className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[20px]"
+                style={{ color: "#707975" }}
+              >
+                expand_more
+              </span>
+            </div>
+
             {/* Tingkat */}
             <div className="relative min-w-[160px] flex-1 lg:flex-none">
               <select
@@ -1416,6 +1479,10 @@ export default function MasterKelasWakasek() {
         }}
         editData={editData}
         queryClient={queryClient}
+      />
+      <ModalSalinKelas
+        open={modalSalinOpen}
+        onClose={() => setModalSalinOpen(false)}
       />
     </div>
   );

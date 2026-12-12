@@ -53,7 +53,7 @@ export default function TabRiwayat({ nuptk, guru }) {
     },
     onSuccess: () => {
       toast.success("Diklat disimpan.");
-      queryClient.invalidateQueries(["guru-diklat", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-diklat", nuptk] });
       setModalDiklat(null);
     },
     onError: (e) =>
@@ -65,7 +65,7 @@ export default function TabRiwayat({ nuptk, guru }) {
       api.delete(`/operator/master-data/guru/${nuptk}/diklat/${id}`),
     onSuccess: () => {
       toast.success("Diklat dihapus.");
-      queryClient.invalidateQueries(["guru-diklat", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-diklat", nuptk] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),

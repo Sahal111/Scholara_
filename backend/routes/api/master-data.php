@@ -24,6 +24,8 @@ use App\Http\Controllers\MasterData\NaikKelasController;
 use App\Http\Controllers\MasterData\TahunAjaranController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MasterData\KurikulumSalinController;
+use App\Http\Controllers\MasterData\KelasSalinController;
+use App\Http\Controllers\MasterData\RuangController;
 
 Route::middleware(['auth:sanctum', 'role:operator,kepsek,wakasek,super_admin'])
     ->prefix('operator/master-data')
@@ -242,6 +244,7 @@ Route::middleware(['auth:sanctum', 'role:operator,kepsek,wakasek,super_admin'])
         });
 
         Route::middleware('permission:master_data.kelas.manage')->group(function () {
+            Route::post('/kelas/salin', [KelasSalinController::class, 'salin'])->name('master-data.kelas.salin');
             Route::post('/kelas', [MasterDataKelasController::class, 'store']);
             Route::put('/kelas/{id}', [MasterDataKelasController::class, 'update']);
             Route::delete('/kelas/{id}', [MasterDataKelasController::class, 'destroy']);
@@ -357,6 +360,21 @@ Route::middleware(['auth:sanctum', 'role:operator,kepsek,wakasek,super_admin'])
         Route::middleware('permission:master_data.mapel.view')->group(function () {
             Route::get('/mapel/{ulid}', [MasterDataMapelController::class, 'show'])
                 ->name('master-data.mapel.show');
+        });
+
+        // ── RUANG (master data fisik, dikelola operator) ─────────────────────────
+        // Static routes SEBELUM wildcard {ulid}
+        Route::middleware('permission:master_data.ruang.view')->group(function () {
+            Route::get('/ruang/dropdown', [RuangController::class, 'dropdown'])->name('master-data.ruang.dropdown');
+            Route::get('/ruang/jenis', [RuangController::class, 'jenis'])->name('master-data.ruang.jenis');
+            Route::get('/ruang', [RuangController::class, 'index'])->name('master-data.ruang.index');
+            Route::get('/ruang/{ulid}', [RuangController::class, 'show'])->name('master-data.ruang.show');
+        });
+
+        Route::middleware('permission:master_data.ruang.manage')->group(function () {
+            Route::post('/ruang', [RuangController::class, 'store'])->name('master-data.ruang.store');
+            Route::put('/ruang/{ulid}', [RuangController::class, 'update'])->name('master-data.ruang.update');
+            Route::delete('/ruang/{ulid}', [RuangController::class, 'destroy'])->name('master-data.ruang.destroy');
         });
 
         // ── PROGRAM PENDIDIKAN ────────────────────────────────────────────────────

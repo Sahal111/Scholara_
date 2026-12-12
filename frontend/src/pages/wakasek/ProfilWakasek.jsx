@@ -93,8 +93,8 @@ export default function ProfilWakasek() {
       if (updatedUser) {
         updateUser(updatedUser);
       }
-      queryClient.invalidateQueries(["wakasek-profil"]);
-      queryClient.invalidateQueries(["auth-user"]);
+      queryClient.invalidateQueries({ queryKey: ["wakasek-profil"] });
+      queryClient.invalidateQueries({ queryKey: ["auth-user"] });
       setIsEditing(false);
       setFormData(FORM_DEFAULT);
       setPreviewImage(null);

@@ -141,7 +141,7 @@ class ProgramPendidikanController extends Controller
             );
             if (!in_array($validated['jenis'], $boleh, true)) {
                 return $this->error(
-                    'Jenis program ini tidak tersedia untuk kurikulum yang aktif di sekolah ini.',
+                    'Jenis program ini tidak tersedia. Pastikan kurikulum untuk tahun ajaran aktif sudah disetujui dan diaktifkan, dan kurikulum tersebut mengizinkan jenis program ini.',
                     'JENIS_TIDAK_TERSEDIA',
                     422
                 );

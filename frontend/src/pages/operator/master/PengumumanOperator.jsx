@@ -71,7 +71,7 @@ export default function PengumumanOperator() {
     mutationFn: (data) => api.post("/operator/pengumuman", data),
     onSuccess: () => {
       toast.success("Pengumuman berhasil ditambahkan");
-      queryClient.invalidateQueries(["pengumuman-list"]);
+      queryClient.invalidateQueries({ queryKey: ["pengumuman-list"] });
       closeModal();
     },
     onError: () => toast.error("Gagal menambahkan pengumuman"),
@@ -82,7 +82,7 @@ export default function PengumumanOperator() {
     mutationFn: (data) => api.put(`/operator/pengumuman/${editItem.id}`, data),
     onSuccess: () => {
       toast.success("Pengumuman berhasil diperbarui");
-      queryClient.invalidateQueries(["pengumuman-list"]);
+      queryClient.invalidateQueries({ queryKey: ["pengumuman-list"] });
       closeModal();
     },
     onError: () => toast.error("Gagal memperbarui pengumuman"),
@@ -93,7 +93,7 @@ export default function PengumumanOperator() {
     mutationFn: (id) => api.delete(`/operator/pengumuman/${id}`),
     onSuccess: () => {
       toast.success("Pengumuman berhasil dihapus");
-      queryClient.invalidateQueries(["pengumuman-list"]);
+      queryClient.invalidateQueries({ queryKey: ["pengumuman-list"] });
     },
     onError: () => toast.error("Gagal menghapus pengumuman"),
   });

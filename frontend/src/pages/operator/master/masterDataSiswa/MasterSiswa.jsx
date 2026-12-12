@@ -245,7 +245,7 @@ export default function MasterSiswa() {
     mutationFn: (nisn) => api.delete(`/operator/master-data/siswa/${nisn}`),
     onSuccess: () => {
       toast.success("Data siswa dihapus.");
-      queryClient.invalidateQueries(["master-siswa"]);
+      queryClient.invalidateQueries({ queryKey: ["master-siswa"] });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message ?? "Gagal menghapus."),

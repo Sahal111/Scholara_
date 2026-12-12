@@ -24,7 +24,7 @@ export default function ApprovalOrtu() {
     mutationFn: (id) => api.patch(`/operator/users/${id}/approve-ortu`),
     onSuccess: () => {
       toast.success("Akun orang tua berhasil disetujui.");
-      queryClient.invalidateQueries(["ortu-pending"]);
+      queryClient.invalidateQueries({ queryKey: ["ortu-pending"] });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message ?? "Gagal menyetujui."),
@@ -34,7 +34,7 @@ export default function ApprovalOrtu() {
     mutationFn: (id) => api.delete(`/operator/users/${id}`),
     onSuccess: () => {
       toast.success("Akun orang tua berhasil ditolak dan dihapus.");
-      queryClient.invalidateQueries(["ortu-pending"]);
+      queryClient.invalidateQueries({ queryKey: ["ortu-pending"] });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message ?? "Gagal menolak."),

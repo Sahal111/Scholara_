@@ -65,7 +65,7 @@ export default function TabPendidikan({ nuptk, guru }) {
     },
     onSuccess: () => {
       toast.success("Pendidikan disimpan.");
-      queryClient.invalidateQueries(["guru-pendidikan", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-pendidikan", nuptk] });
       setModalPend(null);
     },
     onError: (e) =>
@@ -76,7 +76,7 @@ export default function TabPendidikan({ nuptk, guru }) {
       api.delete(`/operator/master-data/guru/${nuptk}/pendidikan/${id}`),
     onSuccess: () => {
       toast.success("Pendidikan dihapus.");
-      queryClient.invalidateQueries(["guru-pendidikan", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-pendidikan", nuptk] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),
@@ -98,7 +98,7 @@ export default function TabPendidikan({ nuptk, guru }) {
     },
     onSuccess: () => {
       toast.success("Sertifikasi disimpan.");
-      queryClient.invalidateQueries(["guru-sertifikasi", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-sertifikasi", nuptk] });
       setModalSert(null);
     },
     onError: (e) =>
@@ -109,7 +109,7 @@ export default function TabPendidikan({ nuptk, guru }) {
       api.delete(`/operator/master-data/guru/${nuptk}/sertifikasi/${id}`),
     onSuccess: () => {
       toast.success("Sertifikasi dihapus.");
-      queryClient.invalidateQueries(["guru-sertifikasi", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-sertifikasi", nuptk] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),
@@ -131,7 +131,7 @@ export default function TabPendidikan({ nuptk, guru }) {
     },
     onSuccess: () => {
       toast.success("Inpassing disimpan.");
-      queryClient.invalidateQueries(["guru-inpassing", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-inpassing", nuptk] });
       setModalInp(null);
     },
     onError: (e) =>
@@ -142,7 +142,7 @@ export default function TabPendidikan({ nuptk, guru }) {
       api.delete(`/operator/master-data/guru/${nuptk}/inpassing/${id}`),
     onSuccess: () => {
       toast.success("Inpassing dihapus.");
-      queryClient.invalidateQueries(["guru-inpassing", nuptk]);
+      queryClient.invalidateQueries({ queryKey: ["guru-inpassing", nuptk] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),

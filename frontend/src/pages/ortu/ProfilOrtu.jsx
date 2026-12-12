@@ -102,7 +102,7 @@ export default function ProfilOrtu() {
     },
     onSuccess: (res) => {
       toast.success("Profil berhasil diperbarui!");
-      queryClient.invalidateQueries(["ortu-profil"]);
+      queryClient.invalidateQueries({ queryKey: ["ortu-profil"] });
 
       // Sync data terbaru (termasuk foto) ke AuthContext & localStorage
       // supaya Sidebar ikut update tanpa perlu reload/login ulang.

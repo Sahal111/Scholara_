@@ -55,6 +55,14 @@ class StoreKelasRequest extends FormRequest
             ],
             'kapasitas' => 'required|integer|min:1|max:60',
             'ruangan' => 'nullable|string|max:50',
+            'ruang_ulid' => [
+                'nullable',
+                'string',
+                'size:26',
+                Rule::exists('ruangs', 'ulid')
+                    ->where('school_id', $schoolId)
+                    ->whereNull('deleted_at'),
+            ],
         ];
     }
 

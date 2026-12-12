@@ -136,7 +136,7 @@ export default function PengumumanWakasek() {
     mutationFn: (data) => api.post("/wakasek/pengumuman", data),
     onSuccess: () => {
       toast.success("Pengumuman berhasil dibuat");
-      queryClient.invalidateQueries(["wakasek-pengumuman"]);
+      queryClient.invalidateQueries({ queryKey: ["wakasek-pengumuman"] });
       closeModal();
     },
     onError: (err) => {
@@ -149,7 +149,7 @@ export default function PengumumanWakasek() {
     mutationFn: (data) => api.put(`/wakasek/pengumuman/${editItem.id}`, data),
     onSuccess: () => {
       toast.success("Pengumuman berhasil diperbarui");
-      queryClient.invalidateQueries(["wakasek-pengumuman"]);
+      queryClient.invalidateQueries({ queryKey: ["wakasek-pengumuman"] });
       closeModal();
     },
     onError: (err) => {
@@ -163,7 +163,7 @@ export default function PengumumanWakasek() {
     mutationFn: (id) => api.delete(`/wakasek/pengumuman/${id}`),
     onSuccess: () => {
       toast.success("Pengumuman berhasil dihapus");
-      queryClient.invalidateQueries(["wakasek-pengumuman"]);
+      queryClient.invalidateQueries({ queryKey: ["wakasek-pengumuman"] });
       setConfirmDelete(null);
     },
     onError: () => toast.error("Gagal menghapus pengumuman"),

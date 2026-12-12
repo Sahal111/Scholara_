@@ -45,7 +45,7 @@ export default function ModalImportGuru({ open, onClose, queryClient }) {
         if (["done", "failed", "rolled_back"].includes(d.status)) {
           clearInterval(pollRef.current);
           setStep("done");
-          queryClient.invalidateQueries(["master-guru"]);
+          queryClient.invalidateQueries({ queryKey: ["master-guru"] });
         }
       } catch { clearInterval(pollRef.current); }
     }, 2000);
@@ -88,7 +88,7 @@ export default function ModalImportGuru({ open, onClose, queryClient }) {
         );
         setProgress({ status: "done", ...res.data.data });
         setStep("done");
-        queryClient.invalidateQueries(["master-guru"]);
+        queryClient.invalidateQueries({ queryKey: ["master-guru"] });
         toast.success(res.data.message);
       }
     } catch (err) {
@@ -141,7 +141,7 @@ export default function ModalImportGuru({ open, onClose, queryClient }) {
         await new Promise((r) => setTimeout(r, 300));
         setProgress(res.data.data);
         setStep("done");
-        queryClient.invalidateQueries(["master-guru"]);
+        queryClient.invalidateQueries({ queryKey: ["master-guru"] });
         if ((res.data.data?.jumlah_gagal ?? 0) === 0) {
           toast.success(
             `Import selesai! ${res.data.data?.jumlah_insert ?? 0} baru, ${res.data.data?.jumlah_update ?? 0} update.`,

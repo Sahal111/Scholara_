@@ -67,6 +67,36 @@ export function useKelasDropdown(params = {}) {
   });
 }
 
+/** Pratinjau salin kelas antar tahun ajaran (tidak menulis apa pun). */
+export function usePratinjauSalinKelas() {
+  return useMutation({
+    mutationFn: async (payload) => {
+      const { data } = await api.post(`${BASE}/salin`, { ...payload, dry_run: true });
+      return data;
+    },
+    onError: (err) =>
+      toast.error(err.response?.data?.message ?? "Gagal memuat pratinjau."),
+  });
+}
+
+/** Eksekusi salin kelas. */
+export function useSalinKelas() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload) => {
+      const { data } = await api.post(`${BASE}/salin`, { ...payload, dry_run: false });
+      return data;
+    },
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ["master-kelas"] });
+      qc.invalidateQueries({ queryKey: kelasKeys.all });
+      toast.success(res?.message || "Kelas berhasil disalin.");
+    },
+    onError: (err) =>
+      toast.error(err.response?.data?.message ?? "Gagal menyalin kelas."),
+  });
+}
+
 export function useCreateKelas() {
   const qc = useQueryClient();
   return useMutation({

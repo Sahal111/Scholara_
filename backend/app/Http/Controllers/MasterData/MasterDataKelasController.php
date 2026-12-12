@@ -22,13 +22,18 @@ class MasterDataKelasController extends Controller
     ) {
     }
 
+    private function ruangDariUlid(?string $ulid): ?\App\Models\Ruang
+    {
+        return $ulid ? \App\Models\Ruang::where('ulid', $ulid)->first() : null;
+    }
+
     public function index(Request $request)
     {
         $tahunAjaranAktif = \App\Models\TahunAjaran::where('is_active', true)->value('id');
         $filterTaId = $request->tahun_ajaran_id ?? $tahunAjaranAktif;
         $perPage = min(max((int) ($request->per_page ?? 10), 1), 100);
 
-        $kelas = Kelas::with(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode'])
+        $kelas = Kelas::with(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode', 'ruang:id,ulid,nama,jenis'])
             ->when($filterTaId, fn($q) => $q->where('tahun_ajaran_id', $filterTaId))
             ->when($request->tingkat, fn($q) => $q->where('tingkat', $request->tingkat))
             ->when($request->semester, fn($q) => $q->whereHas('semester', fn($s) => $s->where('nama', $request->semester)))
@@ -48,7 +53,7 @@ class MasterDataKelasController extends Controller
 
     public function show($id)
     {
-        $kelas = Kelas::with(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode'])->findOrFail($id);
+        $kelas = Kelas::with(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode', 'ruang:id,ulid,nama,jenis'])->findOrFail($id);
 
         $siswaAktif = RiwayatKelas::with('siswa')->where('kelas_id', $id)->aktif()->orderBy('no_absen')->get();
         $siswaKeluar = RiwayatKelas::with('siswa')->where('kelas_id', $id)->whereNotNull('tanggal_keluar')->orderByDesc('tanggal_keluar')->get();
@@ -106,6 +111,8 @@ class MasterDataKelasController extends Controller
             }
         }
 
+        $ruang = $this->ruangDariUlid($request->ruang_ulid);
+
         $kelas = Kelas::create([
             'tahun_ajaran_id' => $taId,
             'semester_id' => $semesterId,
@@ -116,7 +123,8 @@ class MasterDataKelasController extends Controller
             'kurikulum_id' => $kurikulumId,
             'wali_kelas_id' => $request->wali_kelas_id,
             'kapasitas' => $request->kapasitas,
-            'ruangan' => $request->ruangan,
+            'ruangan' => $ruang ? mb_substr($ruang->nama, 0, 50) : $request->ruangan,
+            'ruang_id' => $ruang?->id,
             'is_active' => 1,
         ]);
 
@@ -190,6 +198,9 @@ class MasterDataKelasController extends Controller
             }
         }
 
+        $ruangDikirim = $request->has('ruang_ulid');
+        $ruang = $this->ruangDariUlid($request->ruang_ulid);
+
         $kelas->update([
             'tahun_ajaran_id' => $request->tahun_ajaran_id ?? $kelas->tahun_ajaran_id,
             'semester_id' => $request->semester_id ?? $kelas->semester_id,
@@ -201,12 +212,15 @@ class MasterDataKelasController extends Controller
             'kurikulum_id' => $kurikulumId,
             'wali_kelas_id' => $request->has('wali_kelas_id') ? $request->wali_kelas_id : $kelas->wali_kelas_id,
             'kapasitas' => $request->kapasitas ?? $kelas->kapasitas,
-            'ruangan' => $request->ruangan ?? $kelas->ruangan,
+            'ruangan' => $ruangDikirim
+                ? ($ruang ? mb_substr($ruang->nama, 0, 50) : null)
+                : ($request->ruangan ?? $kelas->ruangan),
+            'ruang_id' => $ruangDikirim ? $ruang?->id : $kelas->ruang_id,
             'is_active' => $request->has('is_active') ? $request->is_active : $kelas->is_active,
         ]);
 
         return $this->success(
-            $kelas->fresh(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode']),
+            $kelas->fresh(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode', 'ruang:id,ulid,nama,jenis']),
             'Kelas berhasil diperbarui.'
         );
     }
@@ -255,7 +269,9 @@ class MasterDataKelasController extends Controller
 
     public function tahunAjaranDropdown()
     {
-        $data = TahunAjaran::orderByDesc('is_active')->orderByDesc('id')->get(['id', 'tahun', 'is_active']);
+        $data = TahunAjaran::orderByDesc('is_active')->orderByDesc('id')
+            ->get(['id', 'ulid', 'tahun', 'is_active', 'status'])
+            ->each(fn($ta) => $ta->makeVisible('id'));
         return $this->success($data);
     }
 
