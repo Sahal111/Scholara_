@@ -1665,7 +1665,7 @@ export default function TambahEditGuru() {
       };
 
       const res = isEdit
-        ? await api.put(`/operator/master-data/guru/${nuptk}`, payload)
+        ? await api.put(`/operator/master-data/guru/${guruUlid}`, payload)
         : await api.post("/operator/master-data/guru", payload);
 
       const targetUlid = isEdit ? guruUlid : res.data?.data?.ulid;
@@ -1676,7 +1676,7 @@ export default function TambahEditGuru() {
         try {
           const fd = new FormData();
           fd.append("foto", _foto);
-          await api.post(`/operator/master-data/guru/${targetNuptk}/foto`, fd, {
+          await api.post(`/operator/master-data/guru/${targetUlid}/foto`, fd, {
             headers: { "Content-Type": "multipart/form-data" },
           });
         } catch {

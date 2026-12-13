@@ -15,12 +15,12 @@ import {
 const inputCls =
   "w-full px-4 py-2.5 rounded-xl border border-border-light bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm";
 
-export default function TabPendidikan({ nuptk, guru }) {
+export default function TabPendidikan({ guruUlid, guru }) {
   const { hasPermission } = useAuth();
   const canCreate = hasPermission("master_data.guru.create");
   const canUpdate = hasPermission("master_data.guru.update");
   const canDelete = hasPermission("master_data.guru.delete");
-  const downloadFile = useFileDownload(nuptk);
+  const downloadFile = useFileDownload(guruUlid);
   const queryClient = useQueryClient();
 
   const [modalPend, setModalPend] = useState(null);
@@ -28,24 +28,24 @@ export default function TabPendidikan({ nuptk, guru }) {
   const [modalInp, setModalInp] = useState(null);
 
   const { data: pendidikans = [] } = useQuery({
-    queryKey: ["guru-pendidikan", nuptk],
+    queryKey: ["guru-pendidikan", guruUlid],
     queryFn: () =>
       api
-        .get(`/operator/master-data/guru/${nuptk}/pendidikan`)
+        .get(`/operator/master-data/guru/${guruUlid}/pendidikan`)
         .then((r) => r.data.data),
   });
   const { data: sertifikasis = [] } = useQuery({
-    queryKey: ["guru-sertifikasi", nuptk],
+    queryKey: ["guru-sertifikasi", guruUlid],
     queryFn: () =>
       api
-        .get(`/operator/master-data/guru/${nuptk}/sertifikasi`)
+        .get(`/operator/master-data/guru/${guruUlid}/sertifikasi`)
         .then((r) => r.data.data),
   });
   const { data: inpassings = [] } = useQuery({
-    queryKey: ["guru-inpassing", nuptk],
+    queryKey: ["guru-inpassing", guruUlid],
     queryFn: () =>
       api
-        .get(`/operator/master-data/guru/${nuptk}/inpassing`)
+        .get(`/operator/master-data/guru/${guruUlid}/inpassing`)
         .then((r) => r.data.data),
   });
 
@@ -55,17 +55,17 @@ export default function TabPendidikan({ nuptk, guru }) {
       Object.entries(data).forEach(([k, v]) => v != null && fd.append(k, v));
       return id
         ? api.post(
-            `/operator/master-data/guru/${nuptk}/pendidikan/${id}?_method=PUT`,
+            `/operator/master-data/guru/${guruUlid}/pendidikan/${id}?_method=PUT`,
             fd,
             { headers: { "Content-Type": "multipart/form-data" } },
           )
-        : api.post(`/operator/master-data/guru/${nuptk}/pendidikan`, fd, {
+        : api.post(`/operator/master-data/guru/${guruUlid}/pendidikan`, fd, {
             headers: { "Content-Type": "multipart/form-data" },
           });
     },
     onSuccess: () => {
       toast.success("Pendidikan disimpan.");
-      queryClient.invalidateQueries({ queryKey: ["guru-pendidikan", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-pendidikan", guruUlid] });
       setModalPend(null);
     },
     onError: (e) =>
@@ -73,10 +73,10 @@ export default function TabPendidikan({ nuptk, guru }) {
   });
   const deletePendidikan = useMutation({
     mutationFn: (id) =>
-      api.delete(`/operator/master-data/guru/${nuptk}/pendidikan/${id}`),
+      api.delete(`/operator/master-data/guru/${guruUlid}/pendidikan/${id}`),
     onSuccess: () => {
       toast.success("Pendidikan dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guru-pendidikan", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-pendidikan", guruUlid] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),
@@ -88,17 +88,17 @@ export default function TabPendidikan({ nuptk, guru }) {
       Object.entries(data).forEach(([k, v]) => v != null && fd.append(k, v));
       return id
         ? api.post(
-            `/operator/master-data/guru/${nuptk}/sertifikasi/${id}?_method=PUT`,
+            `/operator/master-data/guru/${guruUlid}/sertifikasi/${id}?_method=PUT`,
             fd,
             { headers: { "Content-Type": "multipart/form-data" } },
           )
-        : api.post(`/operator/master-data/guru/${nuptk}/sertifikasi`, fd, {
+        : api.post(`/operator/master-data/guru/${guruUlid}/sertifikasi`, fd, {
             headers: { "Content-Type": "multipart/form-data" },
           });
     },
     onSuccess: () => {
       toast.success("Sertifikasi disimpan.");
-      queryClient.invalidateQueries({ queryKey: ["guru-sertifikasi", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-sertifikasi", guruUlid] });
       setModalSert(null);
     },
     onError: (e) =>
@@ -106,10 +106,10 @@ export default function TabPendidikan({ nuptk, guru }) {
   });
   const deleteSertifikasi = useMutation({
     mutationFn: (id) =>
-      api.delete(`/operator/master-data/guru/${nuptk}/sertifikasi/${id}`),
+      api.delete(`/operator/master-data/guru/${guruUlid}/sertifikasi/${id}`),
     onSuccess: () => {
       toast.success("Sertifikasi dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guru-sertifikasi", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-sertifikasi", guruUlid] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),
@@ -121,17 +121,17 @@ export default function TabPendidikan({ nuptk, guru }) {
       Object.entries(data).forEach(([k, v]) => v != null && fd.append(k, v));
       return id
         ? api.post(
-            `/operator/master-data/guru/${nuptk}/inpassing/${id}?_method=PUT`,
+            `/operator/master-data/guru/${guruUlid}/inpassing/${id}?_method=PUT`,
             fd,
             { headers: { "Content-Type": "multipart/form-data" } },
           )
-        : api.post(`/operator/master-data/guru/${nuptk}/inpassing`, fd, {
+        : api.post(`/operator/master-data/guru/${guruUlid}/inpassing`, fd, {
             headers: { "Content-Type": "multipart/form-data" },
           });
     },
     onSuccess: () => {
       toast.success("Inpassing disimpan.");
-      queryClient.invalidateQueries({ queryKey: ["guru-inpassing", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-inpassing", guruUlid] });
       setModalInp(null);
     },
     onError: (e) =>
@@ -139,10 +139,10 @@ export default function TabPendidikan({ nuptk, guru }) {
   });
   const deleteInpassing = useMutation({
     mutationFn: (id) =>
-      api.delete(`/operator/master-data/guru/${nuptk}/inpassing/${id}`),
+      api.delete(`/operator/master-data/guru/${guruUlid}/inpassing/${id}`),
     onSuccess: () => {
       toast.success("Inpassing dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guru-inpassing", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-inpassing", guruUlid] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),

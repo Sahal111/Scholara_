@@ -18,20 +18,20 @@ const inputCls =
 /**
  * TabRiwayat — Tab 6: Riwayat Kepegawaian, Diklat, Mutasi & Pangkat
  */
-export default function TabRiwayat({ nuptk, guru }) {
+export default function TabRiwayat({ guruUlid, guru }) {
   const { hasPermission } = useAuth();
   const canCreate = hasPermission("master_data.guru.create");
   const canUpdate = hasPermission("master_data.guru.update");
   const canDelete = hasPermission("master_data.guru.delete");
-  const downloadFile = useFileDownload(nuptk);
+  const downloadFile = useFileDownload(guruUlid);
   const queryClient = useQueryClient();
   const [modalDiklat, setModalDiklat] = useState(null);
 
   const { data: diklats = [] } = useQuery({
-    queryKey: ["guru-diklat", nuptk],
+    queryKey: ["guru-diklat", guruUlid],
     queryFn: () =>
       api
-        .get(`/operator/master-data/guru/${nuptk}/diklat`)
+        .get(`/operator/master-data/guru/${guruUlid}/diklat`)
         .then((r) => r.data.data),
   });
 
@@ -43,17 +43,17 @@ export default function TabRiwayat({ nuptk, guru }) {
       );
       return id
         ? api.post(
-            `/operator/master-data/guru/${nuptk}/diklat/${id}?_method=PUT`,
+            `/operator/master-data/guru/${guruUlid}/diklat/${id}?_method=PUT`,
             fd,
             { headers: { "Content-Type": "multipart/form-data" } },
           )
-        : api.post(`/operator/master-data/guru/${nuptk}/diklat`, fd, {
+        : api.post(`/operator/master-data/guru/${guruUlid}/diklat`, fd, {
             headers: { "Content-Type": "multipart/form-data" },
           });
     },
     onSuccess: () => {
       toast.success("Diklat disimpan.");
-      queryClient.invalidateQueries({ queryKey: ["guru-diklat", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-diklat", guruUlid] });
       setModalDiklat(null);
     },
     onError: (e) =>
@@ -62,10 +62,10 @@ export default function TabRiwayat({ nuptk, guru }) {
 
   const deleteDiklat = useMutation({
     mutationFn: (id) =>
-      api.delete(`/operator/master-data/guru/${nuptk}/diklat/${id}`),
+      api.delete(`/operator/master-data/guru/${guruUlid}/diklat/${id}`),
     onSuccess: () => {
       toast.success("Diklat dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guru-diklat", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-diklat", guruUlid] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),

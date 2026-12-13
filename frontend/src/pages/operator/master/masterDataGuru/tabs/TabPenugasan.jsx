@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 /**
  * TabPenugasan — Tab 2: Penugasan Mengajar & Kompetensi Guru
  */
-export default function TabPenugasan({ guru, nuptk }) {
+export default function TabPenugasan({ guru, guruUlid }) {
   const { hasPermission } = useAuth();
   const canCreate = hasPermission("master_data.guru.create");
   const canUpdate = hasPermission("master_data.guru.update");
@@ -37,17 +37,17 @@ export default function TabPenugasan({ guru, nuptk }) {
 
   // ── Queries ──
   const { data: penugasanList = [], isLoading: loadingPenugasan } = useQuery({
-    queryKey: ["guru-penugasan", nuptk],
+    queryKey: ["guru-penugasan", guruUlid],
     queryFn: () =>
       api
-        .get(`/operator/master-data/guru/${nuptk}/penugasan`)
+        .get(`/operator/master-data/guru/${guruUlid}/penugasan`)
         .then((r) => r.data.data),
   });
   const { data: kompetensiList = [], isLoading: loadingKomp } = useQuery({
-    queryKey: ["guru-kompetensi", nuptk],
+    queryKey: ["guru-kompetensi", guruUlid],
     queryFn: () =>
       api
-        .get(`/operator/master-data/guru/${nuptk}/kompetensi`)
+        .get(`/operator/master-data/guru/${guruUlid}/kompetensi`)
         .then((r) => r.data.data),
   });
   // Mapel mengikuti kelas yang dipilih (struktur kurikulum aktif; fallback katalog)
@@ -81,10 +81,10 @@ export default function TabPenugasan({ guru, nuptk }) {
   // ── Mutations ──
   const addPenugasan = useMutation({
     mutationFn: (data) =>
-      api.post(`/operator/master-data/guru/${nuptk}/penugasan`, data),
+      api.post(`/operator/master-data/guru/${guruUlid}/penugasan`, data),
     onSuccess: () => {
       toast.success("Penugasan ditambahkan.");
-      queryClient.invalidateQueries({ queryKey: ["guru-penugasan", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-penugasan", guruUlid] });
       setShowModalPenugasan(false);
       setFormPenugasan({
         mapel_id: "",
@@ -99,10 +99,10 @@ export default function TabPenugasan({ guru, nuptk }) {
   });
   const deletePenugasan = useMutation({
     mutationFn: (id) =>
-      api.delete(`/operator/master-data/guru/${nuptk}/penugasan/${id}`),
+      api.delete(`/operator/master-data/guru/${guruUlid}/penugasan/${id}`),
     onSuccess: () => {
       toast.success("Penugasan dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guru-penugasan", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-penugasan", guruUlid] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),
@@ -110,13 +110,13 @@ export default function TabPenugasan({ guru, nuptk }) {
   const saveKomp = useMutation({
     mutationFn: ({ data, id }) =>
       id
-        ? api.put(`/operator/master-data/guru/${nuptk}/kompetensi/${id}`, data)
-        : api.post(`/operator/master-data/guru/${nuptk}/kompetensi`, data),
+        ? api.put(`/operator/master-data/guru/${guruUlid}/kompetensi/${id}`, data)
+        : api.post(`/operator/master-data/guru/${guruUlid}/kompetensi`, data),
     onSuccess: () => {
       toast.success(
         editKomp ? "Kompetensi diperbarui." : "Kompetensi ditambahkan.",
       );
-      queryClient.invalidateQueries({ queryKey: ["guru-kompetensi", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-kompetensi", guruUlid] });
       setShowModalKomp(false);
       setEditKomp(null);
       setFormKomp({
@@ -131,10 +131,10 @@ export default function TabPenugasan({ guru, nuptk }) {
   });
   const deleteKomp = useMutation({
     mutationFn: (id) =>
-      api.delete(`/operator/master-data/guru/${nuptk}/kompetensi/${id}`),
+      api.delete(`/operator/master-data/guru/${guruUlid}/kompetensi/${id}`),
     onSuccess: () => {
       toast.success("Kompetensi dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guru-kompetensi", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-kompetensi", guruUlid] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),

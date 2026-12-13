@@ -6,13 +6,13 @@ import toast from "react-hot-toast";
 import { BASE_URL, useFileDownload, fmtDate } from "./helpers";
 
 /* ── Modal Riwayat Versi Dokumen ── */
-function ModalVersions({ dokumen, nuptk, onOpen, onClose }) {
+function ModalVersions({ dokumen, guruUlid, onOpen, onClose }) {
   const { data: versions = [], isLoading } = useQuery({
     queryKey: ["guru-dokumen-versions", dokumen.id],
     queryFn: () =>
       api
         .get(
-          `/operator/master-data/guru/${nuptk}/dokumen/${dokumen.id}/versions`,
+          `/operator/master-data/guru/${guruUlid}/dokumen/${dokumen.id}/versions`,
         )
         .then((r) => r.data.data),
   });
@@ -88,12 +88,12 @@ function ModalVersions({ dokumen, nuptk, onOpen, onClose }) {
 }
 
 /* ── Modal Audit Log Dokumen ── */
-function ModalAuditLog({ dokumen, nuptk, onClose }) {
+function ModalAuditLog({ dokumen, guruUlid, onClose }) {
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["guru-dokumen-logs", dokumen.id],
     queryFn: () =>
       api
-        .get(`/operator/master-data/guru/${nuptk}/dokumen/${dokumen.id}/logs`)
+        .get(`/operator/master-data/guru/${guruUlid}/dokumen/${dokumen.id}/logs`)
         .then((r) => r.data.data),
   });
 
@@ -200,7 +200,7 @@ function Field({ label, error, children }) {
   );
 }
 
-function ModalUploadDokumen({ nuptk, checklist, onClose, onSuccess }) {
+function ModalUploadDokumen({ guruUlid, checklist, onClose, onSuccess }) {
   const [form, setForm] = useState({
     kategori: "",
     jenis_dokumen: "",
@@ -231,7 +231,7 @@ function ModalUploadDokumen({ nuptk, checklist, onClose, onSuccess }) {
       // Nama default: label jenis dokumen (bukan kode teknisnya)
       if (!form.nama_dokumen && jenisLabel) fd.set("nama_dokumen", jenisLabel);
       fd.append("file", file);
-      return api.post(`/operator/master-data/guru/${nuptk}/dokumen`, fd, {
+      return api.post(`/operator/master-data/guru/${guruUlid}/dokumen`, fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
     },
@@ -456,7 +456,7 @@ const STATUS_DOKUMEN = {
 /**
  * TabDokumen — Tab 5: Manajemen Dokumen Guru
  */
-export default function TabDokumen({ nuptk, guru }) {
+export default function TabDokumen({ guruUlid, guru }) {
   const { hasPermission } = useAuth();
   const canCreate = hasPermission("master_data.guru.create");
   const canUpdate = hasPermission("master_data.guru.update");
@@ -468,7 +468,7 @@ export default function TabDokumen({ nuptk, guru }) {
     const w = window.open("", "_blank"); // dibuka dulu agar tidak diblok popup blocker
     try {
       const res = await api.get(
-        `/operator/master-data/guru/${nuptk}/dokumen/${suffix}`,
+        `/operator/master-data/guru/${guruUlid}/dokumen/${suffix}`,
         { params: { inline: 1 }, responseType: "blob" },
       );
       const url = URL.createObjectURL(res.data);
@@ -492,31 +492,31 @@ export default function TabDokumen({ nuptk, guru }) {
 
   const approveDokumen = useMutation({
     mutationFn: (id) =>
-      api.patch(`/operator/master-data/guru/${nuptk}/dokumen/${id}/approve`),
+      api.patch(`/operator/master-data/guru/${guruUlid}/dokumen/${id}/approve`),
     onSuccess: () => {
       toast.success("Dokumen disetujui.");
-      queryClient.invalidateQueries({ queryKey: ["guru-dokumen", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-dokumen", guruUlid] });
     },
     onError: (e) => toast.error(e.response?.data?.message ?? "Gagal approve."),
   });
 
   const rejectDokumen = useMutation({
     mutationFn: ({ id, alasan }) =>
-      api.patch(`/operator/master-data/guru/${nuptk}/dokumen/${id}/reject`, {
+      api.patch(`/operator/master-data/guru/${guruUlid}/dokumen/${id}/reject`, {
         alasan,
       }),
     onSuccess: () => {
       toast.success("Dokumen ditolak.");
-      queryClient.invalidateQueries({ queryKey: ["guru-dokumen", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-dokumen", guruUlid] });
       setModalReject(null);
     },
     onError: (e) => toast.error(e.response?.data?.message ?? "Gagal reject."),
   });
   const { data: dokumenResponse, isLoading } = useQuery({
-    queryKey: ["guru-dokumen", nuptk],
+    queryKey: ["guru-dokumen", guruUlid],
     queryFn: () =>
       api
-        .get(`/operator/master-data/guru/${nuptk}/dokumen`)
+        .get(`/operator/master-data/guru/${guruUlid}/dokumen`)
         .then((r) => r.data.data),
   });
 
@@ -532,10 +532,10 @@ export default function TabDokumen({ nuptk, guru }) {
   const checklist = dokumenResponse?.checklist ?? [];
   const deleteDokumen = useMutation({
     mutationFn: (id) =>
-      api.delete(`/operator/master-data/guru/${nuptk}/dokumen/${id}`),
+      api.delete(`/operator/master-data/guru/${guruUlid}/dokumen/${id}`),
     onSuccess: () => {
       toast.success("Dokumen dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guru-dokumen", nuptk] });
+      queryClient.invalidateQueries({ queryKey: ["guru-dokumen", guruUlid] });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),
@@ -703,12 +703,12 @@ export default function TabDokumen({ nuptk, guru }) {
 
       {modalUpload && (
         <ModalUploadDokumen
-          nuptk={nuptk}
+          guruUlid={guruUlid}
           checklist={checklist}
           onClose={() => setModalUpload(false)}
           onSuccess={() => {
             queryClient.invalidateQueries({
-              queryKey: ["guru-dokumen", nuptk],
+              queryKey: ["guru-dokumen", guruUlid],
             });
             setModalUpload(false);
           }}
@@ -727,7 +727,7 @@ export default function TabDokumen({ nuptk, guru }) {
       {modalVersions && (
         <ModalVersions
           dokumen={modalVersions}
-          nuptk={nuptk}
+          guruUlid={guruUlid}
           onOpen={(v) =>
             bukaFile(`${modalVersions.id}/versions/${v.id}/download`)
           }
@@ -737,7 +737,7 @@ export default function TabDokumen({ nuptk, guru }) {
       {modalLogs && (
         <ModalAuditLog
           dokumen={modalLogs}
-          nuptk={nuptk}
+          guruUlid={guruUlid}
           onClose={() => setModalLogs(null)}
         />
       )}

@@ -587,7 +587,7 @@ export default function MasterGuru() {
                           <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
                               onClick={() =>
-                                navigate(`/operator/master/guru/${g.nuptk}`)
+                                navigate(`/operator/master/guru/${g.ulid}`)
                               }
                               title="Lihat Detail"
                               className="p-1.5 text-on-surface-variant hover:text-success rounded-lg hover:bg-success/10 transition-colors"
@@ -599,7 +599,7 @@ export default function MasterGuru() {
                             <button
                               onClick={() =>
                                 navigate(
-                                  `/operator/master/guru/edit/${g.nuptk}`,
+                                  `/operator/master/guru/edit/${g.ulid}`,
                                 )
                               }
                               title="Edit"
@@ -617,7 +617,7 @@ export default function MasterGuru() {
                                       `Hapus data guru ${g.nama_lengkap}?`,
                                     )
                                   )
-                                    hapus.mutate(g.nuptk);
+                                    hapus.mutate(g.ulid);
                                 }}
                                 title="Hapus"
                                 className="p-1.5 text-on-surface-variant hover:text-error rounded-lg hover:bg-error-container/20 transition-colors"

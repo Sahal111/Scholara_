@@ -8,7 +8,8 @@ import { InfoRow, SectionTitle, fmtDate } from "./helpers";
  */
 export default function TabAkunLogin({
   akunGuru,
-  nuptk,
+  guruUlid,
+  guruNuptk,
   navigate,
   toggleActive,
   resetPassword,
@@ -32,7 +33,9 @@ export default function TabAkunLogin({
           />
           <button
             onClick={() =>
-              navigate("/operator", { state: { openModal: true, nuptk } })
+              navigate("/operator", {
+                state: { openModal: true, guruUlid, nuptk: guruNuptk },
+              })
             }
             className="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold flex items-center gap-2 hover:bg-primary/90 transition-colors"
           >
@@ -159,7 +162,7 @@ export default function TabAkunLogin({
               Reset Password
             </button>
             <button
-              onClick={() => navigate(`/operator/master/guru/edit/${nuptk}`)}
+              onClick={() => navigate(`/operator/master/guru/edit/${guruUlid}`)}
               className="px-4 py-2 bg-surface border border-outline-variant text-text-primary rounded-lg text-sm font-semibold flex items-center gap-2 hover:bg-surface-container-low transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">
@@ -168,7 +171,7 @@ export default function TabAkunLogin({
               Edit Username
             </button>
             <button
-              onClick={() => navigate(`/operator/master/guru/edit/${nuptk}`)}
+              onClick={() => navigate(`/operator/master/guru/edit/${guruUlid}`)}
               className="px-4 py-2 bg-surface border border-outline-variant text-text-primary rounded-lg text-sm font-semibold flex items-center gap-2 hover:bg-surface-container-low transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">

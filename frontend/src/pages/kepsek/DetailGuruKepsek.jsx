@@ -75,7 +75,7 @@ export default function DetailGuruKepsek() {
         ))}
       </div>
 
-      {tab === "dokumen" && <TabDokumen nuptk={nuptk} guru={guru} />}
+      {tab === "dokumen" && <TabDokumen guruUlid={ulid} guru={guru} />}
 
       {tab === "profil" && (
         <div className="grid grid-cols-3 gap-6">

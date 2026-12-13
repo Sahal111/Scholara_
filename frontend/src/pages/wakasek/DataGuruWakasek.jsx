@@ -122,7 +122,7 @@ export default function DataGuruWakasek() {
             ) : (
               gurus.map((g) => (
                 <tr
-                  key={g.nuptk}
+                  key={g.ulid}
                   className="hover:bg-gray-50 transition-colors cursor-pointer"
                   onClick={() => navigate(`/wakasek/guru/${g.ulid}`)}
                 >

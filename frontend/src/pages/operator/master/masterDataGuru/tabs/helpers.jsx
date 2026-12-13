@@ -4,11 +4,11 @@ import toast from "react-hot-toast";
 export const BASE_URL = import.meta.env.VITE_API_URL?.replace("/api", "") ?? "http://127.0.0.1:8001";
 
 // Universal file downloader — pakai di semua tab
-export function useFileDownload(nuptk) {
+export function useFileDownload(guruUlid) {
   const download = async (filePath, namaFile = "dokumen") => {
     try {
       const res = await api.get(
-        `/operator/master-data/guru/${nuptk}/file-download`,
+        `/operator/master-data/guru/${guruUlid}/file-download`,
         {
           params: { path: filePath, nama: namaFile },
           responseType: "blob",
