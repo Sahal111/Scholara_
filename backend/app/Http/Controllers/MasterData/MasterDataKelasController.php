@@ -33,7 +33,7 @@ class MasterDataKelasController extends Controller
         $filterTaId = $request->tahun_ajaran_id ?? $tahunAjaranAktif;
         $perPage = min(max((int) ($request->per_page ?? 10), 1), 100);
 
-        $kelas = Kelas::with(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode', 'ruang:id,ulid,nama,jenis'])
+        $kelas = Kelas::with(['wali:id,ulid,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode', 'ruang:id,ulid,nama,jenis'])
             ->when($filterTaId, fn($q) => $q->where('tahun_ajaran_id', $filterTaId))
             ->when($request->tingkat, fn($q) => $q->where('tingkat', $request->tingkat))
             ->when($request->semester, fn($q) => $q->whereHas('semester', fn($s) => $s->where('nama', $request->semester)))
@@ -53,7 +53,7 @@ class MasterDataKelasController extends Controller
 
     public function show($id)
     {
-        $kelas = Kelas::with(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode', 'ruang:id,ulid,nama,jenis'])->findOrFail($id);
+        $kelas = Kelas::with(['wali:id,ulid,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode', 'ruang:id,ulid,nama,jenis'])->findOrFail($id);
 
         $siswaAktif = RiwayatKelas::with('siswa')->where('kelas_id', $id)->aktif()->orderBy('no_absen')->get();
         $siswaKeluar = RiwayatKelas::with('siswa')->where('kelas_id', $id)->whereNotNull('tanggal_keluar')->orderByDesc('tanggal_keluar')->get();
@@ -220,7 +220,7 @@ class MasterDataKelasController extends Controller
         ]);
 
         return $this->success(
-            $kelas->fresh(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode', 'ruang:id,ulid,nama,jenis']),
+            $kelas->fresh(['wali:id,ulid,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'programPendidikan:id,ulid,nama,kode', 'kurikulumRef:id,ulid,nama,kode', 'ruang:id,ulid,nama,jenis']),
             'Kelas berhasil diperbarui.'
         );
     }
@@ -277,7 +277,7 @@ class MasterDataKelasController extends Controller
 
     public function riwayatAkademik($id)
     {
-        $kelas = Kelas::with(['wali:id,nama,nuptk,foto', 'tahunAjaran:id,tahun,is_active', 'semester:id,nama'])->findOrFail($id);
+        $kelas = Kelas::with(['wali:id,ulid,nama,nuptk,foto', 'tahunAjaran:id,tahun,is_active', 'semester:id,nama'])->findOrFail($id);
 
         $tahunAjaranIds = RiwayatKelas::where('kelas_id', $id)->whereNotNull('tahun_ajaran_id')->distinct()->pluck('tahun_ajaran_id');
         if ($kelas->tahun_ajaran_id && !$tahunAjaranIds->contains($kelas->tahun_ajaran_id)) {
@@ -287,7 +287,7 @@ class MasterDataKelasController extends Controller
         $tahunAjarans = \App\Models\TahunAjaran::with('semesters')->whereIn('id', $tahunAjaranIds)->orderByDesc('id')->get();
 
         $riwayat = $tahunAjarans->map(function ($ta) use ($id, $kelas) {
-            $wali = \App\Models\UserWaliKelas::with('guru:id,nama,nuptk,foto')->where('kelas_id', $id)->where('tahun_ajaran_id', $ta->id)->first();
+            $wali = \App\Models\UserWaliKelas::with('guru:id,ulid,nama,nuptk,foto')->where('kelas_id', $id)->where('tahun_ajaran_id', $ta->id)->first();
             $waliNama = $wali?->guru?->nama ?? ($ta->is_active ? $kelas->wali?->nama : null);
             $jumlahSiswa = RiwayatKelas::where('kelas_id', $id)->where('tahun_ajaran_id', $ta->id)->whereNull('tanggal_keluar')->whereNotIn('jenis_perubahan', ['mutasi_keluar', 'lulus', 'nonaktif', 'meninggal'])->count();
 
@@ -301,7 +301,7 @@ class MasterDataKelasController extends Controller
             ];
         });
 
-        $riwayatWali = \App\Models\UserWaliKelas::with(['guru:id,nama,nuptk,foto', 'tahunAjaran:id,tahun,is_active'])->where('kelas_id', $id)->orderByDesc('tahun_ajaran_id')->get()->map(function ($w) {
+        $riwayatWali = \App\Models\UserWaliKelas::with(['guru:id,ulid,nama,nuptk,foto', 'tahunAjaran:id,tahun,is_active'])->where('kelas_id', $id)->orderByDesc('tahun_ajaran_id')->get()->map(function ($w) {
             return ['guru_nama' => $w->guru?->nama, 'guru_foto' => $w->guru?->foto, 'tahun_ajaran' => $w->tahunAjaran?->tahun, 'is_active' => (bool) $w->tahunAjaran?->is_active];
         });
 
@@ -319,8 +319,8 @@ class MasterDataKelasController extends Controller
 
     public function showPeriode($kelasId, $tahunAjaranId)
     {
-        $kelas = Kelas::with(['wali:id,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'kurikulumRef:id,ulid,nama,kode'])->findOrFail($kelasId);
-        $waliPeriode = \App\Models\UserWaliKelas::with('guru:id,nama,nuptk,foto')->where('kelas_id', $kelasId)->where('tahun_ajaran_id', $tahunAjaranId)->first();
+        $kelas = Kelas::with(['wali:id,ulid,nama,nuptk', 'tahunAjaran:id,tahun', 'semester:id,nama', 'kurikulumRef:id,ulid,nama,kode'])->findOrFail($kelasId);
+        $waliPeriode = \App\Models\UserWaliKelas::with('guru:id,ulid,nama,nuptk,foto')->where('kelas_id', $kelasId)->where('tahun_ajaran_id', $tahunAjaranId)->first();
         $tahunAjaran = \App\Models\TahunAjaran::with('semesters')->findOrFail($tahunAjaranId);
         $siswaList = RiwayatKelas::with(['siswa:id,nama_lengkap,nisn,jenis_kelamin,foto', 'semester:id,nama'])->where('kelas_id', $kelasId)->where('tahun_ajaran_id', $tahunAjaranId)->orderBy('no_absen')->get();
 

@@ -47,6 +47,7 @@ class GuruExportImportTest extends TestCase
         $schoolId = app()->bound('current_school_id') ? app('current_school_id') : null;
 
         $id = DB::table('gurus')->insertGetId(array_merge([
+            'ulid' => (string) \Illuminate\Support\Str::ulid(),
             'school_id' => $schoolId,
             'nuptk' => '1000000000000' . rand(100, 999),
             'nama' => 'Guru Test',

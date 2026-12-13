@@ -14,9 +14,9 @@ class GuruKeluargaController extends Controller
     // SECTION: KELUARGA & ANAK
     // ────────────────────────────────────────
 
-    public function getKeluarga($nuptk)
+    public function getKeluarga($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         return $this->success([
             'keluarga' => $guru->keluarga,
@@ -24,9 +24,9 @@ class GuruKeluargaController extends Controller
         ]);
     }
 
-    public function updateKeluarga(UpdateKeluargaRequest $request, $nuptk)
+    public function updateKeluarga(UpdateKeluargaRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         DB::transaction(function () use ($request, $guru) {
             $guru->keluarga()->updateOrCreate(
@@ -61,16 +61,16 @@ class GuruKeluargaController extends Controller
     // SECTION: KONTAK DARURAT
     // ────────────────────────────────────────
 
-    public function getKontakDarurat($nuptk)
+    public function getKontakDarurat($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         return $this->success($guru->kontakDarurat);
     }
 
-    public function storeKontakDarurat(StoreKontakDaruratRequest $request, $nuptk)
+    public function storeKontakDarurat(StoreKontakDaruratRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         if ($request->is_primary) {
             $guru->kontakDarurat()->update(['is_primary' => 0]);
@@ -81,9 +81,9 @@ class GuruKeluargaController extends Controller
         return $this->created($data, 'Kontak darurat ditambahkan.');
     }
 
-    public function updateKontakDarurat(StoreKontakDaruratRequest $request, $nuptk, $id)
+    public function updateKontakDarurat(StoreKontakDaruratRequest $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $kontak = $guru->kontakDarurat()->findOrFail($id);
 
         if ($request->is_primary) {
@@ -95,9 +95,9 @@ class GuruKeluargaController extends Controller
         return $this->success($kontak, 'Kontak darurat diperbarui.');
     }
 
-    public function destroyKontakDarurat($nuptk, $id)
+    public function destroyKontakDarurat($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $guru->kontakDarurat()->findOrFail($id)->delete();
 
         return $this->success(message: 'Kontak darurat dihapus.');

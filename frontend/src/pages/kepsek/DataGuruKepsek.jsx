@@ -124,7 +124,7 @@ export default function DataGuruKepsek() {
                 <tr
                   key={g.nuptk}
                   className="hover:bg-gray-50 transition-colors cursor-pointer"
-                  onClick={() => navigate(`/kepsek/guru/${g.nuptk}`)}
+                  onClick={() => navigate(`/kepsek/guru/${g.ulid}`)}
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
@@ -176,7 +176,7 @@ export default function DataGuruKepsek() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          navigate(`/kepsek/guru/${g.nuptk}`);
+                          navigate(`/kepsek/guru/${g.ulid}`);
                         }}
                         className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
                         title="Detail"

@@ -17,10 +17,10 @@ class UpdateGuruRequest extends FormRequest
 
     public function rules(): array
     {
-        $guruId = $this->route('guru')?->id
-            ?? $this->route('id')
-            ?? Guru::where('nuptk', $this->route('nuptk'))->value('id')
-            ?? $this->input('id');
+        $guruUlid = $this->route('guruUlid');
+        $guruId = $guruUlid
+            ? \App\Models\Guru::withTrashed()->where('ulid', $guruUlid)->value('id')
+            : ($this->route('id') ?? $this->input('id'));
         $schoolId = (app()->bound('current_school_id') ? app('current_school_id') : null) ?? $this->input('school_id');
 
         return [

@@ -108,7 +108,7 @@ export default function ModalPerhatianData({
             <div className="space-y-2 mt-2">
               {data.map((guru) => (
                 <div
-                  key={guru.nuptk}
+                  key={guru.ulid}
                   className="flex items-center justify-between p-3 rounded-xl border border-border-light bg-surface-container-lowest hover:bg-surface-container-low transition-colors"
                 >
                   <div className="flex items-center gap-3">
@@ -127,7 +127,7 @@ export default function ModalPerhatianData({
                   <button
                     onClick={() => {
                       onClose();
-                      navigate(`/operator/master/guru/edit/${guru.nuptk}`);
+                      navigate(`/operator/master/guru/edit/${guru.ulid}`);
                     }}
                     className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition-colors shrink-0"
                   >

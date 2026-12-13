@@ -399,7 +399,7 @@ export default function App() {
           <Route path="dashboard" element={<DashboardOperator />} />
           <Route path="master/guru" element={<MasterGuru />} />
           <Route path="master/guru/tambah" element={<TambahEditGuru />} />
-          <Route path="master/guru/edit/:nuptk" element={<TambahEditGuru />} />
+          <Route path="master/guru/edit/:ulid" element={<TambahEditGuru />} />
           <Route path="master/siswa" element={<MasterSiswa />} />
           <Route path="master/siswa/tambah" element={<TambahEditSiswa />} />
           <Route path="master/siswa/edit/:nisn" element={<TambahEditSiswa />} />
@@ -411,7 +411,7 @@ export default function App() {
             element={<TahunAjaranSemesterOperator />}
           />
           <Route path="ortu-pending" element={<ApprovalOrtu />} />
-          <Route path="master/guru/:nuptk" element={<DetailGuru />} />
+          <Route path="master/guru/:ulid" element={<DetailGuru />} />
           <Route path="master/siswa/:nisn" element={<DetailSiswa />} />
           <Route path="master/siswa/:nisn/mutasi" element={<MutasiSiswa />} />
           <Route path="master/kelas/:id" element={<DetailKelas />} />
@@ -503,7 +503,7 @@ export default function App() {
             element={<DetailTahunAjaranKepsek />}
           />
           <Route path="guru" element={<DataGuruKepsek />} />
-          <Route path="guru/:nuptk" element={<DetailGuruKepsek />} />
+          <Route path="guru/:ulid" element={<DetailGuruKepsek />} />
           <Route path="siswa" element={<DataSiswaKepsek />} />
           <Route path="siswa/:nisn" element={<DetailSiswaKepsek />} />
           <Route path="pengumuman" element={<PengumumanKepsek />} />
@@ -650,7 +650,7 @@ export default function App() {
 
           {/* Pengawasan — Data Guru (view-only) */}
           <Route path="guru" element={<DataGuruWakasek />} />
-          <Route path="guru/:nuptk" element={<DetailGuruWakasek />} />
+          <Route path="guru/:ulid" element={<DetailGuruWakasek />} />
 
           {/* Pengawasan — Data Siswa (view-only) */}
           <Route path="siswa" element={<DataSiswaWakasek />} />

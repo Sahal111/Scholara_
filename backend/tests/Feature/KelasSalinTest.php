@@ -256,6 +256,7 @@ class KelasSalinTest extends TestCase
     private function guruId(): int
     {
         return DB::table('gurus')->insertGetId([
+            'ulid' => (string) \Illuminate\Support\Str::ulid(),
             'school_id' => $this->schoolId,
             'nama' => 'Guru Uji',
             'nuptk' => (string) random_int(1000000000000000, 9999999999999999),

@@ -27,7 +27,7 @@ Route::middleware(['auth:sanctum', 'role:wakasek'])
         // ── Data Guru — view only (sama dengan kepsek) ──────────────────
         Route::middleware('permission:master_data.guru.view')->group(function () {
             Route::get('/guru', [KepsekController::class, 'daftarGuru']);
-            Route::get('/guru/{nuptk}', [KepsekController::class, 'detailGuru']);
+            Route::get('/guru/{ulid}', [KepsekController::class, 'detailGuru']);
         });
 
         // ── Data Siswa — view only (sama dengan kepsek) ─────────────────

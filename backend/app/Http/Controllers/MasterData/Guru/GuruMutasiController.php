@@ -17,18 +17,18 @@ class GuruMutasiController extends Controller
     {
     }
 
-    public function index($nuptk): JsonResponse
+    public function index($guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         return $this->success(
             $guru->mutasi()->orderBy('tanggal_mutasi')->get()
         );
     }
 
-    public function allowedTransitions($nuptk): JsonResponse
+    public function allowedTransitions($guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         return $this->success([
             'status_guru' => $guru->status_keaktifan,
@@ -36,7 +36,7 @@ class GuruMutasiController extends Controller
         ]);
     }
 
-    public function analyze(Request $request, $nuptk): JsonResponse
+    public function analyze(Request $request, $guruUlid): JsonResponse
     {
         $guru = Guru::with([
             'user',
@@ -45,7 +45,7 @@ class GuruMutasiController extends Controller
             'plotGuruMapels.mapel',
             'jadwals',
             'mutasi',
-        ])->where('nuptk', $nuptk)->firstOrFail();
+        ])->where('ulid', $guruUlid)->firstOrFail();
 
         $result = $this->service->analyze($guru, $request->all());
 
@@ -56,7 +56,7 @@ class GuruMutasiController extends Controller
         return $this->success($result);
     }
 
-    public function store(StoreMutasiRequest $request, $nuptk): JsonResponse
+    public function store(StoreMutasiRequest $request, $guruUlid): JsonResponse
     {
         $guru = Guru::with([
             'user',
@@ -64,7 +64,7 @@ class GuruMutasiController extends Controller
             'kelasWali',
             'plotGuruMapels',
             'jadwals',
-        ])->where('nuptk', $nuptk)->firstOrFail();
+        ])->where('ulid', $guruUlid)->firstOrFail();
 
         $validation = $this->service->analyze($guru, $request->all());
 
@@ -108,7 +108,7 @@ class GuruMutasiController extends Controller
         );
     }
 
-    public function update(StoreMutasiRequest $request, $nuptk, $id): JsonResponse
+    public function update(StoreMutasiRequest $request, $guruUlid, $id): JsonResponse
     {
         $guru = Guru::with([
             'user',
@@ -116,7 +116,7 @@ class GuruMutasiController extends Controller
             'kelasWali',
             'plotGuruMapels',
             'jadwals',
-        ])->where('nuptk', $nuptk)->firstOrFail();
+        ])->where('ulid', $guruUlid)->firstOrFail();
 
         $mutasi = $guru->mutasi()->findOrFail($id);
 
@@ -166,9 +166,9 @@ class GuruMutasiController extends Controller
         return $this->success($mutasi->fresh(), 'Riwayat mutasi diperbarui.');
     }
 
-    public function destroy($nuptk, $id): JsonResponse
+    public function destroy($guruUlid, $id): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $mutasi = $guru->mutasi()->findOrFail($id);
         $jenis = $mutasi->jenis_mutasi;
 

@@ -14,16 +14,16 @@ class GuruAdministrasiController extends Controller
 {
     // ── ADMINISTRASI (Rekening, BPJS, Tunjangan) ──────────────────────────────
 
-    public function getAdministrasi($nuptk): JsonResponse
+    public function getAdministrasi($guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         return $this->success($guru->rekenings);
     }
 
-    public function updateAdministrasi(UpdateAdministrasiRequest $request, $nuptk): JsonResponse
+    public function updateAdministrasi(UpdateAdministrasiRequest $request, $guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         $rekening = $guru->rekenings()->updateOrCreate(
             ['guru_id' => $guru->id, 'is_primary' => 1],
@@ -46,9 +46,9 @@ class GuruAdministrasiController extends Controller
 
     // ── PENUGASAN (Plot Guru Mapel) ────────────────────────────────────────────
 
-    public function getPenugasan($nuptk): JsonResponse
+    public function getPenugasan($guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         $data = $guru->plotGuruMapels()
             ->with([
@@ -100,9 +100,9 @@ class GuruAdministrasiController extends Controller
         return $this->success(['tahun_ajaran' => $tahunAjaran, 'kelas' => $kelas]);
     }
     
-    public function storePenugasan(StorePenugasanRequest $request, $nuptk): JsonResponse
+    public function storePenugasan(StorePenugasanRequest $request, $guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         // Ketiganya lewat model ber-scope → 404 bila milik sekolah lain
         $kelas = \App\Models\Kelas::findOrFail($request->kelas_id);
@@ -162,9 +162,9 @@ class GuruAdministrasiController extends Controller
         );
     }
 
-    public function destroyPenugasan($nuptk, $id): JsonResponse
+    public function destroyPenugasan($guruUlid, $id): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $plot = $guru->plotGuruMapels()->findOrFail($id);
 
         JadwalPelajaran::where('plot_id', $plot->id)->delete();

@@ -6,13 +6,13 @@ import api, { backendBaseUrl } from "../../lib/axios";
 import { ArrowLeft, Phone, Mail, BookOpen } from "lucide-react";
 
 export default function DetailGuruWakasek() {
-  const { nuptk } = useParams();
+  const { ulid } = useParams();
   const navigate = useNavigate();
   const [tab, setTab] = useState("profil");
 
   const { data, isLoading } = useQuery({
-    queryKey: ["wakasek-guru-detail", nuptk],
-    queryFn: () => api.get(`/wakasek/guru/${nuptk}`).then((r) => r.data.data),
+    queryKey: ["wakasek-guru-detail", ulid],
+    queryFn: () => api.get(`/wakasek/guru/${ulid}`).then((r) => r.data.data),
   });
 
   if (isLoading)

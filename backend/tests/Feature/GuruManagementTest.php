@@ -81,7 +81,7 @@ class GuruManagementTest extends TestCase
         $response = $this
             ->actingAs($this->operator)
             ->withHeaders($this->withTenantHeader($this->school->id))
-            ->getJson("/api/operator/master-data/guru/{$guru->nuptk}");
+            ->getJson("/api/operator/master-data/guru/{$guru->ulid}");
 
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
@@ -161,7 +161,7 @@ class GuruManagementTest extends TestCase
 
         $this->actingAs($this->operator)
             ->withHeaders($this->withTenantHeader($this->school->id))
-            ->putJson("/api/operator/master-data/guru/{$guru->nuptk}", [
+            ->putJson("/api/operator/master-data/guru/{$guru->ulid}", [
                 'nama' => $guru->nama,
                 'kontak_darurat' => [
                     ['nama' => 'A', 'hubungan' => 'Ibu', 'no_hp' => '0811'],
@@ -175,7 +175,7 @@ class GuruManagementTest extends TestCase
         // Kirim ulang hanya A: B harus terhapus
         $this->actingAs($this->operator)
             ->withHeaders($this->withTenantHeader($this->school->id))
-            ->putJson("/api/operator/master-data/guru/{$guru->nuptk}", [
+            ->putJson("/api/operator/master-data/guru/{$guru->ulid}", [
                 'nama' => $guru->nama,
                 'kontak_darurat' => [
                     ['id' => $idA, 'nama' => 'A', 'hubungan' => 'Ibu', 'no_hp' => '0811'],
@@ -221,7 +221,7 @@ class GuruManagementTest extends TestCase
         $response = $this
             ->actingAs($this->operator)
             ->withHeaders($this->withTenantHeader($this->school->id))
-            ->putJson("/api/operator/master-data/guru/{$guru->nuptk}", [
+            ->putJson("/api/operator/master-data/guru/{$guru->ulid}", [
                 'nama' => 'Nama Baru',
             ]);
 
@@ -243,7 +243,7 @@ class GuruManagementTest extends TestCase
         $response = $this
             ->actingAs($this->operator)
             ->withHeaders($this->withTenantHeader($this->school->id))
-            ->deleteJson("/api/operator/master-data/guru/{$guru->nuptk}");
+            ->deleteJson("/api/operator/master-data/guru/{$guru->ulid}");
 
         $response->assertStatus(200);
 
@@ -277,7 +277,7 @@ class GuruManagementTest extends TestCase
         $response = $this
             ->actingAs($this->operator)
             ->withHeaders($this->withTenantHeader($this->school->id))
-            ->patchJson("/api/operator/master-data/guru/NUPTK001/restore");
+            ->patchJson("/api/operator/master-data/guru/{$guru->ulid}/restore");
 
         $response->assertStatus(200);
 
@@ -298,7 +298,7 @@ class GuruManagementTest extends TestCase
         $response = $this
             ->actingAs($this->operator)
             ->withHeaders($this->withTenantHeader($this->school->id))
-            ->getJson("/api/operator/master-data/guru/{$guruB->nuptk}");
+            ->getJson("/api/operator/master-data/guru/{$guruB->ulid}");
 
         // Harus 404 — guru schoolB tidak terlihat di scope schoolA
         $response->assertStatus(404);

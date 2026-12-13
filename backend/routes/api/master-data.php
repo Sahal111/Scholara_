@@ -63,25 +63,25 @@ Route::middleware(['auth:sanctum', 'role:operator,kepsek,wakasek,super_admin'])
             Route::get('/guru/opsi-penugasan', [GuruAdministrasiController::class, 'opsiPenugasan']);
             Route::get('/guru/aktivitas-terkini', [MasterGuruController::class, 'aktivitasTerkini']);
             Route::get('/guru/trash', [MasterGuruController::class, 'trash']);
-            Route::get('/guru/{nuptk}', [MasterGuruController::class, 'show']);
+            Route::get('/guru/{guruUlid}', [MasterGuruController::class, 'show']);
 
             // Sub-data guru (read-only)
-            Route::get('/guru/{nuptk}/keluarga', [GuruKeluargaController::class, 'getKeluarga']);
-            Route::get('/guru/{nuptk}/kontak-darurat', [GuruKeluargaController::class, 'getKontakDarurat']);
-            Route::get('/guru/{nuptk}/pendidikan', [MasterGuruKepegawaianController::class, 'getPendidikan']);
-            Route::get('/guru/{nuptk}/sertifikasi', [MasterGuruKepegawaianController::class, 'getSertifikasi']);
-            Route::get('/guru/{nuptk}/inpassing', [MasterGuruKepegawaianController::class, 'getInpassing']);
-            Route::get('/guru/{nuptk}/jabatan', [MasterGuruKepegawaianController::class, 'getJabatan']);
-            Route::get('/guru/{nuptk}/kompetensi', [GuruKompetensiController::class, 'index']);
-            Route::get('/guru/{nuptk}/diklat', [MasterGuruKepegawaianController::class, 'getDiklat']);
-            Route::get('/guru/{nuptk}/cuti', [GuruCutiController::class, 'index']);
-            Route::get('/guru/{nuptk}/mutasi', [GuruMutasiController::class, 'index']);
-            Route::get('/guru/{nuptk}/mutasi/allowed-transitions', [GuruMutasiController::class, 'allowedTransitions']);
-            Route::get('/guru/{nuptk}/pkg', [MasterGuruKepegawaianController::class, 'getPkg']);
-            Route::get('/guru/{nuptk}/administrasi', [GuruAdministrasiController::class, 'getAdministrasi']);
-            Route::get('/guru/{nuptk}/penugasan', [GuruAdministrasiController::class, 'getPenugasan']);
-            Route::get('/guru/{nuptk}/akun', function (\Illuminate\Http\Request $req, $nuptk) {
-                $guru = \App\Models\Guru::where('nuptk', $nuptk)->with('user.roles')->first();
+            Route::get('/guru/{guruUlid}/keluarga', [GuruKeluargaController::class, 'getKeluarga']);
+            Route::get('/guru/{guruUlid}/kontak-darurat', [GuruKeluargaController::class, 'getKontakDarurat']);
+            Route::get('/guru/{guruUlid}/pendidikan', [MasterGuruKepegawaianController::class, 'getPendidikan']);
+            Route::get('/guru/{guruUlid}/sertifikasi', [MasterGuruKepegawaianController::class, 'getSertifikasi']);
+            Route::get('/guru/{guruUlid}/inpassing', [MasterGuruKepegawaianController::class, 'getInpassing']);
+            Route::get('/guru/{guruUlid}/jabatan', [MasterGuruKepegawaianController::class, 'getJabatan']);
+            Route::get('/guru/{guruUlid}/kompetensi', [GuruKompetensiController::class, 'index']);
+            Route::get('/guru/{guruUlid}/diklat', [MasterGuruKepegawaianController::class, 'getDiklat']);
+            Route::get('/guru/{guruUlid}/cuti', [GuruCutiController::class, 'index']);
+            Route::get('/guru/{guruUlid}/mutasi', [GuruMutasiController::class, 'index']);
+            Route::get('/guru/{guruUlid}/mutasi/allowed-transitions', [GuruMutasiController::class, 'allowedTransitions']);
+            Route::get('/guru/{guruUlid}/pkg', [MasterGuruKepegawaianController::class, 'getPkg']);
+            Route::get('/guru/{guruUlid}/administrasi', [GuruAdministrasiController::class, 'getAdministrasi']);
+            Route::get('/guru/{guruUlid}/penugasan', [GuruAdministrasiController::class, 'getPenugasan']);
+            Route::get('/guru/{guruUlid}/akun', function (\Illuminate\Http\Request $req, $guruUlid) {
+                $guru = \App\Models\Guru::where('ulid', $guruUlid)->with('user.roles')->first();
                 if (!$guru || !$guru->user) {
                     return response()->json(['success' => true, 'data' => null, 'message' => 'Guru belum memiliki akun.']);
                 }
@@ -107,90 +107,90 @@ Route::middleware(['auth:sanctum', 'role:operator,kepsek,wakasek,super_admin'])
         });
 
         Route::middleware('permission:master_data.guru.update')->group(function () {
-            Route::put('/guru/{nuptk}', [MasterGuruController::class, 'update']);
-            Route::post('/guru/{nuptk}/foto', [MasterGuruController::class, 'uploadFoto']);
-            Route::patch('/guru/{nuptk}/koreksi-nuptk', [MasterGuruController::class, 'koreksiNuptk']);
-            Route::patch('/guru/{nuptk}/restore', [MasterGuruController::class, 'restore']);
+            Route::put('/guru/{guruUlid}', [MasterGuruController::class, 'update']);
+            Route::post('/guru/{guruUlid}/foto', [MasterGuruController::class, 'uploadFoto']);
+            Route::patch('/guru/{guruUlid}/koreksi-nuptk', [MasterGuruController::class, 'koreksiNuptk']);
+            Route::patch('/guru/{guruUlid}/restore', [MasterGuruController::class, 'restore']);
 
             // Sub-data update
-            Route::put('/guru/{nuptk}/keluarga', [GuruKeluargaController::class, 'updateKeluarga']);
-            Route::post('/guru/{nuptk}/kontak-darurat', [GuruKeluargaController::class, 'storeKontakDarurat']);
-            Route::put('/guru/{nuptk}/kontak-darurat/{id}', [GuruKeluargaController::class, 'updateKontakDarurat']);
-            Route::delete('/guru/{nuptk}/kontak-darurat/{id}', [GuruKeluargaController::class, 'destroyKontakDarurat']);
-            Route::post('/guru/{nuptk}/pendidikan', [MasterGuruKepegawaianController::class, 'storePendidikan']);
-            Route::put('/guru/{nuptk}/pendidikan/{id}', [MasterGuruKepegawaianController::class, 'updatePendidikan']);
-            Route::delete('/guru/{nuptk}/pendidikan/{id}', [MasterGuruKepegawaianController::class, 'destroyPendidikan']);
-            Route::post('/guru/{nuptk}/sertifikasi', [MasterGuruKepegawaianController::class, 'storeSertifikasi']);
-            Route::put('/guru/{nuptk}/sertifikasi/{id}', [MasterGuruKepegawaianController::class, 'updateSertifikasi']);
-            Route::delete('/guru/{nuptk}/sertifikasi/{id}', [MasterGuruKepegawaianController::class, 'destroySertifikasi']);
-            Route::post('/guru/{nuptk}/inpassing', [MasterGuruKepegawaianController::class, 'storeInpassing']);
-            Route::put('/guru/{nuptk}/inpassing/{id}', [MasterGuruKepegawaianController::class, 'updateInpassing']);
-            Route::delete('/guru/{nuptk}/inpassing/{id}', [MasterGuruKepegawaianController::class, 'destroyInpassing']);
-            Route::post('/guru/{nuptk}/jabatan', [MasterGuruKepegawaianController::class, 'storeJabatan']);
-            Route::put('/guru/{nuptk}/jabatan/{id}', [MasterGuruKepegawaianController::class, 'updateJabatan']);
-            Route::delete('/guru/{nuptk}/jabatan/{id}', [MasterGuruKepegawaianController::class, 'destroyJabatan']);
-            Route::post('/guru/{nuptk}/kompetensi', [GuruKompetensiController::class, 'store']);
-            Route::put('/guru/{nuptk}/kompetensi/{id}', [GuruKompetensiController::class, 'update']);
-            Route::delete('/guru/{nuptk}/kompetensi/{id}', [GuruKompetensiController::class, 'destroy']);
-            Route::post('/guru/{nuptk}/diklat', [MasterGuruKepegawaianController::class, 'storeDiklat']);
-            Route::put('/guru/{nuptk}/diklat/{id}', [MasterGuruKepegawaianController::class, 'updateDiklat']);
-            Route::delete('/guru/{nuptk}/diklat/{id}', [MasterGuruKepegawaianController::class, 'destroyDiklat']);
-            Route::post('/guru/{nuptk}/cuti', [GuruCutiController::class, 'store']);
-            Route::put('/guru/{nuptk}/cuti/{id}', [GuruCutiController::class, 'update']);
-            Route::post('/guru/{nuptk}/cuti/{id}', [GuruCutiController::class, 'update']); // fallback FormData
-            Route::patch('/guru/{nuptk}/cuti/{id}/selesai', [GuruCutiController::class, 'selesai']);
-            Route::delete('/guru/{nuptk}/cuti/{id}', [GuruCutiController::class, 'destroy']);
-            Route::post('/guru/{nuptk}/mutasi/analyze', [GuruMutasiController::class, 'analyze']);
-            Route::post('/guru/{nuptk}/mutasi', [GuruMutasiController::class, 'store']);
-            Route::put('/guru/{nuptk}/mutasi/{id}', [GuruMutasiController::class, 'update']);
-            Route::post('/guru/{nuptk}/mutasi/{id}', [GuruMutasiController::class, 'update']); // fallback FormData
-            Route::delete('/guru/{nuptk}/mutasi/{id}', [GuruMutasiController::class, 'destroy']);
-            Route::post('/guru/{nuptk}/pkg', [MasterGuruKepegawaianController::class, 'storePkg']);
-            Route::put('/guru/{nuptk}/administrasi', [GuruAdministrasiController::class, 'updateAdministrasi']);
-            Route::post('/guru/{nuptk}/penugasan', [GuruAdministrasiController::class, 'storePenugasan']);
-            Route::delete('/guru/{nuptk}/penugasan/{id}', [GuruAdministrasiController::class, 'destroyPenugasan']);
+            Route::put('/guru/{guruUlid}/keluarga', [GuruKeluargaController::class, 'updateKeluarga']);
+            Route::post('/guru/{guruUlid}/kontak-darurat', [GuruKeluargaController::class, 'storeKontakDarurat']);
+            Route::put('/guru/{guruUlid}/kontak-darurat/{id}', [GuruKeluargaController::class, 'updateKontakDarurat']);
+            Route::delete('/guru/{guruUlid}/kontak-darurat/{id}', [GuruKeluargaController::class, 'destroyKontakDarurat']);
+            Route::post('/guru/{guruUlid}/pendidikan', [MasterGuruKepegawaianController::class, 'storePendidikan']);
+            Route::put('/guru/{guruUlid}/pendidikan/{id}', [MasterGuruKepegawaianController::class, 'updatePendidikan']);
+            Route::delete('/guru/{guruUlid}/pendidikan/{id}', [MasterGuruKepegawaianController::class, 'destroyPendidikan']);
+            Route::post('/guru/{guruUlid}/sertifikasi', [MasterGuruKepegawaianController::class, 'storeSertifikasi']);
+            Route::put('/guru/{guruUlid}/sertifikasi/{id}', [MasterGuruKepegawaianController::class, 'updateSertifikasi']);
+            Route::delete('/guru/{guruUlid}/sertifikasi/{id}', [MasterGuruKepegawaianController::class, 'destroySertifikasi']);
+            Route::post('/guru/{guruUlid}/inpassing', [MasterGuruKepegawaianController::class, 'storeInpassing']);
+            Route::put('/guru/{guruUlid}/inpassing/{id}', [MasterGuruKepegawaianController::class, 'updateInpassing']);
+            Route::delete('/guru/{guruUlid}/inpassing/{id}', [MasterGuruKepegawaianController::class, 'destroyInpassing']);
+            Route::post('/guru/{guruUlid}/jabatan', [MasterGuruKepegawaianController::class, 'storeJabatan']);
+            Route::put('/guru/{guruUlid}/jabatan/{id}', [MasterGuruKepegawaianController::class, 'updateJabatan']);
+            Route::delete('/guru/{guruUlid}/jabatan/{id}', [MasterGuruKepegawaianController::class, 'destroyJabatan']);
+            Route::post('/guru/{guruUlid}/kompetensi', [GuruKompetensiController::class, 'store']);
+            Route::put('/guru/{guruUlid}/kompetensi/{id}', [GuruKompetensiController::class, 'update']);
+            Route::delete('/guru/{guruUlid}/kompetensi/{id}', [GuruKompetensiController::class, 'destroy']);
+            Route::post('/guru/{guruUlid}/diklat', [MasterGuruKepegawaianController::class, 'storeDiklat']);
+            Route::put('/guru/{guruUlid}/diklat/{id}', [MasterGuruKepegawaianController::class, 'updateDiklat']);
+            Route::delete('/guru/{guruUlid}/diklat/{id}', [MasterGuruKepegawaianController::class, 'destroyDiklat']);
+            Route::post('/guru/{guruUlid}/cuti', [GuruCutiController::class, 'store']);
+            Route::put('/guru/{guruUlid}/cuti/{id}', [GuruCutiController::class, 'update']);
+            Route::post('/guru/{guruUlid}/cuti/{id}', [GuruCutiController::class, 'update']); // fallback FormData
+            Route::patch('/guru/{guruUlid}/cuti/{id}/selesai', [GuruCutiController::class, 'selesai']);
+            Route::delete('/guru/{guruUlid}/cuti/{id}', [GuruCutiController::class, 'destroy']);
+            Route::post('/guru/{guruUlid}/mutasi/analyze', [GuruMutasiController::class, 'analyze']);
+            Route::post('/guru/{guruUlid}/mutasi', [GuruMutasiController::class, 'store']);
+            Route::put('/guru/{guruUlid}/mutasi/{id}', [GuruMutasiController::class, 'update']);
+            Route::post('/guru/{guruUlid}/mutasi/{id}', [GuruMutasiController::class, 'update']); // fallback FormData
+            Route::delete('/guru/{guruUlid}/mutasi/{id}', [GuruMutasiController::class, 'destroy']);
+            Route::post('/guru/{guruUlid}/pkg', [MasterGuruKepegawaianController::class, 'storePkg']);
+            Route::put('/guru/{guruUlid}/administrasi', [GuruAdministrasiController::class, 'updateAdministrasi']);
+            Route::post('/guru/{guruUlid}/penugasan', [GuruAdministrasiController::class, 'storePenugasan']);
+            Route::delete('/guru/{guruUlid}/penugasan/{id}', [GuruAdministrasiController::class, 'destroyPenugasan']);
         });
 
         Route::middleware('permission:master_data.guru.delete')->group(function () {
-            Route::delete('/guru/{nuptk}', [MasterGuruController::class, 'destroy']);
-            Route::delete('/guru/{nuptk}/force-delete', [MasterGuruController::class, 'forceDelete']);
+            Route::delete('/guru/{guruUlid}', [MasterGuruController::class, 'destroy']);
+            Route::delete('/guru/{guruUlid}/force-delete', [MasterGuruController::class, 'forceDelete']);
         });
 
         // Verifikasi guru
         Route::middleware('permission:master_data.guru.verify')->group(function () {
-            Route::patch('/guru/{nuptk}/verifikasi', [MasterGuruController::class, 'verifikasi']);
-            Route::patch('/guru/{nuptk}/batal-verifikasi', [MasterGuruController::class, 'batalVerifikasi']);
+            Route::patch('/guru/{guruUlid}/verifikasi', [MasterGuruController::class, 'verifikasi']);
+            Route::patch('/guru/{guruUlid}/batal-verifikasi', [MasterGuruController::class, 'batalVerifikasi']);
         });
 
         // DMS Guru
         Route::middleware('permission:dms.view_all,dms.view_own')->group(function () {
-            Route::get('/guru/{nuptk}/dokumen', [MasterGuruDokumenController::class, 'getDokumen']);
-            Route::get('/guru/{nuptk}/dokumen/{id}/versions', [MasterGuruDokumenController::class, 'getDokumenVersions']);
-            Route::get('/guru/{nuptk}/dokumen/{id}/logs', [MasterGuruDokumenController::class, 'getDokumenLogs']);
+            Route::get('/guru/{guruUlid}/dokumen', [MasterGuruDokumenController::class, 'getDokumen']);
+            Route::get('/guru/{guruUlid}/dokumen/{id}/versions', [MasterGuruDokumenController::class, 'getDokumenVersions']);
+            Route::get('/guru/{guruUlid}/dokumen/{id}/logs', [MasterGuruDokumenController::class, 'getDokumenLogs']);
         });
 
         Route::middleware('permission:dms.upload')->group(function () {
-            Route::post('/guru/{nuptk}/dokumen', [MasterGuruDokumenController::class, 'uploadDokumen']);
-            Route::post('/guru/{nuptk}/dokumen/{id}', [MasterGuruDokumenController::class, 'updateDokumen']);
+            Route::post('/guru/{guruUlid}/dokumen', [MasterGuruDokumenController::class, 'uploadDokumen']);
+            Route::post('/guru/{guruUlid}/dokumen/{id}', [MasterGuruDokumenController::class, 'updateDokumen']);
         });
 
         Route::middleware('permission:dms.approve')->group(function () {
-            Route::patch('/guru/{nuptk}/dokumen/{id}/approve', [MasterGuruDokumenController::class, 'approveDokumen']);
-            Route::patch('/guru/{nuptk}/dokumen/{id}/reject', [MasterGuruDokumenController::class, 'rejectDokumen']);
+            Route::patch('/guru/{guruUlid}/dokumen/{id}/approve', [MasterGuruDokumenController::class, 'approveDokumen']);
+            Route::patch('/guru/{guruUlid}/dokumen/{id}/reject', [MasterGuruDokumenController::class, 'rejectDokumen']);
         });
 
         Route::middleware('permission:dms.download')->group(function () {
-            Route::get('/guru/{nuptk}/dokumen/{id}/download', [MasterGuruDokumenController::class, 'downloadDokumen']);
-            Route::get('/guru/{nuptk}/dokumen/{id}/versions/{versionId}/download', [MasterGuruDokumenController::class, 'downloadVersi']);
-            Route::get('/guru/{nuptk}/file-download', [MasterGuruDokumenController::class, 'downloadFile']);
+            Route::get('/guru/{guruUlid}/dokumen/{id}/download', [MasterGuruDokumenController::class, 'downloadDokumen']);
+            Route::get('/guru/{guruUlid}/dokumen/{id}/versions/{versionId}/download', [MasterGuruDokumenController::class, 'downloadVersi']);
+            Route::get('/guru/{guruUlid}/file-download', [MasterGuruDokumenController::class, 'downloadFile']);
         });
 
         Route::middleware('permission:dms.bulk_download')->group(function () {
-            Route::get('/guru/{nuptk}/dokumen-bulk-download', [MasterGuruDokumenController::class, 'bulkDownload']);
+            Route::get('/guru/{guruUlid}/dokumen-bulk-download', [MasterGuruDokumenController::class, 'bulkDownload']);
         });
 
         Route::middleware('permission:dms.delete')->group(function () {
-            Route::delete('/guru/{nuptk}/dokumen/{id}', [MasterGuruDokumenController::class, 'destroyDokumen']);
+            Route::delete('/guru/{guruUlid}/dokumen/{id}', [MasterGuruDokumenController::class, 'destroyDokumen']);
         });
 
         // ── SISWA ─────────────────────────────────────────────────────────────────

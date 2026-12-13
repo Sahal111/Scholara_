@@ -76,7 +76,7 @@ class GuruProfileController extends Controller
     /**
      * Display the specified teacher profile.
      */
-    public function show(string $nuptk): JsonResponse
+    public function show(string $guruUlid): JsonResponse
     {
         $guru = Guru::with([
             'user',
@@ -88,7 +88,7 @@ class GuruProfileController extends Controller
             'rekenings',
             'jabatanAktif',
         ])
-            ->where('nuptk', $nuptk)
+            ->where('ulid', $guruUlid)
             ->first();
 
         if (!$guru) {
@@ -101,9 +101,9 @@ class GuruProfileController extends Controller
     /**
      * Update the specified teacher profile.
      */
-    public function update(UpdateGuruRequest $request, string $nuptk): JsonResponse
+    public function update(UpdateGuruRequest $request, string $guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->first();
+        $guru = Guru::where('ulid', $guruUlid)->first();
 
         if (!$guru) {
             return $this->notFound('Data guru tidak ditemukan.');
@@ -217,25 +217,21 @@ class GuruProfileController extends Controller
     /**
      * Remove the specified teacher profile (soft delete).
      */
-    public function destroy(string $id): JsonResponse
+    public function destroy(string $guruUlid): JsonResponse
     {
-        $guru = Guru::find($id) ?? Guru::where('nuptk', $id)->first();
-
-        if (!$guru) {
-            return $this->notFound('Data guru tidak ditemukan.');
-        }
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         $guru->delete();
 
-        return $this->success(null, 'Data guru berhasil dihapus.');
+        return $this->success(null, 'Data guru berhasil dihapus');
     }
 
     /**
      * Force delete (permanent).
      */
-    public function forceDelete(string $nuptk): JsonResponse
+    public function forceDelete(string $guruUlid): JsonResponse
     {
-        $guru = Guru::withTrashed()->where('nuptk', $nuptk)->first();
+        $guru = Guru::withTrashed()->where('ulid', $guruUlid)->first();
 
         if (!$guru) {
             return $this->notFound('Data guru tidak ditemukan.');
@@ -280,7 +276,7 @@ class GuruProfileController extends Controller
     {
         $gurus = Guru::where('status_aktif', true)
             ->when($request->filled('search'), fn($q) => $q->where('nama', 'like', '%' . $request->search . '%'))
-            ->select('id', 'nuptk', 'nama', 'jenis_ptk')
+            ->select('id', 'ulid', 'nuptk', 'nama', 'jenis_ptk')
             ->orderBy('nama')
             ->limit(50)
             ->get();
@@ -297,7 +293,7 @@ class GuruProfileController extends Controller
             $q->where('status_aktif', false)
                 ->orWhereNull('verified_at');
         })
-            ->select('id', 'nuptk', 'nama', 'jenis_ptk', 'status_aktif', 'verified_at')
+            ->select('id', 'ulid', 'nuptk', 'nama', 'jenis_ptk', 'status_aktif', 'verified_at')
             ->latest()
             ->paginate((int) $request->get('per_page', 15));
 
@@ -311,7 +307,7 @@ class GuruProfileController extends Controller
     {
         $gurus = Guru::where('status_aktif', true)
             ->doesntHave('jadwals')
-            ->select('id', 'nuptk', 'nama', 'jenis_ptk')
+            ->select('id', 'ulid', 'nuptk', 'nama', 'jenis_ptk')
             ->orderBy('nama')
             ->paginate((int) $request->get('per_page', 15));
 
@@ -324,7 +320,7 @@ class GuruProfileController extends Controller
     public function aktivitasTerkini(Request $request): JsonResponse
     {
         $gurus = Guru::with('user:id,username,last_login_at')
-            ->select('id', 'nuptk', 'nama', 'jenis_ptk', 'status_aktif', 'updated_at')
+            ->select('id', 'ulid', 'nuptk', 'nama', 'jenis_ptk', 'status_aktif', 'updated_at')
             ->latest('updated_at')
             ->limit(10)
             ->get();
@@ -350,11 +346,11 @@ class GuruProfileController extends Controller
     /**
      * Upload/ganti foto guru.
      */
-    public function uploadFoto(Request $request, string $nuptk): JsonResponse
+    public function uploadFoto(Request $request, string $guruUlid): JsonResponse
     {
         $request->validate(['foto' => 'required|image|max:2048']);
 
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         if ($guru->foto && Storage::disk('public')->exists($guru->foto)) {
             Storage::disk('public')->delete($guru->foto);
@@ -369,13 +365,13 @@ class GuruProfileController extends Controller
     /**
      * Koreksi NUPTK guru.
      */
-    public function koreksiNuptk(Request $request, string $nuptk): JsonResponse
+    public function koreksiNuptk(Request $request, string $guruUlid): JsonResponse
     {
         $request->validate([
             'nuptk_baru' => 'required|string|size:16|unique:gurus,nuptk',
         ]);
 
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $guru->update(['nuptk' => $request->nuptk_baru]);
 
         return $this->success(new GuruResource($guru), 'NUPTK berhasil dikoreksi.');
@@ -384,20 +380,19 @@ class GuruProfileController extends Controller
     /**
      * Restore guru dari trash.
      */
-    public function restore(string $nuptk): JsonResponse
+    public function restore(string $guruUlid): JsonResponse
     {
-        $guru = Guru::withTrashed()->where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::onlyTrashed()->where('ulid', $guruUlid)->firstOrFail();
         $guru->restore();
-
-        return $this->success(new GuruResource($guru), 'Data guru berhasil dipulihkan.');
+        return $this->success(null, 'Data guru berhasil dipulihkan');
     }
 
     /**
      * Verifikasi data guru.
      */
-    public function verifikasi(string $nuptk): JsonResponse
+    public function verifikasi(string $guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $guru->update(['verified_at' => now()]);
 
         return $this->success(new GuruResource($guru), 'Data guru berhasil diverifikasi.');
@@ -406,9 +401,9 @@ class GuruProfileController extends Controller
     /**
      * Batalkan verifikasi guru.
      */
-    public function batalVerifikasi(string $nuptk): JsonResponse
+    public function batalVerifikasi(string $guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $guru->update(['verified_at' => null]);
 
         return $this->success(new GuruResource($guru), 'Verifikasi guru berhasil dibatalkan.');

@@ -93,8 +93,7 @@ class TestingUserSeeder extends Seeder
                 return $exists;
 
             return DB::table('gurus')->insertGetId([
-                'school_id' => $schoolId,
-                'ulid' => Str::ulid()->toBase32(),
+                'ulid' => (string) \Illuminate\Support\Str::ulid(),
                 'user_id' => $userId,
                 'nuptk' => $nuptk,
                 'nama' => $nama,

@@ -1422,11 +1422,10 @@ const validateStep = (step, form) => {
    MAIN COMPONENT
    ══════════════════════════════════════════════════════════ */
 export default function TambahEditGuru() {
-  const { nuptk } = useParams();
+  const { ulid: guruUlid } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const isEdit = !!nuptk;
-
+  const isEdit = !!guruUlid;
   const [currentStep, setCurrentStep] = useState(1);
   const [form, setForm] = useState(defaultForm);
   const [errors, setErrors] = useState({});
@@ -1502,9 +1501,11 @@ export default function TambahEditGuru() {
 
   /* ── Fetch data saat edit ── */
   const { data: guruData, isLoading } = useQuery({
-    queryKey: ["guru-form", nuptk],
+    queryKey: ["guru-form", guruUlid],
     queryFn: () =>
-      api.get(`/operator/master-data/guru/${nuptk}`).then((r) => r.data.data),
+      api
+        .get(`/operator/master-data/guru/${guruUlid}`)
+        .then((r) => r.data.data),
     enabled: isEdit,
   });
   const toStr = (v) => v ?? "";
@@ -1667,7 +1668,7 @@ export default function TambahEditGuru() {
         ? await api.put(`/operator/master-data/guru/${nuptk}`, payload)
         : await api.post("/operator/master-data/guru", payload);
 
-      const targetNuptk = res.data?.data?.nuptk ?? data.nuptk;
+      const targetUlid = isEdit ? guruUlid : res.data?.data?.ulid;
 
       // Foto dikirim terpisah: kegagalan foto tidak boleh membatalkan data guru.
       let fotoGagal = false;

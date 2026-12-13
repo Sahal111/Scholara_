@@ -18,15 +18,15 @@ class GuruKepegawaianController extends Controller
     // SECTION: PENDIDIKAN
     // ────────────────────────────────────────
 
-    public function getPendidikan($nuptk)
+    public function getPendidikan($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         return $this->success($guru->pendidikans);
     }
 
-    public function storePendidikan(StorePendidikanRequest $request, $nuptk)
+    public function storePendidikan(StorePendidikanRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $data = $request->only(['jenjang', 'nama_sekolah', 'jurusan', 'prodi', 'tahun_masuk', 'tahun_lulus', 'no_ijazah']);
 
         if ($request->hasFile('file_ijazah')) {
@@ -37,9 +37,9 @@ class GuruKepegawaianController extends Controller
         return $this->created($guru->pendidikans()->create($data), 'Riwayat pendidikan ditambahkan.');
     }
 
-    public function updatePendidikan(StorePendidikanRequest $request, $nuptk, $id)
+    public function updatePendidikan(StorePendidikanRequest $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $pendidikan = $guru->pendidikans()->findOrFail($id);
         $data = $request->only(['jenjang', 'nama_sekolah', 'jurusan', 'prodi', 'tahun_masuk', 'tahun_lulus', 'no_ijazah']);
 
@@ -55,9 +55,9 @@ class GuruKepegawaianController extends Controller
         return $this->success($pendidikan, 'Riwayat pendidikan diperbarui.');
     }
 
-    public function destroyPendidikan($nuptk, $id)
+    public function destroyPendidikan($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $pendidikan = $guru->pendidikans()->findOrFail($id);
 
         if ($pendidikan->file_ijazah) {
@@ -72,15 +72,15 @@ class GuruKepegawaianController extends Controller
     // SECTION: SERTIFIKASI
     // ────────────────────────────────────────
 
-    public function getSertifikasi($nuptk)
+    public function getSertifikasi($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         return $this->success($guru->sertifikasis);
     }
 
-    public function storeSertifikasi(StoreSertifikasiRequest $request, $nuptk)
+    public function storeSertifikasi(StoreSertifikasiRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $data = $request->only(['jenis_sertifikasi', 'no_sertifikat', 'nrg', 'tahun_sertifikasi', 'lptk', 'bidang_studi', 'tanggal_terbit', 'expired_at']);
 
         if ($request->hasFile('file_sertifikat')) {
@@ -91,9 +91,9 @@ class GuruKepegawaianController extends Controller
         return $this->created($guru->sertifikasis()->create($data), 'Sertifikasi ditambahkan.');
     }
 
-    public function updateSertifikasi(StoreSertifikasiRequest $request, $nuptk, $id)
+    public function updateSertifikasi(StoreSertifikasiRequest $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $sert = $guru->sertifikasis()->findOrFail($id);
         $data = $request->only(['jenis_sertifikasi', 'no_sertifikat', 'nrg', 'tahun_sertifikasi', 'lptk', 'bidang_studi', 'tanggal_terbit', 'expired_at']);
 
@@ -109,9 +109,9 @@ class GuruKepegawaianController extends Controller
         return $this->success($sert, 'Sertifikasi diperbarui.');
     }
 
-    public function destroySertifikasi($nuptk, $id)
+    public function destroySertifikasi($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $sert = $guru->sertifikasis()->findOrFail($id);
 
         if ($sert->file_sertifikat) {
@@ -126,15 +126,15 @@ class GuruKepegawaianController extends Controller
     // SECTION: INPASSING
     // ────────────────────────────────────────
 
-    public function getInpassing($nuptk)
+    public function getInpassing($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         return $this->success($guru->inpassings);
     }
 
-    public function storeInpassing(StoreInpassingRequest $request, $nuptk)
+    public function storeInpassing(StoreInpassingRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $data = $request->only(['no_sk', 'tanggal_sk', 'tmt_inpassing', 'golongan_sesudah', 'jabatan_fungsional', 'angka_kredit']);
 
         if ($request->hasFile('file_sk')) {
@@ -145,9 +145,9 @@ class GuruKepegawaianController extends Controller
         return $this->created($guru->inpassings()->create($data), 'Data inpassing ditambahkan.');
     }
 
-    public function updateInpassing(StoreInpassingRequest $request, $nuptk, $id)
+    public function updateInpassing(StoreInpassingRequest $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $inpassing = $guru->inpassings()->findOrFail($id);
         $data = $request->only(['no_sk', 'tanggal_sk', 'tmt_inpassing', 'golongan_sesudah', 'jabatan_fungsional', 'angka_kredit']);
 
@@ -163,9 +163,9 @@ class GuruKepegawaianController extends Controller
         return $this->success($inpassing, 'Data inpassing diperbarui.');
     }
 
-    public function destroyInpassing($nuptk, $id)
+    public function destroyInpassing($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $inpassing = $guru->inpassings()->findOrFail($id);
 
         if ($inpassing->file_sk) {
@@ -201,15 +201,15 @@ class GuruKepegawaianController extends Controller
         'is_current',
     ];
 
-    public function getJabatan($nuptk)
+    public function getJabatan($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         return $this->success($guru->jabatans);
     }
 
-    public function storeJabatan(StoreJabatanRequest $request, $nuptk)
+    public function storeJabatan(StoreJabatanRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $data = $request->only($this->jabatanFields);
         $data['created_by'] = auth()->id();
         $data['updated_by'] = auth()->id();
@@ -221,9 +221,9 @@ class GuruKepegawaianController extends Controller
         return $this->created($guru->jabatans()->create($data), 'Riwayat jabatan ditambahkan.');
     }
 
-    public function updateJabatan(StoreJabatanRequest $request, $nuptk, $id)
+    public function updateJabatan(StoreJabatanRequest $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $jabatan = $guru->jabatans()->findOrFail($id);
         $data = $request->only($this->jabatanFields);
         $data['updated_by'] = auth()->id();
@@ -236,24 +236,24 @@ class GuruKepegawaianController extends Controller
         return $this->success($jabatan, 'Riwayat jabatan diperbarui.');
     }
 
-    public function destroyJabatan($nuptk, $id)
+    public function destroyJabatan($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $guru->jabatans()->findOrFail($id)->delete();
         return $this->success(message: 'Riwayat jabatan dihapus.');
     }
 
     // ── DIKLAT / PELATIHAN ────────────────────────────────────────────────────
 
-    public function getDiklat($nuptk)
+    public function getDiklat($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         return $this->success($guru->diklats);
     }
 
-    public function storeDiklat(StoreDiklatRequest $request, $nuptk)
+    public function storeDiklat(StoreDiklatRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $data = $request->only(['nama_diklat', 'penyelenggara', 'jenis', 'tingkat', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_jam', 'peran', 'no_sertifikat', 'keterangan']);
 
         if ($request->hasFile('file_sertifikat')) {
@@ -264,9 +264,9 @@ class GuruKepegawaianController extends Controller
         return $this->created($guru->diklats()->create($data), 'Riwayat pelatihan ditambahkan.');
     }
 
-    public function updateDiklat(StoreDiklatRequest $request, $nuptk, $id)
+    public function updateDiklat(StoreDiklatRequest $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $diklat = $guru->diklats()->findOrFail($id);
         $data = $request->only(['nama_diklat', 'penyelenggara', 'jenis', 'tingkat', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_jam', 'peran', 'no_sertifikat', 'keterangan']);
 
@@ -282,9 +282,9 @@ class GuruKepegawaianController extends Controller
         return $this->success($diklat, 'Riwayat pelatihan diperbarui.');
     }
 
-    public function destroyDiklat($nuptk, $id)
+    public function destroyDiklat($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $diklat = $guru->diklats()->findOrFail($id);
 
         if ($diklat->file_sertifikat) {
@@ -297,17 +297,17 @@ class GuruKepegawaianController extends Controller
 
     // ── PKG (Penilaian Kinerja Guru) ──────────────────────────────────────────
 
-    public function getPkg($nuptk)
+    public function getPkg($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         return $this->success(
             $guru->pkgs()->with(['tahunAjaran', 'semester', 'penilai:id,name'])->get()
         );
     }
 
-    public function storePkg(StorePkgRequest $request, $nuptk)
+    public function storePkg(StorePkgRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         $pkg = $guru->pkgs()->updateOrCreate(
             ['tahun_ajaran_id' => $request->tahun_ajaran_id, 'semester_id' => $request->semester_id],

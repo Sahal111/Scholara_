@@ -15,15 +15,15 @@ class KoreksiNuptkRequest extends FormRequest
 
     public function rules(): array
     {
-        $guru = Guru::where('nuptk', $this->route('nuptk'))->first();
+        $guru = Guru::where('ulid', $this->route('guruUlid'))->first();
 
         return [
-            'nuptk_baru' => [
+            'nuptk' => [
                 'required',
-                'string',
-                'size:16',
-                'regex:/^\d{16}$/',
-                Rule::unique('gurus', 'nuptk')->ignore($guru?->id),
+                'digits:16',
+                Rule::unique('gurus', 'nuptk')
+                    ->where('school_id', $guru?->school_id)
+                    ->ignore($guru?->id),
             ],
             'alasan' => ['required', 'string', 'max:255'],
         ];

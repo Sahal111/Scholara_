@@ -271,9 +271,9 @@ class KepsekController extends Controller
     // -------------------------------------------------------
     public function detailGuru($ulid)
     {
-        // Cari guru by ulid (public identifier), fallback ke nuptk untuk backward compat
-        $guru = Guru::where('ulid', $ulid)->firstOr(fn() => Guru::where('nuptk', $ulid)->firstOrFail());
-
+        // Identitas publik guru = ulid (NUPTK tidak lagi dipakai di URL)
+        $guru = Guru::where('ulid', $ulid)->firstOrFail();
+        
         $mapelDiampu = JadwalPelajaran::with(['mataPelajaran', 'kelas'])
             ->where('guru_id', $guru->id)
             ->get()

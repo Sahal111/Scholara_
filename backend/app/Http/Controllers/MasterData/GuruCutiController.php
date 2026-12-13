@@ -18,9 +18,9 @@ class GuruCutiController extends Controller
     }
 
     // GET /guru/{nuptk}/cuti
-    public function index($nuptk)
+    public function index($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         return response()->json([
             'success' => true,
             'data' => $guru->cutis()->get(),
@@ -28,9 +28,9 @@ class GuruCutiController extends Controller
     }
 
     // POST /guru/{nuptk}/cuti
-    public function store(StoreCutiRequest $request, $nuptk)
+    public function store(StoreCutiRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         $result = $this->service->validate($guru, $request->all());
         if (count($result['errors']) > 0) {
@@ -68,9 +68,9 @@ class GuruCutiController extends Controller
     }
 
     // PUT /guru/{nuptk}/cuti/{id}
-    public function update(UpdateCutiRequest $request, $nuptk, $id)
+    public function update(UpdateCutiRequest $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $cuti = $guru->cutis()->findOrFail($id);
 
         $result = $this->service->validate($guru, $request->all(), $id);
@@ -108,9 +108,9 @@ class GuruCutiController extends Controller
     }
 
     // PATCH /guru/{nuptk}/cuti/{id}/selesai
-    public function selesai($nuptk, $id)
+    public function selesai($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $cuti = $guru->cutis()->where('status', 'Disetujui')->findOrFail($id);
 
         return response()->json([
@@ -121,9 +121,9 @@ class GuruCutiController extends Controller
     }
 
     // DELETE /guru/{nuptk}/cuti/{id}
-    public function destroy($nuptk, $id)
+    public function destroy($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $cuti = $guru->cutis()->findOrFail($id);
 
         if ($cuti->file_sk)

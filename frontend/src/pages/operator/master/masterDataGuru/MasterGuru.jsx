@@ -141,7 +141,7 @@ export default function MasterGuru() {
   });
 
   const hapus = useMutation({
-    mutationFn: (nuptk) => api.delete(`/operator/master-data/guru/${nuptk}`),
+    mutationFn: (guruUlid) => api.delete(`/operator/master-data/guru/${guruUlid}`),
     onSuccess: () => {
       toast.success("Data guru berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: ["master-guru"] });
@@ -502,7 +502,7 @@ export default function MasterGuru() {
 
                     return (
                       <tr
-                        key={g.nuptk}
+                        key={g.ulid}
                         className="hover:bg-surface-bright transition-colors group"
                       >
                         {/* Checkbox */}

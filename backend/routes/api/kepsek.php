@@ -17,7 +17,7 @@ Route::middleware(['auth:sanctum', 'role:kepsek'])
 
     Route::middleware('permission:master_data.guru.view,laporan.guru.view')->group(function () {
         Route::get('/guru', [KepsekController::class, 'daftarGuru']);
-        Route::get('/guru/{nuptk}', [KepsekController::class, 'detailGuru']);
+        Route::get('/guru/{ulid}', [KepsekController::class, 'detailGuru']);
     });
 
     Route::middleware('permission:master_data.siswa.view,laporan.siswa.view')->group(function () {

@@ -23,9 +23,9 @@ class GuruDokumenController extends Controller
     // SECTION: DOKUMEN
     // ────────────────────────────────────────
 
-    public function getDokumen($nuptk)
+    public function getDokumen($guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         $dokumens = $guru->dokumens()
             ->with(['uploader:id,username,name', 'verifier:id,username,name'])
@@ -56,9 +56,9 @@ class GuruDokumenController extends Controller
         ]);
     }
 
-    public function uploadDokumen(UploadDokumenRequest $request, $nuptk)
+    public function uploadDokumen(UploadDokumenRequest $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         $dokumen = $this->service->upload(
             guruId: $guru->id,
@@ -80,9 +80,9 @@ class GuruDokumenController extends Controller
         return $this->created($dokumen, 'Dokumen berhasil diupload.');
     }
 
-    public function updateDokumen(UpdateDokumenRequest $request, $nuptk, $id)
+    public function updateDokumen(UpdateDokumenRequest $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $dokumen = $guru->dokumens()->findOrFail($id);
 
         $dokumen->update([
@@ -109,9 +109,9 @@ class GuruDokumenController extends Controller
         return $this->success($dokumen->fresh(['uploader', 'verifier', 'versions']), 'Dokumen berhasil diperbarui.');
     }
 
-    public function destroyDokumen($nuptk, $id)
+    public function destroyDokumen($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $dokumen = $guru->dokumens()->findOrFail($id);
 
         Storage::disk('local')->delete($dokumen->file_path);
@@ -120,35 +120,35 @@ class GuruDokumenController extends Controller
         return $this->success(message: 'Dokumen dihapus.');
     }
 
-    public function approveDokumen(Request $request, $nuptk, $id)
+    public function approveDokumen(Request $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $dokumen = $guru->dokumens()->findOrFail($id);
         $updated = $this->service->approve($dokumen, auth()->id());
 
         return $this->success($updated, 'Dokumen berhasil disetujui.');
     }
 
-    public function rejectDokumen(RejectDokumenRequest $request, $nuptk, $id)
+    public function rejectDokumen(RejectDokumenRequest $request, $guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $dokumen = $guru->dokumens()->findOrFail($id);
         $updated = $this->service->reject($dokumen, auth()->id(), $request->alasan);
 
         return $this->success($updated, 'Dokumen ditolak.');
     }
 
-    public function getDokumenVersions($nuptk, $id)
+    public function getDokumenVersions($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $dokumen = $guru->dokumens()->findOrFail($id);
 
         return $this->success($dokumen->versions()->with('uploader:id,username,name')->get());
     }
 
-    public function getDokumenLogs($nuptk, $id)
+    public function getDokumenLogs($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $dokumen = $guru->dokumens()->findOrFail($id);
 
         return $this->success($dokumen->logs()->with('user:id,username,name')->get());
@@ -158,9 +158,9 @@ class GuruDokumenController extends Controller
     // SECTION: DOWNLOAD
     // ────────────────────────────────────────
 
-    public function downloadDokumen($nuptk, $id)
+    public function downloadDokumen($guruUlid, $id)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $dokumen = $guru->dokumens()->findOrFail($id);
 
         if (!$dokumen->file_path || !Storage::disk('local')->exists($dokumen->file_path)) {
@@ -173,9 +173,9 @@ class GuruDokumenController extends Controller
         return Storage::disk('local')->download($dokumen->file_path, $filename);
     }
 
-    public function downloadFile(Request $request, $nuptk)
+    public function downloadFile(Request $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         $filePath = $request->query('path');
         $namaFile = $request->query('nama', 'dokumen');
@@ -196,9 +196,9 @@ class GuruDokumenController extends Controller
         return Storage::disk('local')->download($filePath, $safeName . '.' . $ext);
     }
 
-    public function bulkDownload(Request $request, $nuptk)
+    public function bulkDownload(Request $request, $guruUlid)
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $query = $guru->dokumens()->whereNotNull('file_path');
 
         if ($request->has('kategori')) {
@@ -212,7 +212,7 @@ class GuruDokumenController extends Controller
         }
 
         $zip = new ZipArchive();
-        $filename = "Dokumen_{$guru->nama}_{$nuptk}_" . now()->format('Ymd') . '.zip';
+        $filename = "Dokumen_{$guru->nama}_" . now()->format('Ymd') . '.zip';
         $tmpPath = storage_path("app/tmp/{$filename}");
 
         if (!is_dir(storage_path('app/tmp'))) {

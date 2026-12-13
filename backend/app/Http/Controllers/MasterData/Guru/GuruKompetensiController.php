@@ -9,16 +9,16 @@ use Illuminate\Http\JsonResponse;
 
 class GuruKompetensiController extends Controller
 {
-    public function index($nuptk): JsonResponse
+    public function index($guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         return $this->success($guru->kompetensi);
     }
 
-    public function store(StoreKompetensiRequest $request, $nuptk): JsonResponse
+    public function store(StoreKompetensiRequest $request, $guruUlid): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         $data = $guru->kompetensi()->create(
             $request->only(['jenis', 'nama', 'tingkat', 'keterangan'])
@@ -27,9 +27,9 @@ class GuruKompetensiController extends Controller
         return $this->created($data, 'Kompetensi ditambahkan.');
     }
 
-    public function update(StoreKompetensiRequest $request, $nuptk, $id): JsonResponse
+    public function update(StoreKompetensiRequest $request, $guruUlid, $id): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $komp = $guru->kompetensi()->findOrFail($id);
 
         $komp->update($request->only(['jenis', 'nama', 'tingkat', 'keterangan']));
@@ -37,9 +37,9 @@ class GuruKompetensiController extends Controller
         return $this->success($komp, 'Kompetensi diperbarui.');
     }
 
-    public function destroy($nuptk, $id): JsonResponse
+    public function destroy($guruUlid, $id): JsonResponse
     {
-        $guru = Guru::where('nuptk', $nuptk)->firstOrFail();
+        $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
         $guru->kompetensi()->findOrFail($id)->delete();
 
         return $this->success(message: 'Kompetensi dihapus.');

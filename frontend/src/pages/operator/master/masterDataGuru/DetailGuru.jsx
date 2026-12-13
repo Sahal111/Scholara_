@@ -27,7 +27,7 @@ const TABS = [
 ];
 
 export default function DetailGuru() {
-  const { nuptk } = useParams();
+  const { ulid: guruUlid } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fileRef = useRef();
@@ -115,16 +115,14 @@ export default function DetailGuru() {
         nuptk_baru: nuptkBaru,
         alasan: alasanKoreksi,
       }),
-    onSuccess: (res) => {
-      const newNuptk = res.data?.data?.nuptk ?? nuptkBaru;
+    onSuccess: () => {
       toast.success("NUPTK berhasil dikoreksi.");
       setShowKoreksiNuptk(false);
       setNuptkBaru("");
       setAlasanKoreksi("");
       queryClient.removeQueries({ queryKey: ["guru-detail", nuptk] });
       queryClient.removeQueries({ queryKey: ["guru-akun", nuptk] });
-      queryClient.invalidateQueries({ queryKey: ["master-guru"] });
-      navigate(`/operator/master/guru/${newNuptk}`, { replace: true });
+      queryClient.invalidateQueries({ queryKey: ["guru-detail", guruUlid] });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message ?? "Gagal mengoreksi NUPTK."),
