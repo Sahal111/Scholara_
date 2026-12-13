@@ -141,7 +141,8 @@ export default function MasterGuru() {
   });
 
   const hapus = useMutation({
-    mutationFn: (guruUlid) => api.delete(`/operator/master-data/guru/${guruUlid}`),
+    mutationFn: (guruUlid) =>
+      api.delete(`/operator/master-data/guru/${guruUlid}`),
     onSuccess: () => {
       toast.success("Data guru berhasil dihapus.");
       queryClient.invalidateQueries({ queryKey: ["master-guru"] });
@@ -598,9 +599,7 @@ export default function MasterGuru() {
                             </button>
                             <button
                               onClick={() =>
-                                navigate(
-                                  `/operator/master/guru/edit/${g.ulid}`,
-                                )
+                                navigate(`/operator/master/guru/edit/${g.ulid}`)
                               }
                               title="Edit"
                               className="p-1.5 text-on-surface-variant hover:text-success rounded-lg hover:bg-success/10 transition-colors"
