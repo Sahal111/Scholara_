@@ -36,13 +36,19 @@ export default function DetailGuru() {
   /* ── Queries ── */
   const { data: guru, isLoading } = useQuery({
     queryKey: ["guru-detail", guruUlid],
-    queryFn: () => api.get(`/operator/master-data/guru/${guruUlid}`).then((r) => r.data.data),
+    queryFn: () =>
+      api
+        .get(`/operator/master-data/guru/${guruUlid}`)
+        .then((r) => r.data.data),
   });
 
   const { data: akunGuru } = useQuery({
     queryKey: ["guru-akun", guruUlid],
     queryFn: () =>
-      api.get(`/operator/master-data/guru/${guruUlid}/akun`).then((r) => r.data.data).catch(() => null),
+      api
+        .get(`/operator/master-data/guru/${guruUlid}/akun`)
+        .then((r) => r.data.data)
+        .catch(() => null),
     retry: false,
   });
 
@@ -59,7 +65,12 @@ export default function DetailGuru() {
       toast.success("Foto berhasil diupload.");
       queryClient.invalidateQueries({ queryKey: ["guru-detail", guruUlid] });
     },
-    onError: () => toast.error("Gagal upload foto."),
+    onError: (err) =>
+      toast.error(
+        err.response?.data?.errors?.foto?.[0] ??
+          err.response?.data?.message ??
+          "Gagal upload foto.",
+      ),
   });
 
   const toggleActive = useMutation({
@@ -93,13 +104,13 @@ export default function DetailGuru() {
   const mutasiVerifikasi = useMutation({
     mutationFn: () =>
       api.patch(
-        `/operator/master-data/guru/${guruUlid}/${guru.is_verified ? "batal-verifikasi" : "verifikasi"}`
+        `/operator/master-data/guru/${guruUlid}/${guru.is_verified ? "batal-verifikasi" : "verifikasi"}`,
       ),
     onSuccess: () => {
       toast.success(
         guru.is_verified
           ? "Verifikasi dibatalkan."
-          : "Data guru berhasil diverifikasi."
+          : "Data guru berhasil diverifikasi.",
       );
       queryClient.invalidateQueries({ queryKey: ["guru-detail", guruUlid] });
     },
@@ -111,7 +122,7 @@ export default function DetailGuru() {
 
   const koreksiNuptk = useMutation({
     mutationFn: () =>
-      api.patch(`/operator/master-data/guru/${guruUlid}/koreksi-guruUlid`, {
+      api.patch(`/operator/master-data/guru/${guruUlid}/koreksi-nuptk`, {
         nuptk_baru: nuptkBaru,
         alasan: alasanKoreksi,
       }),
@@ -120,10 +131,10 @@ export default function DetailGuru() {
       setShowKoreksiNuptk(false);
       setNuptkBaru("");
       setAlasanKoreksi("");
-            queryClient.invalidateQueries({
-              queryKey: ["guru-detail", guruUlid],
-            });
-            queryClient.invalidateQueries({ queryKey: ["master-guru"] });
+      queryClient.invalidateQueries({
+        queryKey: ["guru-detail", guruUlid],
+      });
+      queryClient.invalidateQueries({ queryKey: ["master-guru"] });
     },
     onError: (err) =>
       toast.error(err.response?.data?.message ?? "Gagal mengoreksi NUPTK."),
@@ -157,8 +168,13 @@ export default function DetailGuru() {
     guru.nama;
 
   const _jabatanRows =
-    (guru.jabatans ?? []).length > 0 ? guru.jabatans : guru.status_kepegawaian ? [{}] : [];
-  const riwayatBadgeFinal = (guru.mutasis?.length ?? 0) + _jabatanRows.length || null;
+    (guru.jabatans ?? []).length > 0
+      ? guru.jabatans
+      : guru.status_kepegawaian
+        ? [{}]
+        : [];
+  const riwayatBadgeFinal =
+    (guru.mutasis?.length ?? 0) + _jabatanRows.length || null;
 
   return (
     <div className="space-y-6">

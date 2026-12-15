@@ -55,11 +55,12 @@ class UpdateGuruRequest extends FormRequest
             'tempat_lahir' => ['nullable', 'string', 'max:100'],
             'tanggal_lahir' => ['nullable', 'date'],
             'agama' => ['nullable', 'string', 'max:50'],
-            'status_kepegawaian' => ['nullable', 'string', 'max:50'],
+            'status_kepegawaian' => ['nullable', 'string', 'in:PNS,PPPK,GTY,GTT,Honorer,Lainnya'],
+
             'jenis_ptk' => ['nullable', 'string', 'max:50'],
             'alamat_jalan' => ['nullable', 'string'],
-            'rt' => ['nullable', 'string', 'max:10'],
-            'rw' => ['nullable', 'string', 'max:10'],
+            'rt' => ['nullable', 'string', 'max:4'],
+            'rw' => ['nullable', 'string', 'max:4'],
             'dusun' => ['nullable', 'string', 'max:100'],
             'desa_kelurahan' => ['nullable', 'string', 'max:100'],
             'kecamatan' => ['nullable', 'string', 'max:100'],
@@ -71,15 +72,15 @@ class UpdateGuruRequest extends FormRequest
             'no_karpeg' => ['nullable', 'string', 'max:30'],
             'no_karis_karsu' => ['nullable', 'string', 'max:30'],
             'no_kk' => ['nullable', 'string', 'max:16'],
-            'golongan_darah' => ['nullable', 'string', 'max:3'],
+            'golongan_darah' => ['nullable', 'in:A,B,AB,O,-'],
             'kewarganegaraan' => ['nullable', 'string', 'max:50'],
             'status_hidup' => ['nullable', 'string', 'max:30'],
             'nama_ibu_kandung' => ['nullable', 'string', 'max:150'],
             'no_wa' => ['nullable', 'string', 'max:20'],
-            'gelar_depan' => ['nullable', 'string', 'max:50'],
-            'gelar_belakang' => ['nullable', 'string', 'max:50'],
+            'gelar_depan' => ['nullable', 'string', 'max:30'],
+            'gelar_belakang' => ['nullable', 'string', 'max:30'],
 
-            'status_keaktifan' => ['nullable', 'string', 'max:30'],
+            'status_keaktifan' => ['nullable', 'string', 'in:Aktif,Cuti,Pensiun,Mutasi,Keluar'],
             'tanggal_bergabung' => ['nullable', 'date'],
             'tmt_pns' => ['nullable', 'date'],
             'tmt_gty' => ['nullable', 'date'],
@@ -89,5 +90,12 @@ class UpdateGuruRequest extends FormRequest
             'masa_kerja_tahun' => ['nullable', 'integer', 'min:0', 'max:60'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ] + $this->relasiRules();
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('golongan_darah') && !$this->filled('golongan_darah')) {
+            $this->merge(['golongan_darah' => '-']);
+        }
     }
 }

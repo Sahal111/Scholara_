@@ -15,7 +15,7 @@ export default function ModalExportGuru({ open, onClose, filters, selected }) {
       if (filters.status_keaktifan)
         params.append("status_keaktifan", filters.status_keaktifan);
       if (selected.size > 0)
-        [...selected].forEach((nuptk) => params.append("nuptks[]", nuptk));
+                [...selected].forEach((ulid) => params.append("ulids[]", ulid));
 
       const endpoint =
         type === "backup"

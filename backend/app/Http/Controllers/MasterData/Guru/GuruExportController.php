@@ -23,8 +23,10 @@ class GuruExportController extends Controller
             ->when($request->jenis_ptk, fn($q) => $q->where('jenis_ptk', $request->jenis_ptk))
             ->when($request->status_kepegawaian, fn($q) => $q->where('status_kepegawaian', $request->status_kepegawaian))
             ->when($request->status_keaktifan, fn($q) => $q->where('status_keaktifan', $request->status_keaktifan))
-            ->when($request->search, fn($q) => $q->where('nama', 'like', "%{$request->search}%")
-                ->orWhere('nuptk', 'like', "%{$request->search}%"))
+            ->when($request->search, fn($q) => $q->where(fn($w) => $w
+                ->where('nama', 'like', "%{$request->search}%")
+                ->orWhere('nuptk', 'like', "%{$request->search}%")))
+            ->when($request->filled('ulids'), fn($q) => $q->whereIn('ulid', (array) $request->input('ulids')))
             ->orderBy('nama')
             ->get();
 

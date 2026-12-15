@@ -17,20 +17,7 @@ const agamaOpts = [
   "Konghucu",
   "Lainnya",
 ];
-const golDarahOpts = [
-  "A",
-  "B",
-  "AB",
-  "O",
-  "A+",
-  "A-",
-  "B+",
-  "B-",
-  "AB+",
-  "AB-",
-  "O+",
-  "O-",
-];
+const golDarahOpts = ["A", "B", "AB", "O"];
 const jenisPtkOpts = [
   "Guru Kelas",
   "Guru Mapel",
@@ -1376,6 +1363,14 @@ const validateStep = (step, form) => {
       e.nuptk = "NUPTK harus 16 digit angka.";
     if (form.nip && !/^\d{18}$/.test(form.nip))
       e.nip = "NIP harus 18 digit angka.";
+    if (form.nik && !/^\d{16}$/.test(form.nik))
+      e.nik = "NIK harus 16 digit angka.";
+    if (form.no_kk && !/^\d{16}$/.test(form.no_kk))
+      e.no_kk = "No. KK harus 16 digit angka.";
+    if (form.no_hp && !/^[0-9+]{8,20}$/.test(form.no_hp))
+      e.no_hp = "No. HP hanya angka (8–20 digit).";
+    if (form.no_wa && !/^[0-9+]{8,20}$/.test(form.no_wa))
+      e.no_wa = "No. WhatsApp hanya angka (8–20 digit).";
     if (!form.tempat_lahir?.trim())
       e.tempat_lahir = "Tempat lahir wajib diisi.";
     if (!form.tanggal_lahir) e.tanggal_lahir = "Tanggal lahir wajib diisi.";
@@ -1398,6 +1393,12 @@ const validateStep = (step, form) => {
     if (!form.kecamatan?.trim()) e.kecamatan = "Kecamatan wajib diisi.";
     if (!form.kota_kabupaten?.trim())
       e.kota_kabupaten = "Kabupaten/kota wajib diisi.";
+    if (form.rt && !/^\d{1,4}$/.test(form.rt))
+      e.rt = "RT maksimal 4 digit angka.";
+    if (form.rw && !/^\d{1,4}$/.test(form.rw))
+      e.rw = "RW maksimal 4 digit angka.";
+    if (form.kode_pos && !/^\d{5}$/.test(form.kode_pos))
+      e.kode_pos = "Kode pos harus 5 digit angka.";
   }
   if (step === 4) {
     form.anaks?.forEach((anak, i) => {
@@ -1406,6 +1407,14 @@ const validateStep = (step, form) => {
     });
   }
   if (step === 5) {
+    if (form.no_rekening && !/^\d{5,30}$/.test(form.no_rekening))
+      e.no_rekening = "No. rekening hanya angka (5–30 digit).";
+    if (form.npwp && !/^\d{15,16}$/.test(String(form.npwp).replace(/\D/g, "")))
+      e.npwp = "NPWP harus 15–16 digit angka.";
+    ["gaji_pokok", "tunjangan_fungsional", "tunjangan_profesi"].forEach((k) => {
+      if (form[k] !== "" && form[k] != null && Number(form[k]) > 9999999999999)
+        e[k] = "Nominal terlalu besar.";
+    });
     form.kontak_darurat?.forEach((k, i) => {
       if (!k.nama?.trim())
         e[`kontak_${i}_nama`] = `Nama kontak ${i + 1} wajib diisi.`;
@@ -1679,8 +1688,8 @@ export default function TambahEditGuru() {
           await api.post(`/operator/master-data/guru/${targetUlid}/foto`, fd, {
             headers: { "Content-Type": "multipart/form-data" },
           });
-        } catch {
-          fotoGagal = true;
+        } catch (e) {
+          fotoGagal = e.response?.data?.errors?.foto?.[0] ?? true;
         }
       }
 
@@ -1692,7 +1701,11 @@ export default function TambahEditGuru() {
       );
       if (fotoGagal) {
         toast.error(
-          "Data guru tersimpan, tetapi foto gagal diunggah. Unggah ulang dari halaman Edit.",
+          `Data guru tersimpan, tetapi foto gagal: ${
+            typeof fotoGagal === "string"
+              ? fotoGagal
+              : "unggah ulang dari halaman Edit."
+          }`,
         );
       }
       queryClient.invalidateQueries({ queryKey: ["master-guru"] });

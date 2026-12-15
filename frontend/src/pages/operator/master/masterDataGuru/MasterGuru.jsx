@@ -15,6 +15,7 @@ import {
 
 import ModalImportGuru from "./ModalImportGuru";
 import ModalExportGuru from "./ModalExportGuru";
+import ModalTempatSampah from "./ModalTempatSampah";
 import ModalPerhatianData from "./ModalPerhatianData";
 
 // ── Stat Card ─────────────────────────────────────────────────────────────────
@@ -104,6 +105,7 @@ export default function MasterGuru() {
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(new Set());
+    const [sampahOpen, setSampahOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [perhatianOpen, setPerhatianOpen] = useState(false);
@@ -171,7 +173,7 @@ export default function MasterGuru() {
   };
   const toggleAll = () => {
     if (selected.size === gurus.length) setSelected(new Set());
-    else setSelected(new Set(gurus.map((g) => g.nuptk)));
+    else setSelected(new Set(gurus.map((g) => g.ulid)));
   };
   const resetFilter = () => {
     setSearch("");
@@ -249,6 +251,18 @@ export default function MasterGuru() {
                   <span className="hidden sm:inline">Export</span>
                 </button>
               </div>
+            )}
+
+            {canDelete && (
+              <button
+                onClick={() => setSampahOpen(true)}
+                className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold border border-outline-variant/40 hover:bg-surface-variant transition-all"
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  delete
+                </span>
+                <span className="hidden sm:inline">Tempat Sampah</span>
+              </button>
             )}
 
             {/* Tambah Guru */}
@@ -511,12 +525,12 @@ export default function MasterGuru() {
                           className="px-6 py-4 text-center"
                           onClick={(e) => {
                             e.stopPropagation();
-                            toggleSelect(g.nuptk);
+                            toggleSelect(g.ulid);
                           }}
                         >
                           <input
                             type="checkbox"
-                            checked={selected.has(g.nuptk)}
+                            checked={selected.has(g.ulid)}
                             readOnly
                             className="rounded border-outline-variant text-success focus:ring-success"
                           />
@@ -740,6 +754,10 @@ export default function MasterGuru() {
         onClose={() => setExportOpen(false)}
         filters={{ search, jenis_ptk: jenis, status_keaktifan: statusFilter }}
         selected={selected}
+      />
+      <ModalTempatSampah
+        open={sampahOpen}
+        onClose={() => setSampahOpen(false)}
       />
       <ModalPerhatianData
         open={perhatianOpen}

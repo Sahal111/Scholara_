@@ -12,6 +12,7 @@ use App\Models\Guru;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\Guru\KoreksiNuptkRequest;
 
 class GuruProfileController extends Controller
 {
@@ -348,8 +349,16 @@ class GuruProfileController extends Controller
      */
     public function uploadFoto(Request $request, string $guruUlid): JsonResponse
     {
-        $request->validate(['foto' => 'required|image|max:2048']);
-
+        $request->validate(
+            ['foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120']],
+            [
+                'foto.max' => 'Ukuran foto maksimal 5 MB.',
+                'foto.image' => 'File harus berupa gambar (JPG, PNG, WEBP).',
+                'foto.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+                'foto.uploaded' => 'Foto gagal diunggah. Ukuran file melebihi batas server.',
+            ],
+        );
+        
         $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
 
         if ($guru->foto && Storage::disk('public')->exists($guru->foto)) {
@@ -365,15 +374,20 @@ class GuruProfileController extends Controller
     /**
      * Koreksi NUPTK guru.
      */
-    public function koreksiNuptk(Request $request, string $guruUlid): JsonResponse
+    public function koreksiNuptk(KoreksiNuptkRequest $request, string $guruUlid): JsonResponse
     {
-        $request->validate([
-            'nuptk_baru' => 'required|string|size:16|unique:gurus,nuptk',
-        ]);
-
         $guru = Guru::where('ulid', $guruUlid)->firstOrFail();
-        $guru->update(['nuptk' => $request->nuptk_baru]);
+        $lama = $guru->nuptk;
+        $guru->update(['nuptk' => $request->validated()['nuptk_baru']]);
 
+        \Log::info('Koreksi NUPTK', [
+            'guru_ulid' => $guru->ulid,
+            'nuptk_lama' => $lama,
+            'nuptk_baru' => $guru->nuptk,
+            'alasan' => $request->validated()['alasan'],
+            'oleh_user_id' => $request->user()?->id,
+        ]);
+        
         return $this->success(new GuruResource($guru), 'NUPTK berhasil dikoreksi.');
     }
 

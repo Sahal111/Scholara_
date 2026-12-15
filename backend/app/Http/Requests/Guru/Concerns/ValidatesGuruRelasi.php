@@ -35,16 +35,16 @@ trait ValidatesGuruRelasi
             'kontak_darurat.*.is_primary' => ['nullable', 'boolean'],
 
             'administrasi' => ['nullable', 'array'],
-            'administrasi.nama_bank' => ['nullable', 'string', 'max:100'],
+            'administrasi.nama_bank' => ['nullable', 'string', 'max:60'],
             'administrasi.no_rekening' => ['nullable', 'string', 'max:30'],
             'administrasi.atas_nama' => ['nullable', 'string', 'max:150'],
             'administrasi.cabang' => ['nullable', 'string', 'max:100'],
             'administrasi.npwp' => ['nullable', 'string', 'max:20'],
             'administrasi.no_bpjs_kesehatan' => ['nullable', 'string', 'max:30'],
             'administrasi.no_bpjs_ketenagakerjaan' => ['nullable', 'string', 'max:30'],
-            'administrasi.gaji_pokok' => ['nullable', 'numeric', 'min:0'],
-            'administrasi.tunjangan_fungsional' => ['nullable', 'numeric', 'min:0'],
-            'administrasi.tunjangan_profesi' => ['nullable', 'numeric', 'min:0'],
+            'administrasi.gaji_pokok' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
+            'administrasi.tunjangan_fungsional' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
+            'administrasi.tunjangan_profesi' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
         ];
     }
 

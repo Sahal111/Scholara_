@@ -18,7 +18,7 @@ class KoreksiNuptkRequest extends FormRequest
         $guru = Guru::where('ulid', $this->route('guruUlid'))->first();
 
         return [
-            'nuptk' => [
+            'nuptk_baru' => [
                 'required',
                 'digits:16',
                 Rule::unique('gurus', 'nuptk')

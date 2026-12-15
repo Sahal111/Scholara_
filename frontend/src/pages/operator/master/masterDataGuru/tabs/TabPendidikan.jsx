@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../../../../../contexts/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../../../../lib/axios";
@@ -24,6 +24,18 @@ export default function TabPendidikan({ guruUlid, guru }) {
   const queryClient = useQueryClient();
 
   const [modalPend, setModalPend] = useState(null);
+  const [jenjangForm, setJenjangForm] = useState("");
+  useEffect(() => {
+    setJenjangForm(
+      modalPend && modalPend !== "add" ? (modalPend.jenjang ?? "") : "",
+    );
+  }, [modalPend]);
+  const modeJenjang =
+    !jenjangForm || jenjangForm === "SD" || jenjangForm === "SMP"
+      ? "dasar"
+      : jenjangForm === "SMA/SMK"
+        ? "menengah"
+        : "pt";
   const [modalSert, setModalSert] = useState(null);
   const [modalInp, setModalInp] = useState(null);
 
@@ -65,7 +77,9 @@ export default function TabPendidikan({ guruUlid, guru }) {
     },
     onSuccess: () => {
       toast.success("Pendidikan disimpan.");
-      queryClient.invalidateQueries({ queryKey: ["guru-pendidikan", guruUlid] });
+      queryClient.invalidateQueries({
+        queryKey: ["guru-pendidikan", guruUlid],
+      });
       setModalPend(null);
     },
     onError: (e) =>
@@ -76,7 +90,9 @@ export default function TabPendidikan({ guruUlid, guru }) {
       api.delete(`/operator/master-data/guru/${guruUlid}/pendidikan/${id}`),
     onSuccess: () => {
       toast.success("Pendidikan dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guru-pendidikan", guruUlid] });
+      queryClient.invalidateQueries({
+        queryKey: ["guru-pendidikan", guruUlid],
+      });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),
@@ -98,7 +114,9 @@ export default function TabPendidikan({ guruUlid, guru }) {
     },
     onSuccess: () => {
       toast.success("Sertifikasi disimpan.");
-      queryClient.invalidateQueries({ queryKey: ["guru-sertifikasi", guruUlid] });
+      queryClient.invalidateQueries({
+        queryKey: ["guru-sertifikasi", guruUlid],
+      });
       setModalSert(null);
     },
     onError: (e) =>
@@ -109,7 +127,9 @@ export default function TabPendidikan({ guruUlid, guru }) {
       api.delete(`/operator/master-data/guru/${guruUlid}/sertifikasi/${id}`),
     onSuccess: () => {
       toast.success("Sertifikasi dihapus.");
-      queryClient.invalidateQueries({ queryKey: ["guru-sertifikasi", guruUlid] });
+      queryClient.invalidateQueries({
+        queryKey: ["guru-sertifikasi", guruUlid],
+      });
     },
     onError: (e) =>
       toast.error(e.response?.data?.message ?? "Gagal menghapus."),
@@ -156,8 +176,8 @@ export default function TabPendidikan({ guruUlid, guru }) {
       data: {
         jenjang: f.jenjang.value,
         nama_sekolah: f.nama_sekolah.value,
-        jurusan: f.jurusan.value,
-        prodi: f.prodi.value,
+        jurusan: f.jurusan?.value ?? "",
+        prodi: f.prodi?.value ?? "",
         tahun_masuk: f.tahun_masuk.value,
         tahun_lulus: f.tahun_lulus.value,
         no_ijazah: f.no_ijazah.value,
@@ -202,18 +222,23 @@ export default function TabPendidikan({ guruUlid, guru }) {
     });
   };
 
-  const JENJANG_OPTS = [
-    "SD",
-    "SMP",
-    "SMA/SMK",
-    "D1",
-    "D2",
-    "D3",
-    "D4",
-    "S1",
-    "S2",
-    "S3",
-  ];
+    const JENJANG_OPTS = [
+      { value: "SD", label: "SD / MI" },
+      { value: "SMP", label: "SMP / MTs" },
+      { value: "SMA/SMK", label: "SMA / SMK / MA" },
+      ...["D1", "D2", "D3", "D4", "S1", "S2", "S3"].map((j) => ({
+        value: j,
+        label: j,
+      })),
+    ];
+    const JENJANG_LABEL = Object.fromEntries(
+      JENJANG_OPTS.map((o) => [o.value, o.label]),
+    );
+    const PLACEHOLDER_NAMA = {
+      SD: "Contoh: SDN 01 Bogor / MI Nurul Huda",
+      SMP: "Contoh: SMPN 1 Bogor / MTs Negeri 1",
+      "SMA/SMK": "Contoh: SMAN 1 Bogor / SMK Telkom / MA Al-Hidayah",
+    };
   const GOLONGAN_OPTS = [
     "III/a",
     "III/b",
@@ -258,7 +283,7 @@ export default function TabPendidikan({ guruUlid, guru }) {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-text-primary">
-                      {p.jenjang} — {p.nama_sekolah}
+                      {JENJANG_LABEL[p.jenjang] ?? p.jenjang} — {p.nama_sekolah}
                     </p>
                     <p className="text-sm text-text-secondary mt-0.5">
                       {[p.prodi, p.jurusan].filter(Boolean).join(" / ")}
@@ -516,7 +541,8 @@ export default function TabPendidikan({ guruUlid, guru }) {
             <Field label="Jenjang" required>
               <select
                 name="jenjang"
-                defaultValue={modalPend?.jenjang ?? ""}
+                value={jenjangForm}
+                onChange={(e) => setJenjangForm(e.target.value)}
                 required
                 className={inputCls}
               >
@@ -524,39 +550,51 @@ export default function TabPendidikan({ guruUlid, guru }) {
                   Pilih jenjang
                 </option>
                 {JENJANG_OPTS.map((j) => (
-                  <option key={j} value={j}>
-                    {j}
+                  <option key={j.value} value={j.value}>
+                    {j.label}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Nama Sekolah / Institusi" required>
+            <Field
+              label={
+                modeJenjang === "pt"
+                  ? "Nama Perguruan Tinggi"
+                  : "Nama Sekolah / Madrasah"
+              }
+              required
+            >
               <input
                 name="nama_sekolah"
                 defaultValue={modalPend?.nama_sekolah ?? ""}
                 required
                 className={inputCls}
-                placeholder="Contoh: Universitas Negeri Malang"
+                placeholder={
+                  PLACEHOLDER_NAMA[jenjangForm] ??
+                  "Contoh: Universitas Negeri Malang"
+                }
               />
             </Field>
-            <div className="grid grid-cols-2 gap-4">
+            {modeJenjang === "menengah" && (
               <Field label="Jurusan">
                 <input
                   name="jurusan"
                   defaultValue={modalPend?.jurusan ?? ""}
                   className={inputCls}
-                  placeholder="Pendidikan..."
+                  placeholder="Contoh: IPA, IPS, TKJ"
                 />
               </Field>
+            )}
+            {modeJenjang === "pt" && (
               <Field label="Program Studi">
                 <input
                   name="prodi"
-                  defaultValue={modalPend?.prodi ?? ""}
+                  defaultValue={modalPend?.prodi ?? modalPend?.jurusan ?? ""}
                   className={inputCls}
-                  placeholder="Pendidikan Matematika"
+                  placeholder="Contoh: Pendidikan Matematika"
                 />
               </Field>
-            </div>
+            )}
             <div className="grid grid-cols-2 gap-4">
               <Field label="Tahun Masuk">
                 <input
