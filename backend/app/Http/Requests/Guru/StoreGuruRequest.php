@@ -47,7 +47,7 @@ class StoreGuruRequest extends FormRequest
             'no_hp' => ['nullable', 'string', 'max:20'],
             'jenis_kelamin' => ['required', 'in:L,P'],
             'tempat_lahir' => ['nullable', 'string', 'max:100'],
-            'tanggal_lahir' => ['nullable', 'date'],
+            'tanggal_lahir' => ['nullable', 'date', 'after:1940-01-01', 'before:today'],
             'agama' => ['nullable', 'string', 'max:50'],
             'status_kepegawaian' => ['nullable', 'string', 'in:PNS,PPPK,GTY,GTT,Honorer,Lainnya'],
             'jenis_ptk' => ['nullable', 'string', 'max:50'],
@@ -80,7 +80,7 @@ class StoreGuruRequest extends FormRequest
             'no_sk_pengangkatan' => ['nullable', 'string', 'max:100'],
             'tgl_sk_pengangkatan' => ['nullable', 'date'],
             'instansi_pengangkat' => ['nullable', 'string', 'max:150'],
-            'masa_kerja_tahun' => ['nullable', 'integer', 'min:0', 'max:60'],
+            'masa_kerja_tahun' => ['nullable', 'integer', 'min:0', 'max:50'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ] + $this->relasiRules();
     }
