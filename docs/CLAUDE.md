@@ -3,6 +3,7 @@
 ## 🏗️ Tech Stack
 
 ### Frontend
+
 - **Framework**: React 19 + Vite 8
 - **Styling**: TailwindCSS v4
 - **Server State**: TanStack React Query v5
@@ -17,6 +18,7 @@
 - **Linter**: OxLint
 
 ### Backend
+
 - **Framework**: Laravel 12.x (PHP 8.2+)
 - **Auth**: Laravel Sanctum v4 (token-based, `Bearer` via header)
 - **Database**: MySQL 8.x
@@ -29,6 +31,7 @@
 ## 👥 Platform & Tenant Multi-Tier Access Model
 
 ### Platform Super Admin (`platform_admins`)
+
 - User terdaftar di `global_users` dan dikoneksikan ke `platform_admins`.
 - Level access: `super_admin`, `admin`, `support` (impersonasi via `last_tenant_id`), `billing`, `readonly`.
 
@@ -36,23 +39,24 @@
 
 > Source of truth: `SchoolSeeder.php` → `createRoles()` & `RbacCatalog.php` → `roleAssignments()`
 
-| Slug | Nama | Keterangan | Status UI |
-|------|------|------------|-----------|
-| `operator` | Operator | Manajemen akun, master data guru/siswa/kelas/ortu/mapel, jadwal, pengumuman, galeri | 🏗️ Dibangun |
-| `kepsek` | Kepala Sekolah | Monitoring absensi, data guru & siswa (read-only), kalender akademik, kurikulum review | 🏗️ Dibangun |
-| `wakasek` | Wakil Kepala Sekolah | Kebijakan akademik — kurikulum, program pendidikan, mapel, kelas, jadwal, tahun ajaran | 🏗️ Dibangun |
-| `guru` | Guru | Input absensi, rekap, jadwal mengajar, data siswa, nilai, pengumuman, profil | 🏗️ Dibangun |
-| `wali_kelas` | Wali Kelas | Sama seperti guru + pantau nilai semua siswa di kelasnya, rapor | ⬜ Placeholder |
-| `bendahara` | Bendahara | Tagihan, pembayaran, laporan keuangan, export | ⬜ Placeholder |
-| `ortu` | Orang Tua / Wali | Pantau absensi anak, tagihan, rapor, pengumuman, profil | 🏗️ Dibangun |
-| `siswa` | Siswa | Portal siswa — absensi diri, nilai, jadwal, pengumuman, tagihan, rapor | ⬜ Placeholder |
-| `admin_ppdb` | Admin PPDB | Modul PPDB — lihat & kelola pendaftar, approve/reject, pengaturan PPDB | ⬜ Placeholder |
-| `guru_bk` | Guru Bimbingan Konseling | Konseling siswa, catatan BK, laporan BK | ⬜ Belum dibuat |
-| `pustakawan` | Pustakawan | Manajemen buku, peminjaman, laporan perpustakaan | ⬜ Belum dibuat |
-| `tata_usaha` | Tata Usaha | Surat menyurat, arsip dokumen, laporan siswa & guru | ⬜ Belum dibuat |
-| `admin_keuangan` | Admin Keuangan | Tagihan & pembayaran (scope lebih terbatas dari bendahara) | ⬜ Belum dibuat |
+| Slug             | Nama                     | Keterangan                                                                             | Status UI       |
+| ---------------- | ------------------------ | -------------------------------------------------------------------------------------- | --------------- |
+| `operator`       | Operator                 | Manajemen akun, master data guru/siswa/kelas/ortu/mapel, jadwal, pengumuman, galeri    | 🏗️ Dibangun     |
+| `kepsek`         | Kepala Sekolah           | Monitoring absensi, data guru & siswa (read-only), kalender akademik, kurikulum review | 🏗️ Dibangun     |
+| `wakasek`        | Wakil Kepala Sekolah     | Kebijakan akademik — kurikulum, program pendidikan, mapel, kelas, jadwal, tahun ajaran | 🏗️ Dibangun     |
+| `guru`           | Guru                     | Input absensi, rekap, jadwal mengajar, data siswa, nilai, pengumuman, profil           | 🏗️ Dibangun     |
+| `wali_kelas`     | Wali Kelas               | Sama seperti guru + pantau nilai semua siswa di kelasnya, rapor                        | ⬜ Placeholder  |
+| `bendahara`      | Bendahara                | Tagihan, pembayaran, laporan keuangan, export                                          | ⬜ Placeholder  |
+| `ortu`           | Orang Tua / Wali         | Pantau absensi anak, tagihan, rapor, pengumuman, profil                                | 🏗️ Dibangun     |
+| `siswa`          | Siswa                    | Portal siswa — absensi diri, nilai, jadwal, pengumuman, tagihan, rapor                 | ⬜ Placeholder  |
+| `admin_ppdb`     | Admin PPDB               | Modul PPDB — lihat & kelola pendaftar, approve/reject, pengaturan PPDB                 | ⬜ Placeholder  |
+| `guru_bk`        | Guru Bimbingan Konseling | Konseling siswa, catatan BK, laporan BK                                                | ⬜ Belum dibuat |
+| `pustakawan`     | Pustakawan               | Manajemen buku, peminjaman, laporan perpustakaan                                       | ⬜ Belum dibuat |
+| `tata_usaha`     | Tata Usaha               | Surat menyurat, arsip dokumen, laporan siswa & guru                                    | ⬜ Belum dibuat |
+| `admin_keuangan` | Admin Keuangan           | Tagihan & pembayaran (scope lebih terbatas dari bendahara)                             | ⬜ Belum dibuat |
 
 **Keterangan Status UI:**
+
 - ✅ **Completed** — sudah diverifikasi user (UI + Frontend + Backend + DB + Kesinambungan)
 - 🏗️ **Dibangun** — kode sudah ada tapi belum diverifikasi user
 - ⬜ **Placeholder** — layout & dashboard placeholder sudah ada, fitur belum dikerjakan
@@ -70,6 +74,7 @@
 > File di sini = SUDAH SELESAI = JANGAN DIMODIFIKASI kecuali user minta eksplisit fix bug.
 >
 > **Kriteria masuk COMPLETED — WAJIB terpenuhi SEMUA:**
+>
 > 1. ✅ **UI** — tampilan dan interaksi di browser berjalan benar
 > 2. ✅ **Frontend** — logic React, state management, API call berfungsi
 > 3. ✅ **Backend** — controller, service, middleware, validasi berjalan
@@ -79,6 +84,7 @@
 > Tanpa kelima poin di atas terpenuhi dan **dikonfirmasi user secara eksplisit**, fitur tetap di section **SUDAH DIBANGUN**.
 
 ### Auth & Login System
+
 - [x] Autentikasi — login, logout, guard token via Sanctum; `AuthContext.jsx`, `axios.js`, `ProtectedRoute.jsx`
 - [x] Perbaikan notifikasi error login — ambil detail dari `errors` object Laravel, bukan hanya `message` global; `LoginPage.jsx`
 - [x] Perbaikan prioritas role pada `getRoleSlug()` untuk user multi-role (prioritaskan role yang punya dashboard); `User.php`
@@ -86,9 +92,11 @@
 - [x] Pendaftaran rute baru untuk semua role di `App.jsx`
 
 ### Operator — Tahun Ajaran & Semester
+
 - [x] Master Data Tahun Ajaran & Semester — CRUD, set aktif, set semester aktif, detail TA & Semester, validasi hapus & DB integrity; `TahunAjaranSemester.jsx`, `DetailTahunAjaran.jsx`, `DetailSemester.jsx`, `TahunAjaranController.php`
 
 ### Wakasek — Kurikulum & Program Pendidikan
+
 - [x] Master Kurikulum — daftar kurikulum bawaan Scholara + milik sekolah, filter sumber, detail read-only, CRUD kurikulum sekolah, salin kurikulum bawaan jadi milik sekolah, recycle bin; `MasterKurikulum.jsx`, `ModalKurikulum.jsx`, `KurikulumController.php`
 - [x] Implementasi Kurikulum per Tahun Ajaran — daftarkan (tingkat sesuai jenjang, peringatan bentrok tingkat), ubah/hapus saat Draft, workflow ajukan-review → selesaikan, struktur mapel per tingkat; `KurikulumTahunAjaranSection.jsx`, `ModalUbahImplementasi.jsx`, `StrukturKurikulumSection.jsx`, `KurikulumService.php`, `KurikulumWorkflowService.php`, `KurikulumStrukturService.php`
 - [x] Aturan Program per Kurikulum — jenis program yang boleh dipakai ditentukan per kurikulum (`kurikulum_jenis_programs`; tanpa aturan = bebas), modal Aturan Program (checkbox terkunci untuk jenis yang tidak relevan di jenjang sekolah), salinan kurikulum platform ikut menyalin aturan; `ModalAturanProgram.jsx`, `KurikulumController.php` (`aturanProgram`, `simpanAturanProgram`), `KurikulumService.php`, `School.php` (`jenisProgramJenjang()`)
@@ -96,17 +104,42 @@
 - [x] Kebersihan status Kurikulum — katalog: Tersedia/Disembunyikan; implementasi: Berlaku; kolom "Tahun Ajaran Ini" (`implementasi_status` + `implementasi_tahun_ajaran`) di Daftar Kurikulum; `MasterKurikulum.jsx`, `implementasiStatus.js`, `KurikulumResource.php`
 
 ### Kepsek — Kurikulum
+
 - [x] Kurikulum — antrian review implementasi (setujui / tolak / aktifkan); `KurikulumKepsek.jsx`, `DaftarImplementasiKurikulum.jsx`, `DetailImplementasiKurikulum.jsx`, `KurikulumWorkflowController.php`
 
 ### Super Admin — Kurikulum
+
 - [x] Kurikulum Platform — CRUD kurikulum bawaan (satu default per jenis, aktif/nonaktif, hapus hanya bila belum dipakai, kolom "Dipakai X sekolah", pagination); `KurikulumPlatform.jsx`, `KurikulumPlatformController.php`
 - [x] Pantau Kurikulum per Sekolah (read-only); `KurikulumSekolahList.jsx`, `KurikulumSekolah.jsx`, `DetailImplementasiSuperAdmin.jsx`, `UseSchoolFromRoute.php`
 
+### Operator — Akademik (Salin & Master Ruang)
+
+- [x] Hak akses operator dicabut dari fitur kurikulum/akademik milik Wakasek (Tahap 1 revoke permission operator)
+- [x] Salin kurikulum antar tahun ajaran (Tahap 2a) — terverifikasi manual + otomatis
+- [x] Salin kelas antar tahun ajaran (Tahap 2b) — `KelasSalinTest` lolos
+- [x] Master Ruang (Tahap 3)
+- [x] Penutupan Tahun Ajaran otomatis menutup implementasi kurikulum yang masih aktif
+- [x] Penyisiran `invalidateQueries` ke bentuk object (React Query v5)
+
+### Operator — Master Data Guru (sebagian, sub-fitur yang SUDAH lolos)
+
+> Catatan: halaman Master Data Guru secara keseluruhan masih di "SUDAH DIBANGUN". Hanya sub-fitur di bawah yang sudah lolos test manual + otomatis (`php artisan test --filter=Guru` = 44 lolos, `npm run build` OK).
+
+- [x] Migrasi identitas guru dari NUPTK ke ULID — route `{guruUlid}` (operator/master-data), `{ulid}` (kepsek/wakasek), controller + FormRequest + test; frontend `App.jsx` (`:ulid`), `MasterGuru.jsx`, `DetailGuru.jsx`, `TambahEditGuru.jsx`, semua tab (`guruUlid`), `ModalPerhatianData.jsx`, halaman kepsek/wakasek; migrasi `2026_12_13_000001_make_gurus_ulid_not_null` (ulid NOT NULL). Hard switch tanpa dual-resolve.
+- [x] Upload foto guru — validasi jpg/jpeg/png/webp max 5MB, pesan error Indonesia tampil di UI
+- [x] Validasi form guru selaras dengan DB — rt/rw max 4, gelar max 30, enum `status_kepegawaian` & `status_keaktifan`, `golongan_darah` (A/B/AB/O, kosong → '-'), nama_bank/gaji/tunjangan; validasi per-step wizard Tambah/Edit Guru
+- [x] Riwayat Pendidikan — modal adaptif per jenjang (SD/MI, SMP/MTs, SMA/SMK/MA → Jurusan; D1–S3 → Program Studi); `TabPendidikan.jsx`
+- [x] Koreksi NUPTK — endpoint `/koreksi-nuptk`, `KoreksiNuptkRequest` (`nuptk_baru`, unique per sekolah)
+- [x] Tempat Sampah guru (lihat, pulihkan, hapus permanen) — `ModalTempatSampah.jsx`
+- [x] Export Excel guru — 12 sheet terverifikasi lengkap; export guru terpilih via `ulids[]` (`GuruExportController.php`, `GuruExportService.php`, `ModalExportGuru.jsx`)
+
 ### Bug Fixes (Terverifikasi — Terkait Fitur Completed)
+
 - [x] **Fix dropdown program pendidikan salah jenis** — `schools.kurikulum` (string legacy "Kurikulum Merdeka") tidak sinkron dengan kurikulum terdaftar; sekarang sumber kebenarannya `kurikulum_tahun_ajarans` berstatus `active`; `KurikulumService.php`
 - [x] **Migrasi program pendidikan** — enum `program_pendidikans` dilonggarkan dan tabel pivot `kurikulum_program_pendidikans` dihapus (`2026_11_22_000001_relax_program_pendidikans_enums.php`, `2026_11_22_000002_drop_deprecated_kurikulum_program_pendidikans.php`); `ProgramPendidikanTest` 18 lolos
 
 ### Testing
+
 - [x] `TestingUserSeeder.php` — Seed akun uji coba semua role:
   - `operator` / `operator123`
   - `kepsek` / `kepsek123`
@@ -125,6 +158,7 @@
 > **Boleh di-edit/fix tanpa izin eksplisit.** Pindahkan ke COMPLETED hanya setelah user bilang "done"/"selesai"/"fix" setelah menguji sendiri.
 
 ### Operator
+
 - [ ] Dashboard Operator; `DashboardOperator.jsx`
 - [ ] Manajemen Akun — CRUD user, toggle aktif, reset password, hapus; `ManajemenAkun.jsx`
 - [ ] Approval Ortu — list pending, approve/reject; `ApprovalOrtu.jsx`
@@ -139,6 +173,7 @@
 - [ ] Galeri Foto — upload & hapus; `GaleriOperator.jsx`, `GaleriController.php`
 
 ### Guru
+
 - [ ] Dashboard Guru; `DashboardGuru.jsx`
 - [ ] Input Absensi; `InputAbsensi.jsx`
 - [ ] Rekap Absensi; `RekapAbsensiGuru.jsx`
@@ -149,6 +184,7 @@
 - [ ] Profil Guru; `ProfilGuru.jsx`
 
 ### Kepsek (non-Kurikulum)
+
 - [ ] Dashboard Kepsek; `DashboardKepsek.jsx`
 - [ ] Monitoring Absensi; `MonitoringAbsensi.jsx`
 - [ ] Data Guru (read-only); `DataGuruKepsek.jsx`, `DetailGuruKepsek.jsx`
@@ -158,6 +194,7 @@
 - [ ] Profil Kepsek; `ProfilKepsek.jsx`
 
 ### Ortu
+
 - [ ] Absensi Anak; `AbsensiAnak.jsx`
 - [ ] Riwayat Absensi Anak; `RiwayatAbsensiAnak.jsx`
 - [ ] Data Anak; `DataAnak.jsx`
@@ -166,6 +203,7 @@
 - [ ] Profil Ortu; `ProfilOrtu.jsx`
 
 ### Public
+
 - [ ] Landing Page; `LandingPage.jsx`
 - [ ] Galeri Publik; `GalleryPage.jsx`
 - [ ] Tentang; `AboutPage.jsx`
@@ -174,15 +212,19 @@
 - [ ] Daftar Ortu; `RegisterOrtuPage.jsx`
 
 ### Wali Kelas — Placeholder
+
 - [ ] Layout & Dashboard Placeholder; `WaliKelasLayout.jsx`, `DashboardWaliKelas.jsx`
 
 ### Bendahara — Placeholder
+
 - [ ] Layout & Dashboard Placeholder; `BendaharaLayout.jsx`, `DashboardBendahara.jsx`
 
 ### Admin PPDB — Placeholder
+
 - [ ] Layout & Dashboard Placeholder; `AdminPpdbLayout.jsx`, `DashboardAdminPpdb.jsx`
 
 ### Bug Fixes (Belum Diverifikasi User)
+
 - [ ] **Fix route mapel** — `export`, `import`, `template` tidak terdaftar di `api.php` sehingga jatuh ke wildcard `{id}` → 404; diperbaiki dengan menambahkan 3 route statis sebelum `GET /mapel/{id}`; `api.php`
 - [ ] **Fix import/export/template mapel dari CSV → Excel** — controller diganti menggunakan pure-PHP ZipArchive + SimpleXML untuk generate `.xlsx` (tanpa PhpSpreadsheet); frontend diupdate untuk accept `.xlsx`/`.xls`; `MasterDataMapelController.php`, `MasterMapel.jsx`
 
@@ -191,6 +233,7 @@
 ## 🔒 Komponen & File Stabil — JANGAN DIUBAH kecuali ada bug eksplisit
 
 ### Frontend
+
 - `frontend/src/contexts/AuthContext.jsx`
 - `frontend/src/lib/axios.js`
 - `frontend/src/routes/ProtectedRoute.jsx`
@@ -202,6 +245,7 @@
 - `frontend/src/pages/operator/master/masterDataTahunAjaranSemester/DetailSemester.jsx`
 
 ### Backend
+
 - `backend/app/Http/Controllers/MasterData/TahunAjaranController.php`
 - `backend/app/Services/KurikulumService.php`
 - `backend/app/Services/KurikulumWorkflowService.php`
@@ -213,7 +257,31 @@
 
 ## 🚧 IN PROGRESS — Sedang Dikerjakan
 
-- [ ] *(kosong)*
+- [ ] Master Data Guru — migrasi NUPTK→ULID tahap B2/F2 + perapian (lihat "📋 RENCANA KE DEPAN")
+- [ ] Paket perbaikan 18 Des 2026 (sudah dikirim, BELUM diterapkan/ditest user):
+- [ ] A. Aktifkan field `no_sk_pengangkatan`, `tgl_sk_pengangkatan`, `instansi_pengangkat` di nilai awal form `TambahEditGuru.jsx` (baris ~117–119)
+- [ ] B. Validasi `tanggal_lahir` (`after:1940-01-01`, `before:today`) di `UpdateGuruRequest`; `masa_kerja_tahun` max 50 di Store/Update/UpdateKepegawaianRequest; min/max pada input tanggal lahir
+- [ ] C. Fix Diklat 422 — value `jenis` & `peran` di `TabRiwayat.jsx` disamakan dengan enum DB (huruf kecil), `penyelenggara` max 150, `onError` menampilkan pesan validasi
+
+---
+
+## 📋 RENCANA KE DEPAN — Belum Dikerjakan
+ 
+> Urutan prioritas. Setiap item punya prompt siap pakai (di bawah). Mode kerja: rencana dulu → minta persetujuan → BEFORE/AFTER → test. Migration hanya baru (jangan edit lama, jangan `migrate:fresh`), backup dulu bila tidak bisa di-rollback.
+ 
+- [ ] 1. #8 Akun Login via `guru_ulid`
+- [ ] 2. #9 Kepsek/Wakasek — detail guru lengkap read-only
+- [ ] 3. B2 — NUPTK opsional, self-service by relasi `user->guru`, "Ubah NUPTK" + activity log, penyesuaian import/export
+- [ ] 4. F2 + grep penutup (`where('nuptk'` hanya tersisa di import, ubah-NUPTK, pencarian Kepsek)
+- [ ] 5. Git hygiene — untrack `backend/.phpunit.result.cache`, `backend/storage/logs/diagnosa-kurikulum.txt`, `backend/storage/logs/laravel.log`, symlink `backend/public/storage` (tambah ke `.gitignore` + `git rm --cached`)
+- [ ] 6. Konfirmasi penghapusan guru id 15–17 di DB dev (SQL sudah diberikan)
+ 
+### Backlog (di luar cakupan sekarang)
+- Akademik: wizard "Siapkan TA Baru"; salin `plot_guru_mapels` per TA; pisah permission `kelas.assign_siswa`; Kepsek melihat Draft hasil salin; Ruang read-only untuk wakasek/kepsek; validasi ruang bentrok; drop `kelas.ruangan`; unique `(school_id,nama)` di `ruangs` ikut menghitung soft-deleted; activity log salin kelas; validasi silang kurikulum program↔kelas; tombol "Edit Kelas" mati; `kelas/dropdown` belum membawa `tahun_ajaran_id`; `MasterJadwal.jsx` masih memakai select NUPTK lama; Tahap B/D pembersihan mapel; `wali_kelas` tersimpan ganda
+- UI/data: kartu statistik guru salah (Guru Aktif 7 vs Total 6 "117%", `bersertifikasi`, `perhatian`); toast ganda (mis. 8× 404 sama); Manajemen Akun menampilkan email di kolom Nama & Role kosong; `DashboardWakasek` data palsu; Modal sebaiknya `createPortal`; pesan masa kerja Bahasa Indonesia; `KelasResource` perlu `waliKelas` ULID
+- Keamanan/kualitas: audit aksi tulis tanpa `hasPermission` (Mapel/Program/TA); rule `exists:`/unique non-tenant-aware (`CreateGuruUserRequest`); audit school-scope `GuruPkg`/`GuruCuti`/`GuruMutasi`/`GuruAbsensi`/`GuruImportLog`; file ijazah/sertifikasi/inpassing/diklat ke disk private; audit `$hidden=['id']` pada `TahunAjaran`/`Semester`; `UpdateKepegawaianRequest` menulis `status_aktif` saja; koreksi NUPTK baru dicatat via `\Log::info` (jadikan activity log); sisa fallback `route('id') ?? input('id')` di `UpdateGuruRequest:23`; `Guru/GuruDokumenController` duplikat tak terpakai (kandidat hapus)
+- Test/dokumen: test "TA selesai menutup implementasi aktif" dan "tanpa kurikulum aktif → jenis program kosong"; skrip "DIAGNOSA KURIKULUM" mencetak output saat test; `ProductionReadinessTest` metadata doc-comment → `#[Test]`; seeder `TestingUserSeeder` enum 'masuk'
+- Export/import: tombol Backup menjanjikan ZIP+foto tapi backend hanya xlsx; opsional "Unduh Semua (ZIP)"; disk ZIP import tidak konsisten; sheet Rekening hanya 1 rekening primary; 403 `/storage/foto-guru/Fyq3….jpg` (kemungkinan file tidak ada)
 
 ---
 
@@ -395,118 +463,125 @@ RPL_Group1/
 
 ### Tabel Utama
 
-| Tabel | Primary Key | Catatan Penting |
-|-------|-------------|-----------------|
-| `users` | `id` (bigint) | Akun login semua role |
-| `roles` | `id` (tinyint) | Kolom: `slug`, `nama`, `is_active` |
-| `user_roles` | pivot | Kolom: `user_id`, `role_id` |
-| `gurus` | `id` (bigint) | `nuptk` = unique, **bukan PK** |
-| `siswas` | `id` (bigint) | `nisn` = unique, **bukan PK** |
-| `orang_tuas` | `id` (bigint) | Data orang tua / wali |
-| `orang_tua_siswa` | pivot | Kolom: `orang_tua_id`, `siswa_id` |
-| `kelas` | `id` (bigint) | FK wali: `wali_kelas_id` → `gurus.id` |
-| `riwayat_kelas` | `id` (bigint) | Pengganti `siswa_kelas`. Kolom: `siswa_id`, `kelas_id`, `tanggal_keluar`, `jenis_perubahan` |
-| `tahun_ajarans` | `id` (bigint) | Nama tabel plural dengan suffix `s` |
-| `semesters` | `id` (bigint) | FK ke `tahun_ajarans.id` |
-| `mapels` | `id` (bigint) | Kolom kode: `kode` (bukan `kode_mapel`) |
-| `jadwals` | `id` (bigint) | Kolom: `plot_id`, `kelas_id`, `guru_id`, `mapel_id`, `semester_id`, `hari`, `jam_ke`, `jam_mulai`, `jam_selesai` |
-| `plot_guru_mapels` | `id` (bigint) | Penugasan guru mengajar mapel di kelas |
-| `absensis` | `id` (bigint) | FK: `siswa_id`, `kelas_id`, `jadwal_id` (bukan `id_kelas`/`id_jadwal`) |
-| `pengumumans` | `id` (bigint) | Pengumuman |
-| `galeris` | `id` (bigint) | Galeri foto |
-| `kalender_akademiks` | `id` (bigint) | Kalender event |
-| `pengaturans` | `id` (bigint) | Setting sistem (key-value) |
-| `operator_profiles` | `id` (bigint) | Profil operator |
-| `wali_kelas` | `id` (bigint) | Kolom: `guru_id`, `kelas_id`, `tahun_ajaran_id`, `semester_id`, `is_active` |
-| `bendaharas` | `id` (bigint) | Profil bendahara |
-| `activity_logs` | `id` (bigint) | Log aktivitas |
-| `personal_access_tokens` | `id` | Sanctum tokens |
+| Tabel                    | Primary Key    | Catatan Penting                                                                                                  |
+| ------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `users`                  | `id` (bigint)  | Akun login semua role                                                                                            |
+| `roles`                  | `id` (tinyint) | Kolom: `slug`, `nama`, `is_active`                                                                               |
+| `user_roles`             | pivot          | Kolom: `user_id`, `role_id`                                                                                      |
+| `gurus`                  | `id` (bigint)  | `nuptk` = unique, **bukan PK**                                                                                   |
+| `siswas`                 | `id` (bigint)  | `nisn` = unique, **bukan PK**                                                                                    |
+| `orang_tuas`             | `id` (bigint)  | Data orang tua / wali                                                                                            |
+| `orang_tua_siswa`        | pivot          | Kolom: `orang_tua_id`, `siswa_id`                                                                                |
+| `kelas`                  | `id` (bigint)  | FK wali: `wali_kelas_id` → `gurus.id`                                                                            |
+| `riwayat_kelas`          | `id` (bigint)  | Pengganti `siswa_kelas`. Kolom: `siswa_id`, `kelas_id`, `tanggal_keluar`, `jenis_perubahan`                      |
+| `tahun_ajarans`          | `id` (bigint)  | Nama tabel plural dengan suffix `s`                                                                              |
+| `semesters`              | `id` (bigint)  | FK ke `tahun_ajarans.id`                                                                                         |
+| `mapels`                 | `id` (bigint)  | Kolom kode: `kode` (bukan `kode_mapel`)                                                                          |
+| `jadwals`                | `id` (bigint)  | Kolom: `plot_id`, `kelas_id`, `guru_id`, `mapel_id`, `semester_id`, `hari`, `jam_ke`, `jam_mulai`, `jam_selesai` |
+| `plot_guru_mapels`       | `id` (bigint)  | Penugasan guru mengajar mapel di kelas                                                                           |
+| `absensis`               | `id` (bigint)  | FK: `siswa_id`, `kelas_id`, `jadwal_id` (bukan `id_kelas`/`id_jadwal`)                                           |
+| `pengumumans`            | `id` (bigint)  | Pengumuman                                                                                                       |
+| `galeris`                | `id` (bigint)  | Galeri foto                                                                                                      |
+| `kalender_akademiks`     | `id` (bigint)  | Kalender event                                                                                                   |
+| `pengaturans`            | `id` (bigint)  | Setting sistem (key-value)                                                                                       |
+| `operator_profiles`      | `id` (bigint)  | Profil operator                                                                                                  |
+| `wali_kelas`             | `id` (bigint)  | Kolom: `guru_id`, `kelas_id`, `tahun_ajaran_id`, `semester_id`, `is_active`                                      |
+| `bendaharas`             | `id` (bigint)  | Profil bendahara                                                                                                 |
+| `activity_logs`          | `id` (bigint)  | Log aktivitas                                                                                                    |
+| `personal_access_tokens` | `id`           | Sanctum tokens                                                                                                   |
 
 ### ⚠️ Perbedaan Kritis vs Asumsi Umum
 
-| Yang SALAH (asumsi lama / umum) | Yang BENAR (aktual DB) |
-|----------------------------------|------------------------|
-| PK `siswas` = `nisn` | PK `siswas` = `id`, `nisn` hanya unique |
-| PK `gurus` = `nuptk` | PK `gurus` = `id`, `nuptk` hanya unique |
-| Tabel `siswa_kelas` | Tabel `riwayat_kelas` |
+| Yang SALAH (asumsi lama / umum)      | Yang BENAR (aktual DB)                              |
+| ------------------------------------ | --------------------------------------------------- |
+| PK `siswas` = `nisn`                 | PK `siswas` = `id`, `nisn` hanya unique             |
+| PK `gurus` = `nuptk`                 | PK `gurus` = `id`, `nuptk` hanya unique             |
+| Tabel `siswa_kelas`                  | Tabel `riwayat_kelas`                               |
 | Kolom `status_keluar` di siswa_kelas | Pakai `scopeAktif()` — cek `tanggal_keluar` IS NULL |
-| FK `id_kelas` di absensis | FK `kelas_id` di `absensis` |
-| FK `id_jadwal` di absensis | FK `jadwal_id` di `absensis` |
-| FK `nuptk_wali` di kelas | FK `wali_kelas_id` di `kelas` |
-| Kolom `kode_mapel` di mapels | Kolom `kode` di `mapels` |
-| Tabel `jadwal_pelajaran` | Tabel `jadwals` |
-| Tabel `mata_pelajaran` | Tabel `mapels` |
-| Tabel `absensi` | Tabel `absensis` |
-| Tabel `tahun_ajaran` | Tabel `tahun_ajarans` |
-| Tabel `pengumuman` | Tabel `pengumumans` |
-| Kolom `semester` di jadwals | Kolom `semester_id` (FK ke `semesters`) |
-| Kolom `tahun_ajaran` di jadwals | Tidak ada — resolve via `semester.tahun_ajaran_id` |
-| Kolom `id_mapel`, `nuptk` di jadwals | Kolom `mapel_id`, `guru_id` di `jadwals` |
+| FK `id_kelas` di absensis            | FK `kelas_id` di `absensis`                         |
+| FK `id_jadwal` di absensis           | FK `jadwal_id` di `absensis`                        |
+| FK `nuptk_wali` di kelas             | FK `wali_kelas_id` di `kelas`                       |
+| Kolom `kode_mapel` di mapels         | Kolom `kode` di `mapels`                            |
+| Tabel `jadwal_pelajaran`             | Tabel `jadwals`                                     |
+| Tabel `mata_pelajaran`               | Tabel `mapels`                                      |
+| Tabel `absensi`                      | Tabel `absensis`                                    |
+| Tabel `tahun_ajaran`                 | Tabel `tahun_ajarans`                               |
+| Tabel `pengumuman`                   | Tabel `pengumumans`                                 |
+| Kolom `semester` di jadwals          | Kolom `semester_id` (FK ke `semesters`)             |
+| Kolom `tahun_ajaran` di jadwals      | Tidak ada — resolve via `semester.tahun_ajaran_id`  |
+| Kolom `id_mapel`, `nuptk` di jadwals | Kolom `mapel_id`, `guru_id` di `jadwals`            |
 
 ---
 
 ## 🌐 API Routes Terdaftar (`backend/routes/api.php`)
 
 ### Public (tanpa auth)
-| Method | Path | Controller |
-|--------|------|------------|
-| POST | `/api/auth/login` | `AuthController@login` |
-| POST | `/api/auth/register-ortu` | `AuthController@registerOrtu` |
-| GET | `/api/galeri` | `GaleriController@index` |
+
+| Method | Path                      | Controller                    |
+| ------ | ------------------------- | ----------------------------- |
+| POST   | `/api/auth/login`         | `AuthController@login`        |
+| POST   | `/api/auth/register-ortu` | `AuthController@registerOrtu` |
+| GET    | `/api/galeri`             | `GaleriController@index`      |
 
 ### Auth (Sanctum)
-| Method | Path | Controller |
-|--------|------|------------|
-| POST | `/api/auth/logout` | `AuthController@logout` |
-| GET | `/api/auth/me` | `AuthController@me` |
-| GET | `/api/pengumuman` | `PengumumanController@index` |
+
+| Method | Path               | Controller                   |
+| ------ | ------------------ | ---------------------------- |
+| POST   | `/api/auth/logout` | `AuthController@logout`      |
+| GET    | `/api/auth/me`     | `AuthController@me`          |
+| GET    | `/api/pengumuman`  | `PengumumanController@index` |
 
 ### Absensi (role: guru, operator)
-| Method | Path | Notes |
-|--------|------|-------|
-| GET | `/api/absensi/kelas/{id_kelas}` | |
-| POST | `/api/absensi` | |
-| PUT | `/api/absensi/{id}` | |
-| GET | `/api/absensi/rekap/{id_kelas}` | role: guru, kepsek, operator |
-| GET | `/api/absensi/siswa/{nisn}` | role: guru, operator, ortu |
+
+| Method | Path                            | Notes                        |
+| ------ | ------------------------------- | ---------------------------- |
+| GET    | `/api/absensi/kelas/{id_kelas}` |                              |
+| POST   | `/api/absensi`                  |                              |
+| PUT    | `/api/absensi/{id}`             |                              |
+| GET    | `/api/absensi/rekap/{id_kelas}` | role: guru, kepsek, operator |
+| GET    | `/api/absensi/siswa/{nisn}`     | role: guru, operator, ortu   |
 
 ### Operator (`/api/operator/*`, role: operator)
-| Method | Path | Keterangan |
-|--------|------|------------|
-| GET | `/operator/pengaturan/kode-registrasi` | |
-| POST | `/operator/pengaturan/kode-registrasi` | |
-| GET | `/operator/users` | |
-| POST | `/operator/operator\|guru\|kepsek\|ortu\|bendahara\|walikelas` | Create user |
-| PATCH | `/operator/users/{id}/toggle-active` | |
-| PATCH | `/operator/users/{id}/approve-ortu` | |
-| PATCH | `/operator/users/{id}/reset-password` | |
-| DELETE | `/operator/users/{id}` | |
-| GET/PUT | `/operator/ortu/{id}` | |
-| GET | `/operator/ortu/pending` | |
-| POST | `/operator/ortu/{id}/anak` | |
-| **master-data/guru** | CRUD + dropdown + foto + akun | |
-| **master-data/siswa** | CRUD + foto + assign-kelas + mutasi | |
-| **master-data/orang-tua** | CRUD | |
-| **master-data/kelas** | CRUD + dropdown + riwayat | |
-| **master-data/tahun-ajaran** | CRUD + setAktif + setSemesterAktif | |
-| **master-data/naik-kelas** | preview + proses | |
-| GET | `master-data/mapel/dropdown` | ⚠️ Harus SEBELUM `{id}` |
-| GET | `master-data/mapel/export` | ⚠️ Harus SEBELUM `{id}` |
-| GET | `master-data/mapel/template` | ⚠️ Harus SEBELUM `{id}` |
-| POST | `master-data/mapel/import` | ⚠️ Harus SEBELUM `{id}` |
-| GET/POST | `master-data/mapel` | CRUD mapel |
-| GET/PUT/PATCH/DELETE | `master-data/mapel/{id}` | |
-| **master-data/jadwal-pelajaran** | CRUD | |
-| POST/PUT/DELETE | `/operator/pengumuman` | |
-| POST/DELETE | `/operator/galeri` | |
+
+| Method                           | Path                                                           | Keterangan              |
+| -------------------------------- | -------------------------------------------------------------- | ----------------------- |
+| GET                              | `/operator/pengaturan/kode-registrasi`                         |                         |
+| POST                             | `/operator/pengaturan/kode-registrasi`                         |                         |
+| GET                              | `/operator/users`                                              |                         |
+| POST                             | `/operator/operator\|guru\|kepsek\|ortu\|bendahara\|walikelas` | Create user             |
+| PATCH                            | `/operator/users/{id}/toggle-active`                           |                         |
+| PATCH                            | `/operator/users/{id}/approve-ortu`                            |                         |
+| PATCH                            | `/operator/users/{id}/reset-password`                          |                         |
+| DELETE                           | `/operator/users/{id}`                                         |                         |
+| GET/PUT                          | `/operator/ortu/{id}`                                          |                         |
+| GET                              | `/operator/ortu/pending`                                       |                         |
+| POST                             | `/operator/ortu/{id}/anak`                                     |                         |
+| **master-data/guru**             | CRUD + dropdown + foto + akun                                  |                         |
+| **master-data/siswa**            | CRUD + foto + assign-kelas + mutasi                            |                         |
+| **master-data/orang-tua**        | CRUD                                                           |                         |
+| **master-data/kelas**            | CRUD + dropdown + riwayat                                      |                         |
+| **master-data/tahun-ajaran**     | CRUD + setAktif + setSemesterAktif                             |                         |
+| **master-data/naik-kelas**       | preview + proses                                               |                         |
+| GET                              | `master-data/mapel/dropdown`                                   | ⚠️ Harus SEBELUM `{id}` |
+| GET                              | `master-data/mapel/export`                                     | ⚠️ Harus SEBELUM `{id}` |
+| GET                              | `master-data/mapel/template`                                   | ⚠️ Harus SEBELUM `{id}` |
+| POST                             | `master-data/mapel/import`                                     | ⚠️ Harus SEBELUM `{id}` |
+| GET/POST                         | `master-data/mapel`                                            | CRUD mapel              |
+| GET/PUT/PATCH/DELETE             | `master-data/mapel/{id}`                                       |                         |
+| **master-data/jadwal-pelajaran** | CRUD                                                           |                         |
+| POST/PUT/DELETE                  | `/operator/pengumuman`                                         |                         |
+| POST/DELETE                      | `/operator/galeri`                                             |                         |
 
 ### Guru (`/api/guru/*`, role: guru)
+
 `dashboard`, `siswa`, `siswa/{nisn}`, `kelas`, `kelas/{id_kelas}`, `kelas/{id}/riwayat`, `kelas/{id}/rekap`, `kelas/{id}/jadwal-hari-ini`, `jadwal`, `profil`, `profil/update`
 
 ### Kepsek (`/api/kepsek/*`, role: kepsek)
+
 `dashboard`, `rekap`, `siswa-alpa`, `guru`, `guru/{nuptk}`, `siswa`, `siswa/{nisn}`, `kelas-filter`, `pengumuman` (CRUD), `kalender` (CRUD), `profil`, `profil/update`
 
 ### Ortu (`/api/ortu/*`, role: ortu)
+
 `dashboard`, `profil-anak`, `absensi`, `pengumuman`, `daftar-anak`, `anak` (CRUD), `profil`, `profil` (update)
 
 ---
@@ -514,6 +589,7 @@ RPL_Group1/
 ## 🔧 Konvensi Kode
 
 ### Frontend
+
 - Setiap role punya **Layout sendiri** (`OperatorLayout.jsx`, `GuruLayout.jsx`, dst.)
 - Auth state via `useAuth()` dari `AuthContext`
 - `api` dari `lib/axios.js` — sudah auto-attach Bearer token dari `localStorage.getItem("token")`
@@ -523,6 +599,7 @@ RPL_Group1/
 - State management: React Query untuk server state, `useState` untuk UI state lokal
 
 ### Backend (Laravel)
+
 - Semua route di `backend/routes/api.php` prefix `/api`
 - Protected routes: `middleware('auth:sanctum')`
 - Role guard: `middleware('role:operator')` via `RoleMiddleware` — cek lewat slug di `user_roles`
@@ -557,11 +634,13 @@ npm run dev
 ## ⚠️ ATURAN AI — WAJIB DIIKUTI
 
 ### Sebelum Mulai
+
 1. **Baca section COMPLETED dulu** — semua file di sana tidak boleh diubah tanpa izin eksplisit user.
 2. **Tulis fitur ke IN PROGRESS dulu** sebelum mulai mengerjakan apapun.
 3. **Konfirmasi scope** — pastikan sudah paham apa yang diminta sebelum nulis kode.
 
 ### Selama Mengerjakan
+
 4. **Satu sesi = satu fitur** — jangan ubah file di luar scope yang sedang dikerjakan.
 5. **Jangan refactor** kode yang tidak diminta direfactor, meskipun kelihatan bisa diperbaiki.
 6. **Jangan ubah** `App.jsx`, `AuthContext.jsx`, `axios.js`, atau `ProtectedRoute.jsx` tanpa konfirmasi eksplisit.
@@ -570,16 +649,19 @@ npm run dev
 9. **⚠️ Route statis dulu, baru wildcard** — saat tambah route baru di Laravel, pastikan route seperti `/mapel/export` didaftar SEBELUM `/mapel/{id}` agar tidak tertimpa.
 
 ### Soal Status Fitur
+
 10. **Fitur HANYA boleh dipindahkan ke COMPLETED kalau user sudah bilang secara eksplisit**: "done", "selesai", "udah beres", "fix", atau kata setara lainnya.
 11. **Selama user belum bilang done = fitur masih IN PROGRESS** — meskipun kode sudah ditulis, meskipun kelihatan sudah berjalan.
 12. **Jangan auto-complete** — jangan anggap fitur selesai hanya karena AI sudah selesai menulis kodenya.
 13. **Jangan pindahkan** fitur dari IN PROGRESS ke COMPLETED atas inisiatif sendiri.
 
 ### Setelah Selesai (hanya jika user bilang done)
+
 14. Centang `[x]` di IN PROGRESS, lalu pindahkan ke section COMPLETED role yang sesuai.
 15. Kosongkan IN PROGRESS (isi kembali jadi `- [ ] *(kosong)*`).
 
 ### 🧠 Aturan Eksekusi & Kualitas Kode (Power Rules)
+
 16. **Search Before Write:** Periksa model, kolom database, atau komponen yang sudah ada sebelum menulis kode baru. Dilarang menebak nama variabel/kolom/fungsi!
 17. **Plan Before Code:** Untuk fitur baru/kompleks, berikan rancangan alur terlebih dahulu dan tunggu persetujuan user sebelum generate kode.
 18. **Re-use Over Re-create:** Cek komponen atau helper yang sudah ada sebelum membuat baru. Hindari duplikasi kode.
@@ -589,6 +671,7 @@ npm run dev
 22. **No Over-Engineering:** Fokus 100% pada requirement. Jangan tambahkan fitur ekstra, styling berlebihan, atau refactor yang tidak diminta.
 
 ### 🛡️ Aturan Keamanan Database & Migrasi
+
 23. **DILARANG KERAS `migrate:fresh` / `migrate:reset`** tanpa izin eksplisit. Data di database adalah SUCI.
 24. **Dilarang Edit File Migrasi Lama:** Perlu ubah skema? **Buat file migrasi baru** (contoh: `add_kolom_to_tabel`).
 25. **Cek Skema Sebelum Query:** Sebelum menulis Eloquent/SQL, periksa nama tabel dan kolom yang benar-benar ada. Jangan berasumsi!
