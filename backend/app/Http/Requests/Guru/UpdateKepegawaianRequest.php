@@ -22,7 +22,7 @@ class UpdateKepegawaianRequest extends FormRequest
             'instansi_pengangkat' => ['nullable', 'string', 'max:100'],
             'tmt_pns' => ['nullable', 'date'],
             'tmt_gty' => ['nullable', 'date'],
-            'masa_kerja_tahun' => ['nullable', 'integer'],
+            'masa_kerja_tahun' => ['nullable', 'integer', 'min:0', 'max:50'],
         ];
     }
 }

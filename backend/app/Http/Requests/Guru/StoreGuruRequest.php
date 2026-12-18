@@ -105,8 +105,10 @@ class StoreGuruRequest extends FormRequest
             'foto.image' => 'Berkas foto harus berupa gambar.',
             'foto.max' => 'Ukuran foto maksimal 2MB.',
             'nuptk.required' => 'NUPTK wajib diisi.',
-            'masa_kerja_tahun.max' => 'Masa kerja maksimal 60 tahun.',
+            'masa_kerja_tahun.max' => 'Masa kerja maksimal 50 tahun.',
             'masa_kerja_tahun.integer' => 'Masa kerja harus berupa angka bulat.',
+            'tanggal_lahir.after' => 'Tanggal lahir tidak valid (minimal tahun 1940).',
+            'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
         ];
     }
 }
