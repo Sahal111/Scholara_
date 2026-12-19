@@ -15,12 +15,12 @@ class StoreDiklatRequest extends FormRequest
     {
         return [
             'nama_diklat' => ['required', 'string', 'max:200'],
-            'penyelenggara' => ['nullable', 'string', 'max:200'],
+            'penyelenggara' => ['nullable', 'string', 'max:150'],
             'jenis' => ['nullable', 'in:diklat,bimtek,workshop,seminar,pelatihan,kursus'],
             'tingkat' => ['nullable', 'in:Kecamatan,Kabupaten/Kota,Provinsi,Nasional,Internasional'],
             'tanggal_mulai' => ['nullable', 'date'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
-            'jumlah_jam' => ['nullable', 'integer', 'min:1'],
+            'jumlah_jam' => ['nullable', 'integer', 'min:1', 'max:65535'],
             'peran' => ['nullable', 'in:peserta,narasumber,panitia,moderator'],
             'no_sertifikat' => ['nullable', 'string', 'max:100'],
             'keterangan' => ['nullable', 'string', 'max:500'],

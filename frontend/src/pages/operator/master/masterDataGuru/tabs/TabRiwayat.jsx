@@ -256,10 +256,11 @@ export default function TabRiwayat({ guruUlid, guru }) {
               <Field label="Jenis Diklat">
                 <select
                   name="jenis"
-                  defaultValue={modalDiklat?.jenis ?? "Fungsional"}
+                  defaultValue={modalDiklat?.jenis ?? "diklat"}
                   className={inputCls}
                 >
-                  <option value="Fungsional">Fungsional</option>
+                  <option value="diklat">Diklat</option>
+                  <option value="bimtek">Bimtek</option>
                   <option value="Teknis">Teknis</option>
                   <option value="Manajerial">Manajerial</option>
                   <option value="Lainnya">Lainnya</option>
