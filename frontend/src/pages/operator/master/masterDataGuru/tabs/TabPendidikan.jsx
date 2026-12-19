@@ -6,6 +6,8 @@ import toast from "react-hot-toast";
 import {
   SectionTitle,
   fmtDate,
+  toInputDate,
+  FileSaatIni,
   useFileDownload,
   InlineModal as Modal,
   Field,
@@ -624,6 +626,11 @@ export default function TabPendidikan({ guruUlid, guru }) {
               />
             </Field>
             <Field label="Upload Ijazah (PDF/JPG, maks 5MB)">
+              <FileSaatIni
+                path={modalPend?.file_ijazah}
+                nama={`Ijazah_${modalPend?.nama_sekolah}`}
+                onDownload={downloadFile}
+              />
               <input
                 name="file_ijazah"
                 type="file"
@@ -717,7 +724,7 @@ export default function TabPendidikan({ guruUlid, guru }) {
                 <input
                   name="tanggal_terbit"
                   type="date"
-                  defaultValue={modalSert?.tanggal_terbit ?? ""}
+                  defaultValue={toInputDate(modalSert?.tanggal_terbit)}
                   className={inputCls}
                 />
               </Field>
@@ -725,12 +732,17 @@ export default function TabPendidikan({ guruUlid, guru }) {
                 <input
                   name="expired_at"
                   type="date"
-                  defaultValue={modalSert?.expired_at ?? ""}
+                  defaultValue={toInputDate(modalSert?.expired_at)}
                   className={inputCls}
                 />
               </Field>
             </div>
             <Field label="Upload Sertifikat (PDF/JPG, maks 5MB)">
+              <FileSaatIni
+                path={modalSert?.file_sertifikat}
+                nama={`Sertifikasi_${modalSert?.jenis_sertifikasi}`}
+                onDownload={downloadFile}
+              />
               <input
                 name="file_sertifikat"
                 type="file"
@@ -781,7 +793,7 @@ export default function TabPendidikan({ guruUlid, guru }) {
                 <input
                   name="tanggal_sk"
                   type="date"
-                  defaultValue={modalInp?.tanggal_sk ?? ""}
+                  defaultValue={toInputDate(modalInp?.tanggal_sk)}
                   required
                   className={inputCls}
                 />
@@ -790,7 +802,7 @@ export default function TabPendidikan({ guruUlid, guru }) {
                 <input
                   name="tmt_inpassing"
                   type="date"
-                  defaultValue={modalInp?.tmt_inpassing ?? ""}
+                  defaultValue={toInputDate(modalInp?.tmt_inpassing)}
                   required
                   className={inputCls}
                 />
@@ -831,6 +843,11 @@ export default function TabPendidikan({ guruUlid, guru }) {
               />
             </Field>
             <Field label="Upload SK Inpassing (PDF/JPG, maks 5MB)">
+              <FileSaatIni
+                path={modalInp?.file_sk}
+                nama={`SK_Inpassing_${modalInp?.no_sk}`}
+                onDownload={downloadFile}
+              />
               <input
                 name="file_sk"
                 type="file"

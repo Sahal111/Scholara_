@@ -92,6 +92,24 @@ class UpdateGuruRequest extends FormRequest
         ] + $this->relasiRules();
     }
 
+    public function messages(): array
+    {
+        return [
+            'nama.required' => 'Nama guru wajib diisi.',
+            'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
+            'jenis_kelamin.in' => 'Jenis kelamin harus L atau P.',
+            'nik.unique' => 'NIK ini sudah terdaftar di sekolah ini.',
+            'nuptk.unique' => 'NUPTK ini sudah terdaftar di sekolah ini.',
+            'nip.unique' => 'NIP ini sudah terdaftar di sekolah ini.',
+            'email.unique' => 'Email ini sudah terdaftar di sekolah ini.',
+            'nuptk.required' => 'NUPTK wajib diisi.',
+            'masa_kerja_tahun.max' => 'Masa kerja maksimal 50 tahun.',
+            'masa_kerja_tahun.integer' => 'Masa kerja harus berupa angka bulat.',
+            'tanggal_lahir.after' => 'Tanggal lahir tidak valid (minimal tahun 1940).',
+            'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
+        ];
+    }
+
     protected function prepareForValidation(): void
     {
         if ($this->has('golongan_darah') && !$this->filled('golongan_darah')) {

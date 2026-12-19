@@ -33,6 +33,10 @@ class StoreDiklatRequest extends FormRequest
         return [
             'nama_diklat.required' => 'Nama diklat/pelatihan wajib diisi.',
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
+            'penyelenggara.max' => 'Penyelenggara maksimal 150 karakter.',
+            'jenis.in' => 'Jenis diklat tidak valid.',
+            'peran.in' => 'Peran tidak valid.',
+            'jumlah_jam.max' => 'Jumlah jam terlalu besar (maksimal 65535).',
         ];
     }
 }

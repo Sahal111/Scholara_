@@ -37,8 +37,48 @@ export function fmtDate(val) {
       year: "numeric",
     });
   } catch {
-    return val;
+     return val;
   }
+}
+
+/* ─── Nilai untuk <input type="date"> (YYYY-MM-DD, zona waktu lokal) ─── */
+export function toInputDate(val) {
+  if (!val) return "";
+  const s = String(val);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; // sudah YYYY-MM-DD
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("sv-SE");
+}
+
+/* ─── File yang sudah tersimpan (browser tidak bisa mengisi input file otomatis) ─── */
+export function FileSaatIni({ path, nama, onDownload }) {
+  if (!path) return null;
+  const namaBerkas = String(path).split("/").pop();
+  return (
+    <div className="mb-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20 text-xs">
+      <div className="flex items-center gap-2">
+        <span className="material-symbols-outlined text-[16px] text-primary">
+          attach_file
+        </span>
+        <span
+          className="flex-1 truncate text-text-secondary"
+          title={namaBerkas}
+        >
+          File saat ini: {namaBerkas}
+        </span>
+        <button
+          type="button"
+          onClick={() => onDownload(path, nama)}
+          className="font-medium text-primary hover:underline"
+        >
+          Download
+        </button>
+      </div>
+      <p className="mt-1 text-text-secondary">
+        Pilih file baru di bawah hanya jika ingin menggantinya.
+      </p>
+    </div>
+  );
 }
 
 /* ─── InfoRow ─── */

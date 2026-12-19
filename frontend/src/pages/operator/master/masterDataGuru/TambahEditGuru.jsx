@@ -73,6 +73,11 @@ const jenisDokumenOpts = [
 ];
 
 /* ─── Default Form ─── */
+// Batas tanggal lahir — selaras dengan backend (after:1940-01-01, before:today).
+const TGL_LAHIR_MIN = "1940-01-02";
+const tglKemarin = () =>
+  new Date(Date.now() - 86400000).toLocaleDateString("sv-SE"); // YYYY-MM-DD (lokal)
+
 const defaultForm = {
   // Identitas
   nuptk: "",
@@ -444,6 +449,8 @@ const Step1 = ({
             <input
               type="date"
               value={form.tanggal_lahir}
+              min={TGL_LAHIR_MIN}
+              max={tglKemarin()}
               onChange={(e) => set("tanggal_lahir", e.target.value)}
               className={`${inputCls} ${errors.tanggal_lahir ? "border-danger" : ""} cursor-pointer`}
             />
@@ -729,6 +736,7 @@ const Step2 = ({ form, set, errors }) => (
           className={inputCls}
           placeholder="Contoh: 5"
         />
+        <FieldError msg={errors.masa_kerja_tahun} />
       </div>
       {/* <div>
         <Label>Golongan / Ruang</Label>
@@ -1374,6 +1382,11 @@ const validateStep = (step, form) => {
     if (!form.tempat_lahir?.trim())
       e.tempat_lahir = "Tempat lahir wajib diisi.";
     if (!form.tanggal_lahir) e.tanggal_lahir = "Tanggal lahir wajib diisi.";
+    else if (
+      form.tanggal_lahir < TGL_LAHIR_MIN ||
+      form.tanggal_lahir > tglKemarin()
+    )
+      e.tanggal_lahir = "Tanggal lahir harus antara tahun 1940 dan kemarin.";
     // if (!form.nama_ibu_kandung?.trim())
     //   e.nama_ibu_kandung = "Nama ibu kandung wajib diisi.";
     if (!form.no_wa?.trim()) e.no_wa = "Nomor WhatsApp wajib diisi.";
@@ -1384,6 +1397,12 @@ const validateStep = (step, form) => {
     if (!form.status_kepegawaian)
       e.status_kepegawaian = "Status guru wajib dipilih.";
     if (!form.jenis_ptk) e.jenis_ptk = "Jenis PTK wajib dipilih.";
+    if (
+      form.masa_kerja_tahun !== "" &&
+      (!/^\d+$/.test(String(form.masa_kerja_tahun)) ||
+        Number(form.masa_kerja_tahun) > 50)
+    )
+      e.masa_kerja_tahun = "Masa kerja harus angka bulat 0–50 tahun.";
   }
   if (step === 3) {
     if (!form.alamat_jalan?.trim())
@@ -1518,7 +1537,13 @@ export default function TambahEditGuru() {
     enabled: isEdit,
   });
   const toStr = (v) => v ?? "";
-  const toDate = (v) => (v ? String(v).slice(0, 10) : "");
+   const toDate = (v) => {
+     if (!v) return "";
+     const s = String(v);
+     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+     const d = new Date(s);
+     return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("sv-SE");
+   };
 
   useEffect(() => {
     if (guruData && isEdit) {

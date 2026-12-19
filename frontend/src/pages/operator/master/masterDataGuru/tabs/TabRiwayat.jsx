@@ -6,6 +6,8 @@ import toast from "react-hot-toast";
 import {
   SectionTitle,
   fmtDate,
+  toInputDate,
+  FileSaatIni,
   useFileDownload,
   InlineModal as Modal,
   Field,
@@ -56,8 +58,14 @@ export default function TabRiwayat({ guruUlid, guru }) {
       queryClient.invalidateQueries({ queryKey: ["guru-diklat", guruUlid] });
       setModalDiklat(null);
     },
-    onError: (e) =>
-      toast.error(e.response?.data?.message ?? "Gagal menyimpan."),
+    onError: (e) => {
+      // Tampilkan pesan validasi spesifik (field pertama yang salah) bila ada.
+      const errs = e.response?.data?.errors;
+      const pesanPertama = errs ? Object.values(errs).flat()[0] : null;
+      toast.error(
+        pesanPertama ?? e.response?.data?.message ?? "Gagal menyimpan.",
+      );
+    },
   });
 
   const deleteDiklat = useMutation({
@@ -261,9 +269,10 @@ export default function TabRiwayat({ guruUlid, guru }) {
                 >
                   <option value="diklat">Diklat</option>
                   <option value="bimtek">Bimtek</option>
-                  <option value="Teknis">Teknis</option>
-                  <option value="Manajerial">Manajerial</option>
-                  <option value="Lainnya">Lainnya</option>
+                  <option value="workshop">Workshop</option>
+                  <option value="seminar">Seminar</option>
+                  <option value="pelatihan">Pelatihan</option>
+                  <option value="kursus">Kursus</option>
                 </select>
               </Field>
               <Field label="Tingkat">
@@ -285,7 +294,7 @@ export default function TabRiwayat({ guruUlid, guru }) {
                 <input
                   name="tanggal_mulai"
                   type="date"
-                  defaultValue={modalDiklat?.tanggal_mulai ?? ""}
+                  defaultValue={toInputDate(modalDiklat?.tanggal_mulai)}
                   className={inputCls}
                 />
               </Field>
@@ -293,7 +302,7 @@ export default function TabRiwayat({ guruUlid, guru }) {
                 <input
                   name="tanggal_selesai"
                   type="date"
-                  defaultValue={modalDiklat?.tanggal_selesai ?? ""}
+                  defaultValue={toInputDate(modalDiklat?.tanggal_selesai)}
                   className={inputCls}
                 />
               </Field>
@@ -311,16 +320,22 @@ export default function TabRiwayat({ guruUlid, guru }) {
               <Field label="Peran">
                 <select
                   name="peran"
-                  defaultValue={modalDiklat?.peran ?? "Peserta"}
+                  defaultValue={modalDiklat?.peran ?? "peserta"}
                   className={inputCls}
                 >
-                  <option value="Peserta">Peserta</option>
-                  <option value="Narasumber">Narasumber</option>
-                  <option value="Panitia">Panitia</option>
+                  <option value="peserta">Peserta</option>
+                  <option value="narasumber">Narasumber</option>
+                  <option value="panitia">Panitia</option>
+                  <option value="moderator">Moderator</option>
                 </select>
               </Field>
             </div>
             <Field label="Upload Sertifikat Diklat (PDF/JPG, maks 5MB)">
+              <FileSaatIni
+                path={modalDiklat?.file_sertifikat}
+                nama={`Sertifikat_${modalDiklat?.nama_diklat}`}
+                onDownload={downloadFile}
+              />
               <input
                 name="file_sertifikat"
                 type="file"
